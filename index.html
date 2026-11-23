@@ -2040,6 +2040,13 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
           <button class="epub" data-go="pubpep" title="Plan d’engagement">Plan d’engagement</button>
           <button class="epub" data-go="pubrect" title="Budget rectificatif">Budget rectificatif</button>
           <button data-go="revis" title="Révisions des budgets verrouillés">Révisions</button>
+          <button data-go="fina" title="Emprunts, intérêts et trésorerie de départ" style="display:none">Financement</button>
+          <button data-go="tres" title="Plan de trésorerie mois par mois" style="display:none">Plan de trésorerie</button>
+          <button data-go="etcr" style="display:none">Compte de résultat</button>
+          <button data-go="etbi" style="display:none">Bilan</button>
+          <button data-go="etfl" style="display:none">Flux de trésorerie</button>
+          <button data-go="etra" style="display:none">Ratios et rentabilité</button>
+          <button data-go="crea" title="Factures clients, retards et paiements" style="display:none">Encaissements et créances</button>
         </div>
       </div>
 
@@ -2047,6 +2054,14 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
         <button class="item" data-toggle="g-plan" id="nav-plan" title="Plans annuels">
           <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
           Plans annuels
+          <svg class="ico chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="sub"></div>
+      </div>
+      <div class="group" id="g-etats" style="display:none">
+        <button class="item" data-toggle="g-etats" id="nav-etats" title="États financiers prévisionnels">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m7 14 4-4 3 3 5-6"/></svg>
+          États financiers prévisionnels
           <svg class="ico chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
         </button>
         <div class="sub"></div>
@@ -5620,7 +5635,7 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
 
       <section class="view" id="v-cles">
         <div class="head"><div><h1>Clés de répartition</h1><p>Les charges communes prévues au cadrage (loyer, services généraux, informatique mutualisée, assurances) se partagent entre les directions selon une clé : effectifs, surface, parts égales ou pourcentages fixés.</p></div>
-          <div class="actions"><button class="btn" id="cles-new">Modifier les montants (charges communes)</button></div></div>
+          <div class="actions"><button class="btn" id="cles-rep">Tout voir par direction</button><button class="btn" id="cles-new">Modifier les montants (charges communes)</button></div></div>
         <div class="callout" id="cles-msg" hidden style="margin-bottom:12px"></div>
         <div id="cles-body"></div>
       </section>
@@ -5678,6 +5693,45 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
       <section class="view" id="v-repc">
         <div class="head"><div><h1>Répartition des charges</h1></div></div>
         <div id="repc-body"></div>
+      </section>
+
+      <section class="view" id="v-fina">
+        <div class="head"><div><h1>Financement</h1></div>
+          <div class="actions"><button class="btn" id="fina-par">Trésorerie de départ et limites</button><button class="btn primary" id="fina-new">+ Nouvel emprunt</button></div></div>
+        <div class="callout" id="fina-msg" hidden style="margin-bottom:12px"></div>
+        <div id="fina-body"></div>
+      </section>
+
+      <section class="view" id="v-tres">
+        <div class="head"><div><h1>Plan de trésorerie</h1></div></div>
+        <div id="tres-body"></div>
+      </section>
+
+      <section class="view" id="v-etcr">
+        <div class="head"><div><h1>Compte de résultat</h1></div></div>
+        <div id="etcr-body"></div>
+      </section>
+
+      <section class="view" id="v-etbi">
+        <div class="head"><div><h1>Bilan</h1></div></div>
+        <div id="etbi-body"></div>
+      </section>
+
+      <section class="view" id="v-etfl">
+        <div class="head"><div><h1>Flux de trésorerie</h1></div></div>
+        <div id="etfl-body"></div>
+      </section>
+
+      <section class="view" id="v-etra">
+        <div class="head"><div><h1>Ratios et rentabilité</h1></div></div>
+        <div id="etra-body"></div>
+      </section>
+
+      <section class="view" id="v-crea">
+        <div class="head"><div><h1>Encaissements et créances</h1></div>
+          <div class="actions"><button class="btn" id="crea-imp">Importer des recettes comptabilisées</button><button class="btn primary" id="crea-new">+ Nouvelle facture</button></div></div>
+        <div class="callout" id="crea-msg" hidden style="margin-bottom:12px"></div>
+        <div id="crea-body"></div>
       </section>
 
       <section class="view" id="v-orga">        <div class="head"><div><h1>Organisation</h1><p>L’organigramme de l’entreprise : directions, services et centres de responsabilité. Chaque ligne de budget et chaque utilisateur se rattache à un centre.</p></div>
@@ -5876,7 +5930,7 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
         <div class="callout" id="inv-mode" style="margin-bottom:12px;background:var(--info-bg);color:#2E427B"></div>
         <div class="callout" id="inv-msg" hidden style="margin-bottom:12px"></div>
         <div class="kpis" id="inv-k"></div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px"><button class="btn small" id="inv-b1" type="button">Lignes d’investissement du budget</button><button class="btn small" id="inv-b2" type="button">Calendrier prévisionnel</button></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px"><button class="btn small" id="inv-b1" type="button">Lignes d’investissement du budget</button><button class="btn small" id="inv-b2" type="button">Calendrier prévisionnel</button><button class="btn small" id="inv-b3" type="button">Amortissements</button></div>
         <div class="panel" id="inv-form" hidden style="margin-bottom:14px"><h2><span id="inv-ft">Nouvel investissement</span> <small id="inv-no"></small></h2><div class="body">
           <div class="fgrid">
             <div class="full"><label for="inv-des">Désignation <em>*</em></label><input id="inv-des" class="field" type="text" placeholder="Ex. Renouvellement des postes de travail"></div>
@@ -6850,7 +6904,7 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
 
 <script>
 (function () {
-  var views = ['taux', 'bailleurs', 'list', 'create', 'detail', 'dashboard', 'params', 'struct', 'saisie', 'valid', 'versions', 'real', 'corresp', 'engage', 'dispo', 'alertes', 'synth', 'ecarts', 'compare', 'parcours', 'camp', 'collecte', 'arb', 'ptba', 'revis', 'trev', 'prev', 'rapports', 'exports', 'droits', 'audit', 'taches', 'notifcfg', 'cloture', 'rclot', 'interfaces', 'appr', 'ctrl', 'ctpl', 'bud', 'vcmp', 'pluri', 'cash', 'bkacc', 'bkdec', 'bkrel', 'bkrap', 'bkdvr', 'cadm', 'dpeng', 'dpliq', 'dpord', 'dppay', 'dptab', 'dpclot', 'dprap', 'sx', 'ana', 'rep', 'revpl', 'plana', 'sites', 'usr', 'roles', 'alrt', 'trpos', 'cadint', 'pubcred', 'pubeng', 'publiq', 'pubord', 'pubpay', 'pubtab', 'pubclot', 'ppm', 'pad', 'avini', 'resu', 'avanc', 'inv', 'pdec', 'dfon', 'pubrect', 'pubdot', 'pubpep', 'pubrec', 'regime', 'circuits', 'sources', 'soon', 'envl', 'hypo', 'ccom', 'repc', 'orga', 'cadr', 'perso', 'cles', 'conso', 'scen', 'roll', 'ddir', 'clot'];
+  var views = ['taux', 'bailleurs', 'list', 'create', 'detail', 'dashboard', 'params', 'struct', 'saisie', 'valid', 'versions', 'real', 'corresp', 'engage', 'dispo', 'alertes', 'synth', 'ecarts', 'compare', 'parcours', 'camp', 'collecte', 'arb', 'ptba', 'revis', 'trev', 'prev', 'rapports', 'exports', 'droits', 'audit', 'taches', 'notifcfg', 'cloture', 'rclot', 'interfaces', 'appr', 'ctrl', 'ctpl', 'bud', 'vcmp', 'pluri', 'cash', 'bkacc', 'bkdec', 'bkrel', 'bkrap', 'bkdvr', 'cadm', 'dpeng', 'dpliq', 'dpord', 'dppay', 'dptab', 'dpclot', 'dprap', 'sx', 'ana', 'rep', 'revpl', 'plana', 'sites', 'usr', 'roles', 'alrt', 'trpos', 'cadint', 'pubcred', 'pubeng', 'publiq', 'pubord', 'pubpay', 'pubtab', 'pubclot', 'ppm', 'pad', 'avini', 'resu', 'avanc', 'inv', 'pdec', 'dfon', 'pubrect', 'pubdot', 'pubpep', 'pubrec', 'regime', 'circuits', 'sources', 'soon', 'envl', 'hypo', 'ccom', 'repc', 'fina', 'tres', 'etcr', 'etbi', 'etfl', 'etra', 'crea', 'orga', 'cadr', 'perso', 'cles', 'conso', 'scen', 'roll', 'ddir', 'clot'];
   var titles = {
     list: ['Budgets', 'Paramétrage des budgets'],
     bud: ['Budgets', 'Budgets'],
@@ -6939,6 +6993,13 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
     hypo: ['Cadre de l’entreprise', 'Hypothèses économiques'],
     ccom: ['Cadre de l’entreprise', 'Charges communes'],
     repc: ['Cadre de l’entreprise', 'Répartition des charges'],
+    fina: ['Budgets annuels', 'Financement'],
+    tres: ['Budgets annuels', 'Plan de trésorerie'],
+    etcr: ['États financiers prévisionnels', 'Compte de résultat'],
+    etbi: ['États financiers prévisionnels', 'Bilan'],
+    etfl: ['États financiers prévisionnels', 'Flux de trésorerie'],
+    etra: ['États financiers prévisionnels', 'Ratios et rentabilité'],
+    crea: ['Exécution', 'Encaissements et créances'],
     roll: ['Analyses', 'Prévisions glissantes'],
     ddir: ['Analyses', 'Tableau de bord par direction'],
     usr: ['Paramètres', 'Utilisateurs et droits'],
@@ -6965,14 +7026,15 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
 
   var NAVGROUPS = {
     'nav-budgets': ['list', 'cadr', 'perso', 'cles', 'envl', 'hypo', 'ccom', 'repc', 'conso', 'scen', 'clot', 'create', 'bud', 'detail', 'saisie', 'valid', 'camp', 'collecte', 'arb', 'ptba', 'pta', 'ppm', 'pad', 'avini', 'inv', 'pubdot', 'pubpep', 'pubrect', 'revis'],
-    'nav-suivi': ['appr', 'dprap', 'real', 'engage', 'decaiss', 'encaiss', 'sxeng', 'sxliq', 'sxpay', 'sxenc', 'sxphy', 'trpos'],
+    'nav-suivi': ['appr', 'dprap', 'crea', 'real', 'engage', 'decaiss', 'encaiss', 'sxeng', 'sxliq', 'sxpay', 'sxenc', 'sxphy', 'trpos'],
     'nav-cadm': ['dpeng', 'dpliq', 'dpord', 'dppay', 'dptab', 'dpclot', 'dprap', 'cadint', 'pubcred', 'pubeng', 'publiq', 'pubord', 'pubpay', 'pubtab', 'pubclot', 'pubrec'],
-    'nav-plan': ['ptba', 'pta', 'ppm', 'ppmk', 'pdec', 'revpl', 'rep'],
+    'nav-plan': ['ptba', 'pta', 'ppm', 'ppmk', 'pdec', 'revpl', 'rep', 'fina', 'tres'],
+    'nav-etats': ['etcr', 'etbi', 'etfl', 'etra'],
     'nav-treso': ['bkacc', 'bkdec', 'dfon', 'bkrel', 'bkrap'],
     'nav-rapports': ['ansit', 'anfin', 'aneng', 'anrea', 'andec', 'anphy', 'anfp', 'anplu', 'anale', 'anver', 'synth', 'ecarts', 'dispo', 'alertes', 'prev', 'roll', 'ddir', 'bkdvr', 'cadm', 'cash', 'pluri', 'vcmp', 'compare', 'rapports', 'exports'],
     'nav-params': ['params', 'usr', 'roles', 'echeanc', 'alrt', 'plana', 'sites', 'orga', 'regime', 'circuits', 'bailleurs', 'sources', 'taux', 'struct', 'corresp', 'parcours', 'trev', 'droits', 'audit', 'notifcfg', 'rclot', 'interfaces', 'ctrl', 'ctpl']
   };
-  var GROUPBOX = { 'nav-pcadre': 'g-pcadre', 'nav-budgets': 'g-budgets', 'nav-plan': 'g-plan', 'nav-cadm': 'g-cadm', 'nav-suivi': 'g-suivi', 'nav-treso': 'g-treso', 'nav-rapports': 'g-rapports', 'nav-params': 'g-params' };
+  var GROUPBOX = { 'nav-pcadre': 'g-pcadre', 'nav-budgets': 'g-budgets', 'nav-plan': 'g-plan', 'nav-etats': 'g-etats', 'nav-cadm': 'g-cadm', 'nav-suivi': 'g-suivi', 'nav-treso': 'g-treso', 'nav-rapports': 'g-rapports', 'nav-params': 'g-params' };
   var MENU_OF = { create: 'list', detail: 'bud', saisie: 'bud', valid: 'arb' };
   var LABELLED = ['soon', 'params', 'struct', 'corresp', 'parcours', 'trev', 'droits', 'audit', 'notifcfg', 'rclot', 'interfaces', 'ctrl', 'ctpl', 'appr'];
   var VIEWALIAS = { echeanc: 'notifcfg', ansit: 'ana', anfin: 'ana', aneng: 'ana', anrea: 'ana', andec: 'ana', anphy: 'ana', anfp: 'ana', anplu: 'ana', anale: 'ana', anver: 'ana', sxphy: 'sx', sxeng: 'sx', sxliq: 'sx', sxpay: 'sx', sxenc: 'sx', pta: 'ptba', ppmk: 'ppm', engage: 'real', decaiss: 'real', encaiss: 'real', valid: 'arb' };
@@ -7031,6 +7093,13 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
     if (name === 'hypo' && typeof hypoRender === 'function') hypoRender();
     if (name === 'ccom' && typeof ccomRender === 'function') ccomRender();
     if (name === 'repc' && typeof reprRender === 'function') reprRender();
+    if (name === 'fina' && typeof finaRender === 'function') finaRender();
+    if (name === 'tres' && typeof tresRender === 'function') tresRender();
+    if (name === 'etcr' && typeof etcrRender === 'function') etcrRender();
+    if (name === 'etbi' && typeof etbiRender === 'function') etbiRender();
+    if (name === 'etfl' && typeof etflRender === 'function') etflRender();
+    if (name === 'etra' && typeof etraRender === 'function') etraRender();
+    if (name === 'crea' && typeof creaRender === 'function') creaRender();
     if (name === 'camp' && typeof renderCamps === 'function') renderCamps();
     if (name === 'usr' && typeof guRender === 'function') guRender();
     if (name === 'roles' && typeof roRender === 'function') roRender();
@@ -15315,16 +15384,18 @@ var EXEC_REC = [
     var pkb = document.querySelector('.sub button[data-go="ppmk"]'); if (pkb) pkb.style.display = code === 'prj' ? '' : 'none';
     document.getElementById('g-pcadre').style.display = (code === 'prj' || code === 'ent') ? '' : 'none';
     document.getElementById('g-plan').style.display = (code === 'prj' || code === 'ent') ? '' : 'none';
+    document.getElementById('g-etats').style.display = code === 'ent' ? '' : 'none';
     if (code === 'ent') {
       /* Entreprise : même ossature que le Projet (cadre, élaboration, budgets annuels, exécution, analyses, paramètres) */
       var putE = function (gid, list) { var sub = document.querySelector('#' + gid + ' > .sub'); list.forEach(function (e) { var b = document.querySelector('.sub button[data-go="' + e[0] + '"]'); if (!b) return; sub.appendChild(b); if (e[1]) navSetBtn(b, e[1], e[2]); }); };
-      putE('g-pcadre', [['cadr', 'Lettre de cadrage', 'Ce que l’entreprise vise : ventes et marge'], ['hypo', 'Hypothèses économiques'], ['ccom', 'Charges communes'], ['envl', 'Enveloppes par direction', 'Qui peut dépenser combien'], ['cles', 'Clés de répartition', 'Comment chaque charge commune est partagée'], ['repc', 'Répartition des charges', 'Ce que chaque direction paie'], ['list', 'Cadre budgétaire', 'Cadre budgétaire : nature, devise, périodicité, structure et circuit de validation']]);
+      putE('g-pcadre', [['cadr', 'Lettre de cadrage', 'Ce que l’entreprise vise : ventes et marge'], ['hypo', 'Hypothèses économiques'], ['ccom', 'Charges communes'], ['envl', 'Enveloppes par direction', 'Qui peut dépenser combien'], ['cles', 'Clés de répartition', 'Comment chaque charge commune est partagée'], ['list', 'Cadre budgétaire', 'Cadre budgétaire : nature, devise, périodicité, structure et circuit de validation']]);
       putE('g-budgets', [['camp', 'Campagnes'], ['collecte', 'Collecte'], ['conso', 'Consolidation'], ['arb', 'Validation']]);
-      putE('g-plan', [['bud', 'Budget d’exploitation', 'Budget d’exploitation : saisie et consultation'], ['perso', 'Masse salariale', 'Effectifs, recrutements et masse salariale'], ['inv', 'Plan d’investissement'], ['bkdec', 'Plan de trésorerie'], ['scen', 'Simulations', 'Simulations : scénarios prudent, central et optimiste'], ['revis', 'Révisions'], ['clot', 'Report et clôture', 'Report et clôture de l’exercice']]);
-      putE('g-suivi', [['engage', 'Engagements'], ['real', 'Charges réalisées'], ['decaiss', 'Décaissements'], ['encaiss', 'Encaissements']]);
-      putE('g-rapports', [['ddir'], ['ecarts', 'Analyse des écarts'], ['roll'], ['cash'], ['pluri'], ['alertes'], ['rapports', 'Rapports et exports', 'États à éditer, exports, comparaison de versions et bilan d’exécution']]);
+      putE('g-plan', [['bud', 'Budget d’exploitation', 'Budget d’exploitation : saisie et consultation'], ['perso', 'Masse salariale', 'Effectifs, recrutements et masse salariale'], ['inv', 'Plan d’investissement'], ['fina', 'Financement', 'Emprunts, intérêts et trésorerie de départ'], ['tres', 'Plan de trésorerie', 'Plan de trésorerie mois par mois'], ['scen', 'Simulations', 'Simulations : scénarios prudent, central et optimiste'], ['revis', 'Révisions'], ['clot', 'Report et clôture', 'Report et clôture de l’exercice']]);
+      putE('g-etats', [['etcr', 'Compte de résultat'], ['etbi', 'Bilan'], ['etfl', 'Flux de trésorerie'], ['etra', 'Ratios et rentabilité']]);
+      putE('g-suivi', [['engage', 'Engagements'], ['real', 'Charges réalisées'], ['decaiss', 'Décaissements'], ['crea', 'Encaissements et créances']]);
+      putE('g-rapports', [['ddir'], ['ecarts', 'Analyse des écarts'], ['roll'], ['pluri'], ['alertes'], ['rapports', 'Rapports et exports', 'États à éditer, exports, comparaison de versions et bilan d’exécution']]);
       putE('g-params', [['regime', 'Général', 'Profil, mode de gestion et modules'], ['orga', 'Organisation', 'Directions, services et centres de responsabilité'], ['roles'], ['usr'], ['notifcfg', 'Notifications et échéances'], ['ctrl', 'Alertes et dépassements', 'Alertes et dépassements']]);
-      navSetGroup(document.getElementById('g-pcadre'), 'Cadre de l’entreprise', 'Lettre de cadrage, cadre budgétaire et clés de répartition'); navSetGroup(document.getElementById('g-plan'), 'Budgets annuels', 'Budget d’exploitation, masse salariale, investissements, trésorerie, simulations, révisions et clôture');
+      navSetGroup(document.getElementById('g-pcadre'), 'Cadre de l’entreprise', 'Lettre de cadrage, cadre budgétaire et clés de répartition'); navSetGroup(document.getElementById('g-plan'), 'Budgets annuels', 'Budget d’exploitation, masse salariale, investissements, financement, trésorerie, simulations, révisions et clôture'); navSetGroup(document.getElementById('g-etats'), 'États financiers prévisionnels', 'Compte de résultat, bilan, flux de trésorerie et ratios');
       var gTr = document.getElementById('g-treso'); if (gTr) gTr.style.display = 'none';
     }
     if (code !== 'prj') return;
@@ -15349,7 +15420,7 @@ var EXEC_REC = [
   var PRJ_CRUMB_G = { 'g-pcadre': 1, 'g-plan': 1, 'g-budgets': 1, 'g-cadm': 1, 'g-treso': 1, 'g-suivi': 1 };
   function prjBtn(name) { return document.querySelector('.sub button[data-go="' + (MENU_OF[name] || name) + '"]'); }
   function prjGroupOf(name) {
-    if (typeof activeCode !== 'function' || activeCode() !== 'prj') return null;
+    if (typeof activeCode !== 'function' || (activeCode() !== 'prj' && activeCode() !== 'ent')) return null;
     var b = prjBtn(name), g = b && b.closest('.group'); return g ? g.id : null;
   }
   function prjCrumb(name, t, label) {
@@ -15430,7 +15501,7 @@ var EXEC_REC = [
     if (code !== 'prj') regSetVis('#g-params .sub button[data-go="circuits"]', circ && adv);
     var indB = document.getElementById('cs-ind-add'); if (indB) indB.style.display = code === 'ent' ? 'none' : '';
     /* Entreprise : écrans regroupés sous une autre entrée (onglets) ou intégrés ailleurs */
-    regSetVis('.sub button[data-go="clot"], .sub button[data-go="envl"], .sub button[data-go="hypo"], .sub button[data-go="ccom"], .sub button[data-go="repc"]', code === 'ent');
+    regSetVis('.sub button[data-go="clot"], .sub button[data-go="envl"], .sub button[data-go="hypo"], .sub button[data-go="ccom"]', code === 'ent'); regSetVis('.sub button[data-go="repc"], .sub button[data-go="cash"], .sub button[data-go="encaiss"]', false); regSetVis('.sub button[data-go="tres"], .sub button[data-go="etcr"], .sub button[data-go="etbi"], .sub button[data-go="crea"]', code === 'ent'); regSetVis('.sub button[data-go="fina"], .sub button[data-go="etfl"], .sub button[data-go="etra"]', code === 'ent' && adv);
     if (code === 'ent') { regSetVis('.sub button[data-go="dispo"], .sub button[data-go="prev"], .sub button[data-go="bkdvr"], .sub button[data-go="vcmp"], .sub button[data-go="cadm"], .sub button[data-go="exports"], .sub button[data-go="appr"], .sub button[data-go="trev"], .sub button[data-go="rclot"], .sub button[data-go="params"], .sub button[data-go="droits"], .sub button[data-go="audit"], .sub button[data-go="corresp"], .sub button[data-go="interfaces"], .sub button[data-go="circuits"]', false); regSetVis('.sub button[data-go="bkdec"]', cfg.mods.treso !== false); regSetVis('.sub button[data-go="conso"]', adv && cfg.mods.elab !== false); regSetVis('.sub button[data-go="bud"]', true); }
   }
   var CAD_SOON = {
@@ -19224,11 +19295,11 @@ var EXEC_REC = [
   document.getElementById('inv-b2').addEventListener('click', function () { invModal('inv-p2', 'Calendrier prévisionnel : besoins de décaissement par trimestre'); });
   /* ----- Entreprise : cadrage budgétaire (objectifs de chiffre d'affaires et de marge, hypothèses, enveloppes par direction) ----- */
   var CADR = {
-    '2026': { st: 'Validé', hyp: { infl: 6, sal: 3.5, eur: 4900, usd: 4500 }, ca: [{ lib: 'Licences et abonnements', unit: 'contrats', n1: 2800000000, vol: 1250, prix: 2300000, marge: 62 }, { lib: 'Services et intégration', unit: 'missions', n1: 1900000000, vol: 380, prix: 5000000, marge: 38 }, { lib: 'Maintenance et support', unit: 'contrats', n1: 1100000000, vol: 820, prix: 1380000, marge: 55 }], env: { 'Direction Générale': 420000000, 'Direction Financière': 480000000, 'Direction Commerciale': 720000000, 'IT & Digital': 1500000000, 'Ressources Humaines': 380000000 } },
-    '2027': { st: 'Brouillon', hyp: { infl: 6.5, sal: 4, eur: 5100, usd: 4650 }, ca: [{ lib: 'Licences et abonnements', unit: 'contrats', n1: 2850000000, vol: 1650, prix: 2400000, marge: 64 }, { lib: 'Services et intégration', unit: 'missions', n1: 1940000000, vol: 460, prix: 5300000, marge: 40 }, { lib: 'Maintenance et support', unit: 'contrats', n1: 1130000000, vol: 950, prix: 1450000, marge: 58 }], env: { 'Direction Générale': 450000000, 'Direction Financière': 520000000, 'Direction Commerciale': 780000000, 'IT & Digital': 1650000000, 'Ressources Humaines': 410000000 } }
+    '2026': { st: 'Validé', hyp: { infl: 6, sal: 3.5, eur: 4900, usd: 4500, devPct: 25, dso: 50, dpo: 30, tva: 20, isr: 20 }, ca: [{ lib: 'Licences et abonnements', unit: 'contrats', n1: 3600000000, vol: 1850, prix: 2300000, marge: 62 }, { lib: 'Services et intégration', unit: 'missions', n1: 2200000000, vol: 480, prix: 5000000, marge: 38 }, { lib: 'Maintenance et support', unit: 'contrats', n1: 1200000000, vol: 930, prix: 1380000, marge: 55 }], env: { 'Direction Générale': 420000000, 'Direction Financière': 480000000, 'Direction Commerciale': 720000000, 'IT & Digital': 1500000000, 'Ressources Humaines': 380000000 } },
+    '2027': { st: 'Brouillon', hyp: { infl: 6.5, sal: 4, eur: 5100, usd: 4650, devPct: 25, dso: 45, dpo: 30, tva: 20, isr: 20 }, ca: [{ lib: 'Licences et abonnements', unit: 'contrats', n1: 4255000000, vol: 2000, prix: 2400000, marge: 64 }, { lib: 'Services et intégration', unit: 'missions', n1: 2400000000, vol: 540, prix: 5300000, marge: 40 }, { lib: 'Maintenance et support', unit: 'contrats', n1: 1283400000, vol: 1050, prix: 1450000, marge: 58 }], env: { 'Direction Générale': 450000000, 'Direction Financière': 520000000, 'Direction Commerciale': 780000000, 'IT & Digital': 1650000000, 'Ressources Humaines': 410000000 } }
   };
   var CADV = { ex: '2027' }, CADOPEN = { hyp: false, cc: false };
-  function cadrOf(ex) { if (!CADR[ex]) CADR[ex] = { st: 'Brouillon', hyp: { infl: 6, sal: 4, eur: 5000, usd: 4600 }, ca: [], env: {} }; return CADR[ex]; }
+  function cadrOf(ex) { if (!CADR[ex]) CADR[ex] = { st: 'Brouillon', hyp: Object.assign({}, HYD), ca: [], env: {} }; return CADR[ex]; }
   function cadrNum(s) { var v = parseFloat(String(s).replace(/\s| /g, '').replace(',', '.')); return isNaN(v) ? 0 : v; }
   function cadrDec(v) { return String(Math.round(v * 100) / 100).replace('.', ','); }
   function cadrTot(c) { var t = { ca: 0, mg: 0, n1: 0, env: 0 }; c.ca.forEach(function (l) { var v = Math.round((l.vol || 0) * (l.prix || 0)); t.ca += v; t.mg += Math.round(v * (l.marge || 0) / 100); t.n1 += l.n1 || 0; }); Object.keys(c.env).forEach(function (k) { t.env += c.env[k] || 0; }); t.cc = 0; Object.keys(CADR).forEach(function (k) { if (CADR[k] === c && CLES[k]) CLES[k].pools.forEach(function (p) { t.cc += p.mt; }); }); t.res = t.mg - t.env - t.cc; return t; }
@@ -19287,7 +19358,7 @@ var EXEC_REC = [
     guUse(activeCode()); var ex = CADV.ex, c = cadrOf(ex), lk = c.st === 'Validé', H = c.hyp, b = document.getElementById('hypo-body'); b.innerHTML = '';
     var eb = document.getElementById('hypo-edit'); eb.disabled = lk; eb.onclick = function () { cadrHyp(c); };
     b.appendChild(cadrStatusBar(ex, c, hypoRender));
-    var x = cvEl('section', 'co-blk'); x.appendChild(dpMini(['Hypothèse', 'Valeur retenue'], [['Inflation attendue', cadrDec(H.infl) + ' %'], ['Évolution des salaires', cadrDec(H.sal) + ' %'], ['Taux de change EUR → MGA', fmt(H.eur)], ['Taux de change USD → MGA', fmt(H.usd)]], [1], '')); b.appendChild(x);
+    H = hyOf(c); var x = cvEl('section', 'co-blk'); x.appendChild(dpMini(['Hypothèse', 'Valeur retenue', 'Sert à'], [['Inflation attendue', cadrDec(H.infl) + ' %', 'Hausse des prix des charges (compte de résultat)'], ['Évolution des salaires', cadrDec(H.sal) + ' %', 'Masse salariale des postes existants'], ['Taux de change EUR → MGA', fmt(H.eur), 'Coût des achats en devises (hausse par rapport à l’an dernier)'], ['Taux de change USD → MGA', fmt(H.usd), 'Référence pour les achats en dollars'], ['Achats payés en devises', cadrDec(H.devPct) + ' %', 'Part des charges touchée par le taux de change'], ['Délai de paiement des clients', H.dso + ' jours', 'Encaissements du plan de trésorerie, créances du bilan'], ['Délai de paiement des fournisseurs', H.dpo + ' jours', 'Décaissements du plan de trésorerie, dettes du bilan'], ['TVA', cadrDec(H.tva) + ' %', 'TVA collectée et déductible, à reverser chaque mois'], ['Impôt sur les sociétés', cadrDec(H.isr) + ' %', 'Impôt du compte de résultat, payé par acomptes']], [1], '')); b.appendChild(x);
   }
   function ccomRender() {
     guUse(activeCode()); var ex = CADV.ex, c = cadrOf(ex), lk = c.st === 'Validé', cl = clesOf(ex), tot = 0, b = document.getElementById('ccom-body'); b.innerHTML = ''; cl.pools.forEach(function (p) { tot += p.mt; });
@@ -19304,10 +19375,10 @@ var EXEC_REC = [
     if (rr.length) { rr.push(['Total réparti'].concat(dirs.map(function (d) { var t = 0; c.pools.forEach(function (p) { t += A[d.nom][p.id] || 0; }); return fmt(t); }), [fmt(totP)])); rr.push(['Part de chaque direction'].concat(dirs.map(function (d) { var t = 0; c.pools.forEach(function (p) { t += A[d.nom][p.id] || 0; }); return totP ? cadrDec(t / totP * 100) + ' %' : '—'; }), ['100 %'])); }
     var x = cvEl('section', 'co-blk'); x.appendChild(dpMini(head, rr, dirs.map(function (d, i) { return i + 1; }).concat([dirs.length + 1]), 'Aucune répartition.')); b.appendChild(x);
   }  function cadrHyp(c) {
-    var f = cvEl('div'), g = cvEl('div', 'fgrid'), H = c.hyp, ins = {};
-    [['infl', 'Inflation attendue (%)'], ['sal', 'Évolution des salaires (%)'], ['eur', 'Taux de change EUR → MGA'], ['usd', 'Taux de change USD → MGA']].forEach(function (x) { var i = cvEl('input', 'field'); i.type = 'text'; i.setAttribute('inputmode', 'decimal'); i.value = cadrDec(H[x[0]]); ins[x[0]] = i; g.appendChild(guField(x[1], i, true)); }); f.appendChild(g);
+    var f = cvEl('div'), g = cvEl('div', 'fgrid'), H = hyOf(c), ins = {};
+    [['infl', 'Inflation attendue (%)'], ['sal', 'Évolution des salaires (%)'], ['eur', 'Taux de change EUR → MGA'], ['usd', 'Taux de change USD → MGA'], ['devPct', 'Achats payés en devises (%)'], ['dso', 'Délai de paiement des clients (jours)'], ['dpo', 'Délai de paiement des fournisseurs (jours)'], ['tva', 'TVA (%)'], ['isr', 'Impôt sur les sociétés (%)']].forEach(function (x) { var i = cvEl('input', 'field'); i.type = 'text'; i.setAttribute('inputmode', 'decimal'); i.value = cadrDec(H[x[0]]); ins[x[0]] = i; g.appendChild(guField(x[1], i, true)); }); f.appendChild(g);
     var err = cvEl('div', 'err'); f.appendChild(err); var ft = cvEl('div', 'form-foot'); ft.style.cssText = 'margin-top:14px;padding-top:12px'; var bc = cvEl('button', 'btn', 'Annuler'), bo = cvEl('button', 'btn primary', 'Enregistrer'); bc.type = bo.type = 'button'; ft.appendChild(bc); ft.appendChild(bo); f.appendChild(ft); bc.addEventListener('click', guModalClose);
-    bo.addEventListener('click', function () { var v = {}; Object.keys(ins).forEach(function (k) { v[k] = cadrNum(ins[k].value); }); if (v.infl < 0 || v.infl > 100 || v.sal < -50 || v.sal > 100) { err.textContent = 'Les pourcentages doivent rester plausibles (inflation entre 0 et 100 %).'; return; } if (v.eur <= 0 || v.usd <= 0) { err.textContent = 'Les taux de change doivent être positifs.'; return; } c.hyp = v; auditAdd('Configuration', 'Cadrage ' + CADV.ex, 'Hypothèses économiques modifiées'); guModalClose(); cadrRefresh('Hypothèses enregistrées.'); });
+    bo.addEventListener('click', function () { var v = {}; Object.keys(ins).forEach(function (k) { v[k] = cadrNum(ins[k].value); }); if (v.infl < 0 || v.infl > 100 || v.sal < -50 || v.sal > 100) { err.textContent = 'Les pourcentages doivent rester plausibles (inflation entre 0 et 100 %).'; return; } if (v.eur <= 0 || v.usd <= 0) { err.textContent = 'Les taux de change doivent être positifs.'; return; } if (v.devPct < 0 || v.devPct > 100 || v.tva < 0 || v.tva > 60 || v.isr < 0 || v.isr > 60) { err.textContent = 'La part en devises va de 0 à 100 %, la TVA et l’impôt de 0 à 60 %.'; return; } if (v.dso < 0 || v.dso > 180 || v.dpo < 0 || v.dpo > 180) { err.textContent = 'Les délais de paiement vont de 0 à 180 jours.'; return; } c.hyp = v; auditAdd('Configuration', 'Cadrage ' + CADV.ex, 'Hypothèses économiques modifiées'); guModalClose(); cadrRefresh('Hypothèses enregistrées.'); });
     guModal('Hypothèses économiques ' + CADV.ex, f, 480);
   }
   function cadrLine(c, l) {
@@ -19638,12 +19709,12 @@ var EXEC_REC = [
     g.forEach(function (e) { var x = document.createElement('button'); x.type = 'button'; x.textContent = e[1]; if (e[0] === name) x.className = 'on'; x.addEventListener('click', function () { show(e[0]); }); bar.appendChild(x); });
     v.insertBefore(bar, v.firstChild);
   }
-  var ENT_CRUMB = { envl: 1, hypo: 1, ccom: 1, repc: 1, cadr: 1, list: 1, cles: 1, camp: 1, collecte: 1, conso: 1, arb: 1, bud: 1, perso: 1, inv: 1, bkdec: 1, scen: 1, revis: 1, clot: 1, engage: 1, real: 1, decaiss: 1, encaiss: 1, ddir: 1, ecarts: 1, roll: 1, cash: 1, pluri: 1, alertes: 1, rapports: 1 };
+  var ENT_CRUMB = { fina: 1, tres: 1, etcr: 1, etbi: 1, etfl: 1, etra: 1, crea: 1, envl: 1, hypo: 1, ccom: 1, repc: 1, cadr: 1, list: 1, cles: 1, camp: 1, collecte: 1, conso: 1, arb: 1, bud: 1, perso: 1, inv: 1, bkdec: 1, scen: 1, revis: 1, clot: 1, engage: 1, real: 1, decaiss: 1, encaiss: 1, ddir: 1, ecarts: 1, roll: 1, cash: 1, pluri: 1, alertes: 1, rapports: 1 };
   function entCrumb(name, t) { var k = MENU_OF[name] || name, b = document.querySelector('.sub button[data-go="' + k + '"]'); if (!ENT_CRUMB[k] || !b) return t; var g = b.closest('.group'), h = g && navHead(g); return h ? [h.textContent.trim(), b.textContent.trim()] : t; }
   /* ----- Entreprise : vocabulaire d'entreprise et exemples simples sur chaque écran ----- */
   var ENT_EX = {
-    cadr: 'L’entreprise espère vendre 1 650 abonnements à 2 400 000 MGA l’un : cela fait 3,96 milliards de chiffre d’affaires. Avec 64 % de marge, il reste 2,5 milliards pour payer les salaires, le loyer et le reste. C’est la « lettre de cadrage » que la direction générale envoie aux directions. Elle fixe aussi les charges communes (loyer, assurances…), que les clés de répartition partageront ensuite.',
-    hypo: 'L’entreprise prévoit 6,5 % d’inflation : ce qui coûte 100 aujourd’hui coûtera 106,5 l’an prochain. Ce chiffre sert à chiffrer les achats et les salaires.',
+    cadr: 'L’entreprise espère vendre 2 000 abonnements à 2 400 000 MGA l’un : cela fait 4,8 milliards de chiffre d’affaires. Avec 64 % de marge, il reste 3,07 milliards pour payer les salaires, le loyer et le reste. C’est la « lettre de cadrage » que la direction générale envoie aux directions. Elle fixe aussi les charges communes (loyer, assurances…), que les clés de répartition partageront ensuite.',
+    hypo: 'L’entreprise prévoit 6,5 % d’inflation : ce qui coûte 100 aujourd’hui coûtera 106,5 l’an prochain. Ses clients paient en moyenne à 45 jours et elle paie ses fournisseurs à 30 jours : ces délais décident du moment où l’argent entre et sort.',
     ccom: 'Le loyer du siège, l’assurance des locaux, l’électricité : des dépenses que personne ne porte seul. On les prévoit ici, puis on les partage entre les directions.',
     repc: 'Le loyer coûte 180 millions et IT & Digital occupe 38 % des locaux : cette direction supporte 68 millions de loyer, en plus de son propre budget.',
     envl: 'La direction commerciale a une enveloppe de 780 millions : elle peut demander des déplacements, de la publicité et des salons jusqu’à ce montant, pas un franc de plus sans accord.',
@@ -19660,11 +19731,17 @@ var EXEC_REC = [
     bud: 'Un petit budget « IT & Digital 2027 » regroupe des lignes de la vie courante : ordinateurs portables, licences Microsoft 365, hébergement.',
     inv: 'Acheter 20 ordinateurs portables à 3 millions pièce, c’est 60 millions d’investissement. On le planifie par trimestre pour savoir quand l’argent sortira.',
     bkdec: 'Un gros paiement de 200 millions tombe en mars : on vérifie qu’il y aura assez d’argent en banque ce mois-là.',
+    fina: 'L’entreprise emprunte 400 millions à la banque pour renouveler ses ordinateurs, au taux de 12 % sur 5 ans. Chaque mois, elle rembourse une partie du capital et paie des intérêts : ces sorties d’argent entrent dans le plan de trésorerie.',
+    tres: 'Un client important paie 30 jours plus tard que prévu : la trésorerie de janvier passe sous le minimum de 700 millions. Le plan de trésorerie le montre avant que cela n’arrive, et on peut alors demander un découvert à la banque.',
+    etcr: 'Pour 9,2 milliards de ventes, une fois payés le coût des ventes, les salaires et les charges, il reste 930 millions d’excédent. On retire ensuite l’amortissement des achats, les intérêts de l’emprunt et l’impôt de 20 % : il reste 351 millions de résultat net.',
+    etbi: 'Le bilan est une photo au 31 décembre : à gauche ce que l’entreprise possède (ordinateurs, argent en banque, factures que les clients n’ont pas encore payées), à droite ce qu’elle doit (banque, fournisseurs) et ce qui appartient à ses actionnaires.',
+    etfl: 'Le résultat est positif mais la caisse baisse : les clients paient tard et on a acheté des ordinateurs. Le tableau des flux explique d’où vient chaque million qui entre ou sort.',
+    etra: 'Avec 4,6 milliards de charges fixes et 55 % de marge, il faut vendre 8,3 milliards pour ne pas perdre d’argent : c’est le seuil de rentabilité. Au-dessus, chaque vente rapporte un bénéfice.',
+    crea: 'La facture de 260 millions d’un grand client a 45 jours de retard : on le relance, et l’argent qui manque en caisse apparaît dans le plan de trésorerie.',
     revis: 'La publicité coûte moins cher que prévu : on déplace 10 millions vers les déplacements commerciaux. Ce transfert est une révision.',
     engage: 'On commande 20 ordinateurs : c’est un engagement. L’argent n’est pas encore sorti, mais il est réservé sur le budget.',
     real: 'Le fournisseur livre les ordinateurs et envoie sa facture : la charge est maintenant réalisée.',
     decaiss: 'La facture est payée par virement : c’est un décaissement.',
-    encaiss: 'Un client règle sa facture de licences : c’est un encaissement.',
     ecarts: 'La ligne « Missions et déplacements » dépasse de 20 % : son responsable explique pourquoi (un salon qui n’était pas prévu).',
     alertes: 'Quand une ligne atteint 90 % de son budget, une alerte orange prévient ; à 100 %, l’alerte devient rouge.',
     cash: 'Recettes moins dépenses du mois : c’est ce qu’il reste vraiment en caisse.',
@@ -19738,11 +19815,12 @@ var EXEC_REC = [
         roles: RIGHTS0.ROLES2, rm: RIGHTS0.RM, users: RIGHTS0.USERS.filter(function (u) { return u.profs.indexOf('Entreprise') >= 0; }), act: RIGHTS0.ACTIONS, adm: 'Administration', cadmap: {}, word: { S: 'Centre', s: 'centre', p: 'centres', all: 'Tous les centres' },
         lv: { 'Administrateur': 4, 'Directeur général': 3, 'DAF': 3, 'Contrôleur de gestion': 3, 'Valideur': 3, 'Contrôleur': 2, 'Comptable': 2, 'Préparateur': 2, 'Auditeur interne': 2, 'Responsable de centre': 1, 'Lecteur': 0 },
         tree: [
-          { key: 'g-pcadre', label: 'Cadre de l’entreprise', kids: [['cadr', 'Lettre de cadrage', 'elab'], ['hypo', 'Hypothèses économiques', 'elab'], ['ccom', 'Charges communes', 'elab'], ['envl', 'Enveloppes par direction', 'elab'], ['cles', 'Clés de répartition', 'elab'], ['repc', 'Répartition des charges', 'elab'], ['list', 'Cadre budgétaire', 'elab']] },
+          { key: 'g-pcadre', label: 'Cadre de l’entreprise', kids: [['cadr', 'Lettre de cadrage', 'elab'], ['hypo', 'Hypothèses économiques', 'elab'], ['ccom', 'Charges communes', 'elab'], ['envl', 'Enveloppes par direction', 'elab'], ['cles', 'Clés de répartition', 'elab'], ['list', 'Cadre budgétaire', 'elab']] },
           { key: 'g-budgets', label: 'Élaboration', kids: [['camp', 'Campagnes', 'elab'], ['collecte', 'Collecte', 'elab'], ['conso', 'Consolidation', 'elab'], ['arb', 'Validation', 'elab']] },
-          { key: 'g-plan', label: 'Budgets annuels', kids: [['bud', 'Budget d’exploitation', 'elab'], ['perso', 'Masse salariale', 'elab'], ['inv', 'Plan d’investissement', 'elab'], ['bkdec', 'Plan de trésorerie', 'elab'], ['scen', 'Simulations', 'elab'], ['revis', 'Révisions', 'elab'], ['clot', 'Report et clôture', 'elab']] },
-          { key: 'g-suivi', label: 'Exécution', kids: [['engage', 'Engagements', 'ecr'], ['real', 'Charges réalisées', 'ecr'], ['decaiss', 'Décaissements', 'ecr'], ['encaiss', 'Encaissements', 'ecr']] },
-          { key: 'g-rapports', label: 'Analyses', kids: [['ddir', 'Tableau de bord par direction', 'ana'], ['ecarts', 'Analyse des écarts', 'ana'], ['roll', 'Prévisions glissantes', 'ana'], ['cash', 'Résultat et trésorerie', 'ana'], ['pluri', 'Suivi pluriannuel', 'ana'], ['alertes', 'Alertes', 'ana'], ['rapports', 'Rapports et exports', 'ana']] },
+          { key: 'g-plan', label: 'Budgets annuels', kids: [['bud', 'Budget d’exploitation', 'elab'], ['perso', 'Masse salariale', 'elab'], ['inv', 'Plan d’investissement', 'elab'], ['fina', 'Financement', 'elab'], ['tres', 'Plan de trésorerie', 'elab'], ['scen', 'Simulations', 'elab'], ['revis', 'Révisions', 'elab'], ['clot', 'Report et clôture', 'elab']] },
+          { key: 'g-etats', label: 'États financiers prévisionnels', kids: [['etcr', 'Compte de résultat', 'ana'], ['etbi', 'Bilan', 'ana'], ['etfl', 'Flux de trésorerie', 'ana'], ['etra', 'Ratios et rentabilité', 'ana']] },
+          { key: 'g-suivi', label: 'Exécution', kids: [['engage', 'Engagements', 'ecr'], ['real', 'Charges réalisées', 'ecr'], ['decaiss', 'Décaissements', 'ecr'], ['crea', 'Encaissements et créances', 'ecr']] },
+          { key: 'g-rapports', label: 'Analyses', kids: [['ddir', 'Tableau de bord par direction', 'ana'], ['ecarts', 'Analyse des écarts', 'ana'], ['roll', 'Prévisions glissantes', 'ana'], ['pluri', 'Suivi pluriannuel', 'ana'], ['alertes', 'Alertes', 'ana'], ['rapports', 'Rapports et exports', 'ana']] },
           { key: 'g-params', label: 'Paramètres', kids: [['regime', 'Général', 'prm'], ['orga', 'Organisation', 'prm'], ['roles', 'Groupes de rôles', 'prm'], ['usr', 'Utilisateurs et droits', 'prm'], ['notifcfg', 'Notifications et échéances', 'prm'], ['ctrl', 'Alertes et dépassements', 'prm']] }
         ],
         priv: [['export', 'Exporter des données', 'Peut exporter les budgets et les analyses en CSV, Excel et PDF', 2], ['tous_centres', 'Tous les centres', 'Voit les budgets de tous les centres de responsabilité (sinon : son propre centre)', 3],
@@ -20111,6 +20189,258 @@ var EXEC_REC = [
 
   /* ---------- Notifications, tâches et retards (SB-12) ---------- */
   var TODAY = '2026-10-25';
+  /* ===== Entreprise : financement, trésorerie et états financiers prévisionnels ===== */
+  var HYD = { infl: 6, sal: 4, eur: 5000, usd: 4600, devPct: 25, dso: 45, dpo: 30, tva: 20, isr: 20 };
+  function hyOf(c) { return Object.assign({}, HYD, c.hyp || {}); }
+  var z12 = function () { return [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; };
+  function sum12(a) { return a.reduce(function (s, v) { return s + v; }, 0); }
+  var SAISON = [.07, .07, .08, .08, .08, .09, .09, .08, .08, .09, .09, .10];
+  var AMORT_DUR = { 'Matériels informatiques': 3, 'Véhicules': 5, 'Matériels et équipements': 5, 'Construction et aménagement': 20, 'Logiciels et licences': 3, 'Autres immobilisations': 5 };
+  var FINC = {
+    first: '2026', imm0: 750000000, par: { ouv: 900000000, dec: 150000000, tmin: 700000000, div: 20 },
+    emprunts: [
+      { id: 'EMP-01', lib: 'Prêt d’équipement informatique', banque: 'BOA Madagascar', mt: 400000000, taux: 12, duree: 60, debut: '2026-03' },
+      { id: 'EMP-02', lib: 'Prêt de développement commercial', banque: 'BNI Madagascar', mt: 250000000, taux: 11, duree: 36, debut: '2027-02' }
+    ], seq: 2
+  };
+  function sg(v) { v = Math.round(v) + 0; return v < 0 ? '−' + fmt(-v) : fmt(v); }
+  function moisFr(ym) { var m = PERS_MOIS[+ym.slice(5, 7) - 1]; return m + ' ' + ym.slice(0, 4); }
+  function bn(t) { return cvEl('b', null, t); }
+  function entBar(ex, again) { var bar = cvEl('div'); bar.style.cssText = 'display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px'; bar.appendChild(cvEl('b', null, 'Exercice')); bar.appendChild(guSel(['2026', '2027', '2028'].map(function (y) { return [y, y]; }), ex, function (v) { CADV.ex = v; again(); }, 'Exercice')); return bar; }
+  function sumN1(c) { return c.ca.reduce(function (s, l) { return s + (l.n1 || 0); }, 0); }
+  /* Emprunts : annuités constantes, déblocage le mois de départ, remboursement dès le mois suivant */
+  function empSim(e) {
+    var y = +e.debut.slice(0, 4), m = +e.debut.slice(5, 7), s = y * 12 + m - 1, n = e.duree, r = e.taux / 1200, pmt = r ? e.mt * r / (1 - Math.pow(1 + r, -n)) : e.mt / n, bal = e.mt, o = { s: s, last: s + n, draw: {}, int: {}, pr: {}, bal: {} };
+    o.draw[s] = e.mt; o.bal[s] = e.mt;
+    for (var t = 1; t <= n; t++) { var i = bal * r, p = Math.min(bal, pmt - i); bal -= p; o.int[s + t] = i; o.pr[s + t] = p; o.bal[s + t] = bal; }
+    return o;
+  }
+  function empYear(ex) {
+    var base = (+ex) * 12, A = { int: z12(), pr: z12(), draw: z12(), open: 0, close: 0, rows: [] };
+    FINC.emprunts.forEach(function (e) {
+      var o = empSim(e), r = { e: e, int: 0, pr: 0, draw: 0, open: 0, close: 0 }, balAt = function (k) { return k < o.s || k > o.last ? 0 : (o.bal[k] || 0); };
+      r.open = balAt(base - 1); r.close = balAt(base + 11);
+      for (var m = 0; m < 12; m++) { var k = base + m; A.int[m] += o.int[k] || 0; A.pr[m] += o.pr[k] || 0; A.draw[m] += o.draw[k] || 0; r.int += o.int[k] || 0; r.pr += o.pr[k] || 0; r.draw += o.draw[k] || 0; }
+      A.open += r.open; A.close += r.close; A.rows.push(r);
+    });
+    return A;
+  }
+  /* Investissements validés : décaissement réparti sur la période, amortissement linéaire dès la fin de l'achat */
+  function invValid() { return CINV.items.filter(function (i) { return ['Validé', 'En cours', 'Réalisé'].indexOf(i.st) >= 0; }); }
+  function invMonthsIn(i, ex) {
+    var a = (+i.d1.slice(0, 4)) * 12 + (+i.d1.slice(5, 7)) - 1, b = (+i.d2.slice(0, 4)) * 12 + (+i.d2.slice(5, 7)) - 1, n = Math.max(1, b - a + 1), out = z12(), base = (+ex) * 12;
+    for (var k = a; k <= b; k++) if (k >= base && k < base + 12) out[k - base] += i.mt / n; return out;
+  }
+  function invDA(i, ex) { var dur = (AMORT_DUR[i.cat] || 5) * 12, st = (+i.d2.slice(0, 4)) * 12 + (+i.d2.slice(5, 7)), base = (+ex) * 12, lo = Math.max(st, base), hi = Math.min(st + dur - 1, base + 11); return hi >= lo ? i.mt / dur * (hi - lo + 1) : 0; }
+  /* Paiement avec délai : une facture du mois m est réglée m + k mois plus tard (k peut être fractionnaire) */
+  function shiftDelay(X, lag) {
+    var k0 = Math.floor(lag), f = lag - k0, inY = z12(), next = z12();
+    function put(t, v) { if (!v) return; if (t < 12) inY[t] += v; else if (t < 24) next[t - 12] += v; }
+    X.forEach(function (v, m) { put(m + k0, v * (1 - f)); put(m + k0 + 1, v * f); });
+    return { inY: inY, next: next };
+  }
+  /* Le modèle : un seul calcul alimente le plan de trésorerie, le compte de résultat, le bilan, les flux et les ratios */
+  function entModel(ex) {
+    ex = String(ex); var first = FINC.first; if (+ex < +first) ex = first;
+    var prevEx = String(+ex - 1), prev = ex === first ? null : entModel(prevEx);
+    var C = cadrOf(ex), H = hyOf(C), T = cadrTot(C), P = persTot(ex).tot, CC = 0; clesOf(ex).pools.forEach(function (p) { CC += p.mt; });
+    var nonPers = Math.max(0, T.env - P), dev = (H.devPct || 0) / 100, pH = CADR[prevEx] ? hyOf(CADR[prevEx]) : H, fx = Math.max(0, pH.eur ? H.eur / pH.eur - 1 : 0);
+    var aleas = Math.round(nonPers * ((1 - dev) * H.infl / 100 + dev * fx)), ca = T.ca, mg = T.mg, cogs = ca - mg, tva = H.tva / 100;
+    var S = SAISON.map(function (w) { return ca * w; }), N = SAISON.map(function (w) { return cogs * w + (nonPers + CC + aleas) / 12; }), Pm = z12().map(function () { return P / 12; });
+    var Iv = z12(), DA = 0; invValid().forEach(function (i) { invMonthsIn(i, ex).forEach(function (v, m) { Iv[m] += v; }); DA += invDA(i, ex); });
+    var DAx = (+ex >= +first && +ex < +first + 5) ? FINC.imm0 / 5 : 0; DA += DAx;
+    var L = empYear(ex), INT = sum12(L.int), PRIN = sum12(L.pr), LOAN = sum12(L.draw);
+    var EBE = mg - (P + nonPers) - CC, EBE2 = EBE - aleas, RE = EBE2 - DA, RAI = RE - INT, IS = Math.max(0, RAI * H.isr / 100), RN = RAI - IS;
+    var Sttc = S.map(function (v) { return v * (1 + tva); }), Nttc = N.map(function (v) { return v * (1 + tva); }), cd = shiftDelay(Sttc, H.dso / 30), pd = shiftDelay(Nttc, H.dpo / 30), cPrev, pPrev, tva0;
+    if (prev) { cPrev = prev.coll.next; pPrev = prev.pay.next; tva0 = prev.tvaNet[11]; }
+    else { var base1 = sumN1(C) || ca, k = 1 / (1 + H.infl / 100), Sp = SAISON.map(function (w) { return base1 * w * (1 + tva); }), Np = N.map(function (v) { return v * k * (1 + tva); }); cPrev = shiftDelay(Sp, H.dso / 30).next; pPrev = shiftDelay(Np, H.dpo / 30).next; tva0 = tva * (base1 * SAISON[11] - N[11] * k); }
+    var tvaNet = S.map(function (v, m) { return tva * (v - N[m] - Iv[m]); });
+    var DIV = prev && prev.RN > 0 ? prev.RN * FINC.par.div / 100 : 0, cash0 = prev ? prev.cl.cash : FINC.par.ouv;
+    var enc = z12(), supp = z12(), inv = z12(), tvaP = z12(), isM = z12(), debt = z12(), divM = z12(), net = z12(), bal = z12(), b = cash0;
+    for (var m = 0; m < 12; m++) {
+      enc[m] = cd.inY[m] + cPrev[m]; supp[m] = pd.inY[m] + pPrev[m]; inv[m] = Iv[m] * (1 + tva); tvaP[m] = m === 0 ? tva0 : tvaNet[m - 1]; isM[m] = m % 3 === 2 ? IS / 4 : 0; debt[m] = L.int[m] + L.pr[m]; divM[m] = m === 5 ? DIV : 0;
+      net[m] = enc[m] + L.draw[m] - (supp[m] + Pm[m] + inv[m] + tvaP[m] + isM[m] + debt[m] + divM[m]); b += net[m]; bal[m] = b;
+    }
+    var immOpen = prev ? prev.cl.imm : FINC.imm0, cr0 = sum12(cPrev), dp0 = sum12(pPrev);
+    var eq0 = prev ? prev.cl.eq : immOpen + cr0 + Math.max(0, cash0) - dp0 - tva0 - L.open - Math.max(0, -cash0);
+    var op = { imm: immOpen, cr: cr0, cash: cash0, dp: dp0, tva: tva0, emp: L.open, eq: eq0 };
+    var cl = { imm: immOpen + sum12(Iv) - DA, cr: sum12(cd.next), cash: bal[11], dp: sum12(pd.next), tva: tvaNet[11], emp: L.close, eq: eq0 - DIV + RN };
+    return { ex: ex, C: C, H: H, T: T, P: P, CC: CC, nonPers: nonPers, aleas: aleas, ca: ca, mg: mg, cogs: cogs, S: S, N: N, Pm: Pm, Iv: Iv, DA: DA, L: L, INT: INT, PRIN: PRIN, LOAN: LOAN, EBE: EBE, EBE2: EBE2, RE: RE, RAI: RAI, IS: IS, RN: RN, coll: cd, pay: pd, tvaNet: tvaNet, DIV: DIV, enc: enc, supp: supp, inv: inv, tvaP: tvaP, isM: isM, debt: debt, divM: divM, net: net, bal: bal, op: op, cl: cl };
+  }
+  window.__entModel = entModel;
+  function entNoCadr(M, b) { if (M.ca || M.T.env) return false; b.appendChild(enBref('Aucun cadrage pour ' + M.ex + ' : renseignez la lettre de cadrage pour obtenir les états prévisionnels.')); return true; }
+  /* ----- Financement : emprunts, intérêts, trésorerie de départ ----- */
+  function finaMsg(t, k) { bkMsg('fina-msg', t, k || 'ok'); }
+  function finaRender() {
+    guUse(activeCode()); var ex = CADV.ex, M = entModel(ex), L = M.L, b = document.getElementById('fina-body'); b.innerHTML = ''; b.appendChild(entBar(ex, finaRender));
+    b.appendChild(enBref(FINC.emprunts.length ? 'Fin ' + ex + ', l’entreprise doit encore <b>' + md(L.close) + '</b> aux banques. Sur l’exercice, elle rembourse <b>' + md(sum12(L.pr)) + '</b> et paie <b>' + md(sum12(L.int)) + '</b> d’intérêts' + (sum12(L.draw) ? ', et reçoit <b>' + md(sum12(L.draw)) + '</b> de nouveaux prêts' : '') + '. Découvert autorisé : <b>' + md(FINC.par.dec) + '</b>.' : 'Aucun emprunt : l’entreprise finance ses achats avec sa trésorerie.'));
+    var rows = L.rows.map(function (r) {
+      var e = r.e, nm = cvEl('div'); nm.appendChild(cvEl('b', null, e.lib)); nm.appendChild(cvEl('div', 'hby', e.banque + ' · ' + cadrDec(e.taux) + ' % sur ' + e.duree + ' mois · débloqué en ' + moisFr(e.debut)));
+      var ch = cvEl('div'); ch.appendChild(cvEl('div', null, fmt(Math.round(r.pr + r.int)))); ch.appendChild(cvEl('div', 'hby', 'dont intérêts ' + fmt(Math.round(r.int))));
+      var a = cvEl('div'); a.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap'; var bm = cvEl('button', 'btn small', 'Modifier'), bd = cvEl('button', 'btn small gu-del', 'Supprimer'); bm.type = bd.type = 'button';
+      bm.addEventListener('click', function () { finaEmp(e); }); bd.addEventListener('click', function () { dirConfirm('Supprimer l’emprunt', 'Supprimer « ' + e.lib + ' » ? Ses remboursements disparaissent du plan de trésorerie.', 'Supprimer', function () { FINC.emprunts.splice(FINC.emprunts.indexOf(e), 1); auditAdd('Configuration', 'Financement', 'Emprunt supprimé : ' + e.lib); finaMsg('Emprunt supprimé.'); finaRender(); }); });
+      a.appendChild(bm); a.appendChild(bd);
+      return [nm, fmt(e.mt), ch, fmt(Math.round(r.close)), a];
+    });
+    if (rows.length) rows.push([bn('Total'), '', bn(fmt(Math.round(sum12(L.pr) + sum12(L.int)))), bn(fmt(Math.round(L.close))), '']);
+    var x = cvEl('section', 'co-blk'); x.appendChild(cvEl('div', 'kb-h', 'Emprunts'));
+    x.appendChild(dpMini(['Emprunt', 'Montant emprunté (MGA)', 'Remboursé en ' + ex + ' (MGA)', 'Reste dû fin ' + ex + ' (MGA)', ''], rows, [1, 2, 3], 'Aucun emprunt : ajoutez un prêt bancaire avec son taux et sa durée.')); b.appendChild(x);
+  }
+  function finaEmp(e) {
+    var f = cvEl('div'), g = cvEl('div', 'fgrid'), mk = function (v, ph) { var i = cvEl('input', 'field'); i.type = 'text'; i.value = v == null ? '' : v; if (ph) i.placeholder = ph; return i; };
+    var lib = mk(e ? e.lib : '', 'Ex. Prêt pour les nouveaux locaux'), bq = mk(e ? e.banque : '', 'Ex. BOA Madagascar'), mt = mk(e ? fmt(e.mt) : ''), tx = mk(e ? cadrDec(e.taux) : ''), du = mk(e ? e.duree : ''), db = cvEl('input', 'field'); db.type = 'month'; db.value = e ? e.debut : '2027-01';
+    [mt, tx, du].forEach(function (i) { i.setAttribute('inputmode', 'decimal'); });
+    var d1 = guField('Libellé de l’emprunt', lib, true); d1.className = 'full'; g.appendChild(d1); g.appendChild(guField('Banque', bq, true)); g.appendChild(guField('Montant emprunté (MGA)', mt, true)); g.appendChild(guField('Taux d’intérêt annuel (%)', tx, true)); g.appendChild(guField('Durée (mois)', du, true)); g.appendChild(guField('Mois de déblocage', db, true)); f.appendChild(g);
+    var err = cvEl('div', 'err'); f.appendChild(err); var ft = cvEl('div', 'form-foot'); ft.style.cssText = 'margin-top:14px;padding-top:12px'; var bc = cvEl('button', 'btn', 'Annuler'), bo = cvEl('button', 'btn primary', e ? 'Enregistrer' : 'Ajouter'); bc.type = bo.type = 'button'; ft.appendChild(bc); ft.appendChild(bo); f.appendChild(ft); bc.addEventListener('click', guModalClose);
+    bo.addEventListener('click', function () {
+      var n = lib.value.trim(), m = Math.round(cadrNum(mt.value)), t = cadrNum(tx.value), d = Math.round(cadrNum(du.value));
+      if (n.length < 3) { err.textContent = 'Indiquez le libellé de l’emprunt.'; return; } if (!bq.value.trim()) { err.textContent = 'Indiquez la banque.'; return; } if (m <= 0) { err.textContent = 'Le montant emprunté doit être positif.'; return; } if (t < 0 || t > 60) { err.textContent = 'Le taux est un pourcentage annuel (entre 0 et 60).'; return; } if (d < 1 || d > 360) { err.textContent = 'La durée est comprise entre 1 et 360 mois.'; return; } if (!db.value) { err.textContent = 'Indiquez le mois de déblocage.'; return; }
+      var o = { lib: n, banque: bq.value.trim(), mt: m, taux: t, duree: d, debut: db.value }; if (e) Object.assign(e, o); else FINC.emprunts.push(Object.assign({ id: 'EMP-' + ('0' + (++FINC.seq)).slice(-2) }, o));
+      auditAdd('Configuration', 'Financement', (e ? 'Emprunt modifié : ' : 'Emprunt ajouté : ') + n); guModalClose(); finaMsg('Emprunt « ' + n + ' » enregistré.'); finaRender();
+    });
+    guModal(e ? 'Modifier l’emprunt' : 'Nouvel emprunt', f, 620);
+  }
+  function finaPar() {
+    var f = cvEl('div'), g = cvEl('div', 'fgrid'), P = FINC.par, mk = function (v) { var i = cvEl('input', 'field'); i.type = 'text'; i.setAttribute('inputmode', 'decimal'); i.value = v; return i; };
+    var ov = mk(fmt(P.ouv)), dc = mk(fmt(P.dec)), tm = mk(fmt(P.tmin)), dv = mk(cadrDec(P.div)), im = mk(fmt(FINC.imm0));
+    g.appendChild(guField('Trésorerie au 1er janvier ' + FINC.first + ' (MGA)', ov, true)); g.appendChild(guField('Immobilisations déjà détenues, valeur nette (MGA)', im, true)); g.appendChild(guField('Découvert autorisé par la banque (MGA)', dc, true)); g.appendChild(guField('Trésorerie minimale à garder (MGA)', tm, true)); g.appendChild(guField('Part du résultat versée en dividendes (%)', dv, true)); f.appendChild(g);
+    var err = cvEl('div', 'err'); f.appendChild(err); var ft = cvEl('div', 'form-foot'); ft.style.cssText = 'margin-top:14px;padding-top:12px'; var bc = cvEl('button', 'btn', 'Annuler'), bo = cvEl('button', 'btn primary', 'Enregistrer'); bc.type = bo.type = 'button'; ft.appendChild(bc); ft.appendChild(bo); f.appendChild(ft); bc.addEventListener('click', guModalClose);
+    bo.addEventListener('click', function () { var o = { ouv: Math.round(cadrNum(ov.value)), dec: Math.round(cadrNum(dc.value)), tmin: Math.round(cadrNum(tm.value)), div: cadrNum(dv.value) }, i = Math.round(cadrNum(im.value)); if (o.dec < 0 || o.tmin < 0 || i < 0) { err.textContent = 'Les montants ne peuvent pas être négatifs.'; return; } if (o.div < 0 || o.div > 100) { err.textContent = 'Le dividende est un pourcentage entre 0 et 100.'; return; } FINC.par = o; FINC.imm0 = i; auditAdd('Configuration', 'Financement', 'Trésorerie de départ et limites modifiées'); guModalClose(); finaMsg('Paramètres de trésorerie enregistrés.'); finaRender(); });
+    guModal('Trésorerie de départ et limites', f, 620);
+  }
+  /* Clés de répartition : la répartition de toutes les charges, direction par direction, s'ouvre dans une fenêtre */
+  document.getElementById('cles-rep').addEventListener('click', function () {
+    var ex = CLESV.ex, c = clesOf(ex), dirs = cadrDirs(), A = clesAlloc(ex), tp = 0, w = cvEl('div'); c.pools.forEach(function (p) { tp += p.mt; });
+    var rr = c.pools.map(function (p) { return [p.lib].concat(dirs.map(function (d) { return fmt(A[d.nom][p.id] || 0); }), [fmt(p.mt)]); });
+    if (rr.length) { rr.push([bn('Total réparti')].concat(dirs.map(function (d) { var t = 0; c.pools.forEach(function (p) { t += A[d.nom][p.id] || 0; }); return bn(fmt(t)); }), [bn(fmt(tp))])); rr.push(['Part de chaque direction'].concat(dirs.map(function (d) { var t = 0; c.pools.forEach(function (p) { t += A[d.nom][p.id] || 0; }); return tp ? cadrDec(t / tp * 100) + ' %' : '—'; }), ['100 %'])); }
+    var t = dpMini(['Charge commune'].concat(dirs.map(function (d) { return d.nom; }), ['Total']), rr, dirs.map(function (d, i) { return i + 1; }).concat([dirs.length + 1]), 'Aucune charge commune.'); t.querySelector('table').style.minWidth = '820px'; w.appendChild(t);
+    var ft = cvEl('div', 'form-foot'), bc = cvEl('button', 'btn primary', 'Fermer'); bc.type = 'button'; ft.appendChild(bc); w.appendChild(ft); bc.addEventListener('click', guModalClose); guModal('Ce que chaque direction paie, par charge commune — ' + ex, w, 980);
+  });
+  document.getElementById('fina-new').addEventListener('click', function () { finaEmp(null); });
+  document.getElementById('fina-par').addEventListener('click', finaPar);
+  /* ----- Plan de trésorerie : mois par mois, avec les délais de paiement, la TVA, l'impôt et les emprunts ----- */
+  function tresRender() {
+    guUse(activeCode()); var ex = CADV.ex, M = entModel(ex), P = FINC.par, b = document.getElementById('tres-body'); b.innerHTML = ''; b.appendChild(entBar(ex, tresRender));
+    if (entNoCadr(M, b)) return;
+    var lo = 0; M.bal.forEach(function (v, i) { if (v < M.bal[lo]) lo = i; });
+    var under = M.bal.filter(function (v) { return v < P.tmin; }).length, od = M.bal[lo] < 0 ? -M.bal[lo] : 0, bfr = M.cl.cr - M.cl.dp;
+    var verdict = M.bal[lo] < 0 ? (od > P.dec ? '<b style="color:#BE123C">le découvert autorisé (' + md(P.dec) + ') est dépassé</b>' : '<b style="color:#B45309">la banque doit avancer ' + md(od) + ' (découvert autorisé : ' + md(P.dec) + ')</b>') : (M.bal[lo] < P.tmin ? '<b style="color:#B45309">sous le minimum de ' + md(P.tmin) + '</b>' : '<b style="color:#047857">au-dessus du minimum de ' + md(P.tmin) + '</b>');
+    b.appendChild(enBref('La trésorerie passe de <b>' + md(M.op.cash) + '</b> à <b>' + md(M.cl.cash) + '</b> en ' + ex + '. Son point le plus bas est <b>' + md(M.bal[lo]) + '</b> en ' + PERS_MOIS[lo] + ' : ' + verdict + '. Les clients paient en moyenne à ' + M.H.dso + ' jours et on paie les fournisseurs à ' + M.H.dpo + ' jours : <b>' + md(bfr) + '</b> restent bloqués dans le cycle d’exploitation (besoin en fonds de roulement).'));
+    var ch = cvEl('div', 'card'); ch.style.cssText = 'padding:14px 16px;margin-bottom:14px'; ch.appendChild(dpLineChart([{ name: 'Trésorerie en fin de mois', color: DPC.brand, data: M.bal.map(function (v) { return Math.round(v); }) }, { name: 'Minimum à garder', color: DPC.warn, dash: true, data: M.bal.map(function () { return P.tmin; }) }], BVMOIS)); b.appendChild(ch);
+    var nz = function (v) { return Math.abs(v) < 0.5 ? '—' : sg(v); }, row = function (lab, a, neg, bold) { var tot = sum12(a); var l = bold ? bn(lab) : lab; return [l].concat(a.map(function (v) { return nz(neg ? -v : v); }), [bold ? bn(nz(neg ? -tot : tot)) : nz(neg ? -tot : tot)]); };
+    var inflow = M.enc.map(function (v, m) { return v + M.L.draw[m]; }), outflow = M.supp.map(function (v, m) { return v + M.Pm[m] + M.inv[m] + M.tvaP[m] + M.isM[m] + M.debt[m] + M.divM[m]; });
+    var rows = [row('Encaissements des clients', M.enc), row('Emprunts reçus', M.L.draw), row('Total des entrées', inflow, false, true), row('Salaires et charges sociales', M.Pm, true), row('Fournisseurs et charges', M.supp, true), row('Investissements', M.inv, true), row('TVA à reverser', M.tvaP, true), row('Impôt sur les sociétés', M.isM, true), row('Remboursement des emprunts', M.debt, true), row('Dividendes', M.divM, true), row('Total des sorties', outflow, true, true), row('Variation du mois', M.net, false, true)];
+    rows.push([bn('Trésorerie en fin de mois')].concat(M.bal.map(function (v) { return v < P.tmin ? badge(sg(v), v < 0 ? 'b-ko' : 'b-warn') : sg(v); }), ['']));
+    var x = cvEl('section', 'co-blk'); x.appendChild(cvEl('div', 'kb-h', 'Entrées et sorties d’argent mois par mois (MGA)'));
+    var tb = dpMini(['MGA'].concat(BVMOIS, ['Total']), rows, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], ''); tb.querySelector('table').style.minWidth = '1500px'; x.appendChild(tb); b.appendChild(x);
+  }
+  /* ----- États financiers prévisionnels ----- */
+  function pcCA(v, ca) { return ca ? cadrDec(v / ca * 100).replace('-', '−') + ' %' : '—'; }
+  function etcrRender() {
+    guUse(activeCode()); var ex = CADV.ex, M = entModel(ex), b = document.getElementById('etcr-body'); b.innerHTML = ''; b.appendChild(entBar(ex, etcrRender));
+    if (entNoCadr(M, b)) return;
+    b.appendChild(enBref('En ' + ex + ', pour <b>' + md(M.ca) + '</b> de ventes, l’entreprise dégage un résultat d’exploitation de <b>' + md(M.RE) + '</b> et un résultat net de <b style="color:' + (M.RN >= 0 ? '#047857' : '#BE123C') + '">' + md(M.RN) + '</b> (' + pcCA(M.RN, M.ca) + ' des ventes)' + (M.aleas ? '. Les hausses de prix et du change prévues coûtent <b>' + md(M.aleas) + '</b>' : '') + '.'));
+    var r = function (lab, v, bold) { return [bold ? bn(lab) : lab, bold ? bn(sg(v)) : sg(v), pcCA(v, M.ca)]; };
+    var rows = [r('Chiffre d’affaires', M.ca, true), r('Coût des ventes', -M.cogs), r('Marge brute', M.mg, true), r('Charges de personnel', -M.P), r('Autres charges des directions', -M.nonPers), r('Charges communes', -M.CC), r('Excédent brut d’exploitation', M.EBE, true), r('Hausses de prix et du change', -M.aleas), r('Dotations aux amortissements', -M.DA), r('Résultat d’exploitation', M.RE, true), r('Charges financières (intérêts)', -M.INT), r('Résultat avant impôt', M.RAI, true), r('Impôt sur les sociétés', -M.IS), r('Résultat net', M.RN, true)];
+    var x = cvEl('section', 'co-blk'); x.appendChild(cvEl('div', 'kb-h', 'Compte de résultat prévisionnel ' + ex)); x.appendChild(dpMini(['Poste', 'Montant (MGA)', 'Part des ventes'], rows, [1, 2], '')); b.appendChild(x);
+  }
+  function etbiRender() {
+    guUse(activeCode()); var ex = CADV.ex, M = entModel(ex), b = document.getElementById('etbi-body'); b.innerHTML = ''; b.appendChild(entBar(ex, etbiRender));
+    if (entNoCadr(M, b)) return;
+    var O = M.op, K = M.cl, act = function (o) { return o.imm + o.cr + Math.max(0, o.cash); }, pas = function (o) { return o.eq + o.emp + o.dp + o.tva + Math.max(0, -o.cash); }, gap = Math.round(act(K) - pas(K));
+    b.appendChild(enBref('Fin ' + ex + ', l’entreprise possède <b>' + md(act(K)) + '</b> (immobilisations, créances clients et trésorerie). Ses capitaux propres sont de <b>' + md(K.eq) + '</b>, soit <b>' + Math.round(pas(K) ? K.eq / pas(K) * 100 : 0) + ' %</b> du total du bilan. ' + (Math.abs(gap) <= 1 ? 'Le bilan est équilibré.' : 'Écart de bilan : ' + md(gap) + '.')));
+    var r = function (lab, o, k, bold) { var v1 = o, v2 = k, d = v2 - v1; return [bold ? bn(lab) : lab, bold ? bn(sg(v1)) : sg(v1), bold ? bn(sg(v2)) : sg(v2), bold ? bn(sg(d)) : sg(d)]; };
+    var rows = [[bn('ACTIF'), '', '', ''], r('Immobilisations nettes', O.imm, K.imm), r('Créances clients', O.cr, K.cr), r('Trésorerie', Math.max(0, O.cash), Math.max(0, K.cash)), r('Total de l’actif', act(O), act(K), true), [bn('PASSIF'), '', '', ''], r('Capitaux propres', O.eq, K.eq), r('Emprunts bancaires', O.emp, K.emp), r('Dettes fournisseurs', O.dp, K.dp), r('Dettes fiscales (TVA)', O.tva, K.tva), r('Découvert bancaire', Math.max(0, -O.cash), Math.max(0, -K.cash)), r('Total du passif', pas(O), pas(K), true)];
+    var x = cvEl('section', 'co-blk'); x.appendChild(cvEl('div', 'kb-h', 'Bilan prévisionnel ' + ex)); x.appendChild(dpMini(['Poste', 'Début ' + ex + ' (MGA)', 'Fin ' + ex + ' (MGA)', 'Variation (MGA)'], rows, [1, 2, 3], '')); b.appendChild(x);
+  }
+  function etflRender() {
+    guUse(activeCode()); var ex = CADV.ex, M = entModel(ex), b = document.getElementById('etfl-body'); b.innerHTML = ''; b.appendChild(entBar(ex, etflRender));
+    if (entNoCadr(M, b)) return;
+    var O = M.op, K = M.cl, dCr = K.cr - O.cr, dDp = K.dp - O.dp, dTva = K.tva - O.tva, fe = M.RN + M.DA - dCr + dDp + dTva, fi = -sum12(M.Iv), ff = M.LOAN - M.PRIN - M.DIV, vt = fe + fi + ff;
+    b.appendChild(enBref('En ' + ex + ', l’activité génère <b>' + md(fe) + '</b> de trésorerie, les investissements en consomment <b>' + md(-fi) + '</b> et le financement (emprunts, remboursements, dividendes) apporte <b>' + md(ff) + '</b>. La trésorerie ' + (vt >= 0 ? 'augmente' : 'baisse') + ' de <b>' + md(Math.abs(vt)) + '</b>, pour finir à <b>' + md(K.cash) + '</b>.'));
+    var r = function (lab, v, bold) { return [bold ? bn(lab) : lab, bold ? bn(sg(v)) : sg(v)]; };
+    var rows = [r('Résultat net', M.RN), r('Dotations aux amortissements (sans sortie d’argent)', M.DA), r('Hausse des créances clients', -dCr), r('Hausse des dettes fournisseurs', dDp), r('Variation de la TVA à reverser', dTva), r('Flux de l’activité', fe, true), r('Achats d’immobilisations', fi), r('Flux des investissements', fi, true), r('Emprunts reçus', M.LOAN), r('Remboursements d’emprunts', -M.PRIN), r('Dividendes versés', -M.DIV), r('Flux du financement', ff, true), r('Variation de trésorerie', vt, true), r('Trésorerie au début de l’exercice', O.cash), r('Trésorerie à la fin de l’exercice', K.cash, true)];
+    var x = cvEl('section', 'co-blk'); x.appendChild(cvEl('div', 'kb-h', 'Tableau des flux de trésorerie ' + ex)); x.appendChild(dpMini(['Poste', 'Montant (MGA)'], rows, [1], '')); b.appendChild(x);
+  }
+  function etraRender() {
+    guUse(activeCode()); var ex = CADV.ex, M = entModel(ex), K = M.cl, b = document.getElementById('etra-body'); b.innerHTML = ''; b.appendChild(entBar(ex, etraRender));
+    if (entNoCadr(M, b)) return;
+    var fixes = M.P + M.nonPers + M.CC + M.aleas + M.DA + M.INT, mr = M.ca ? M.mg / M.ca : 0, sr = mr ? fixes / mr : 0, sec = M.ca ? (M.ca - sr) / M.ca : 0, bfr = K.cr - K.dp, ct = K.dp + K.tva + Math.max(0, -K.cash) + M.PRIN, liq = ct ? (K.cr + Math.max(0, K.cash)) / ct : 0, dette = K.emp + Math.max(0, -K.cash), gear = K.eq ? dette / K.eq : 0, cov = M.INT ? M.RE / M.INT : null, tp = K.eq + K.emp + K.dp + K.tva + Math.max(0, -K.cash);
+    b.appendChild(enBref('L’entreprise doit vendre <b>' + md(sr) + '</b> pour couvrir ses charges (seuil de rentabilité), soit <b>' + cadrDec(Math.round(sr / Math.max(M.ca, 1) * 12 * 10) / 10) + ' mois</b> de ventes. Elle a donc une marge de sécurité de <b>' + Math.round(sec * 100) + ' %</b> : ses ventes peuvent baisser de ce pourcentage avant de perdre de l’argent.'));
+    var v = function (ok, txt) { return badge(txt, ok ? 'b-ok' : 'b-warn'); };
+    var rows = [
+      ['Marge brute', pcCA(M.mg, M.ca), 'plus de 40 %', v(mr >= .4, mr >= .4 ? 'Bon' : 'À surveiller')],
+      ['Excédent brut d’exploitation', pcCA(M.EBE, M.ca), 'plus de 15 %', v(M.ca && M.EBE / M.ca >= .15, M.ca && M.EBE / M.ca >= .15 ? 'Bon' : 'À surveiller')],
+      ['Résultat net', pcCA(M.RN, M.ca), 'positif', v(M.RN > 0, M.RN > 0 ? 'Bénéfice' : 'Perte')],
+      ['Seuil de rentabilité', md(sr), 'sous les ventes visées', v(sr < M.ca, sr < M.ca ? 'Atteignable' : 'Hors de portée')],
+      ['Marge de sécurité', Math.round(sec * 100) + ' %', 'plus de 20 %', v(sec >= .2, sec >= .2 ? 'Confortable' : 'Faible')],
+      ['Besoin en fonds de roulement', md(bfr) + ' (' + Math.round(M.ca ? bfr / M.ca * 365 : 0) + ' jours de ventes)', 'le plus bas possible', v(M.ca && bfr / M.ca * 365 <= 60, M.ca && bfr / M.ca * 365 <= 60 ? 'Maîtrisé' : 'Élevé')],
+      ['Liquidité générale', cadrDec(liq), 'plus de 1,2', v(liq >= 1.2, liq >= 1.2 ? 'Bon' : 'Tendu')],
+      ['Endettement (dettes / capitaux propres)', cadrDec(gear), 'moins de 1', v(gear <= 1, gear <= 1 ? 'Raisonnable' : 'Élevé')],
+      ['Couverture des intérêts', cov == null ? '—' : cadrDec(cov) + ' fois', 'plus de 3 fois', v(cov == null || cov >= 3, cov == null || cov >= 3 ? 'Bon' : 'Faible')],
+      ['Autonomie financière (capitaux propres / total du bilan)', tp ? Math.round(K.eq / tp * 100) + ' %' : '—', 'plus de 30 %', v(tp && K.eq / tp >= .3, tp && K.eq / tp >= .3 ? 'Solide' : 'Fragile')]
+    ];
+    var x = cvEl('section', 'co-blk'); x.appendChild(cvEl('div', 'kb-h', 'Ratios ' + ex)); x.appendChild(dpMini(['Indicateur', 'Valeur prévue', 'Repère', 'Lecture'], rows, [], '')); b.appendChild(x);
+  }
+  /* ----- Plan d'investissement : amortissements (fenêtre) ----- */
+  function invAmortModal() {
+    var I = invValid(), w = cvEl('div'), rows = I.map(function (i) { var d = AMORT_DUR[i.cat] || 5, a6 = invDA(i, '2026'), a7 = invDA(i, '2027'); return [i.des, fmt(i.mt), d + ' ans', fmt(Math.round(a6)), fmt(Math.round(a7)), fmt(Math.round(i.mt - a6 - a7))]; });
+    var t6 = 0, t7 = 0, tm = 0; I.forEach(function (i) { t6 += invDA(i, '2026'); t7 += invDA(i, '2027'); tm += i.mt; }); if (rows.length) rows.push([bn('Total'), bn(fmt(tm)), '', bn(fmt(Math.round(t6))), bn(fmt(Math.round(t7))), bn(fmt(Math.round(tm - t6 - t7)))]);
+    w.appendChild(enBref('Un investissement perd de la valeur chaque année : ' + md(tm) + ' d’achats se retrouvent en charges d’amortissement (' + md(t6) + ' en 2026, ' + md(t7) + ' en 2027). Les ordinateurs s’amortissent sur 3 ans, les véhicules sur 5, les constructions sur 20.'));
+    w.appendChild(dpMini(['Investissement', 'Montant (MGA)', 'Durée', 'Dotation 2026', 'Dotation 2027', 'Valeur nette fin 2027'], rows, [1, 3, 4, 5], 'Aucun investissement validé.'));
+    var ft = cvEl('div', 'form-foot'), bc = cvEl('button', 'btn primary', 'Fermer'); bc.type = 'button'; ft.appendChild(bc); w.appendChild(ft); bc.addEventListener('click', guModalClose); guModal('Amortissements des investissements', w, 900);
+  }
+  document.getElementById('inv-b3').addEventListener('click', invAmortModal);
+  /* ----- Encaissements et créances : factures clients, retards, paiements ----- */
+  function dAdd(iso, n) { return isoOf(new Date(Date.parse(iso) + n * 864e5)); }
+  function dDiff(a, b) { return Math.round((Date.parse(a) - Date.parse(b)) / 864e5); }
+  var CREA = { f: 'open', seq: 92, items: [
+    { id: 'FAC-2026-092', cl: 'Telma Madagascar', ob: 'Licences et abonnements — 4e trimestre', d: -20, e: 25, mt: 180000000, p: null, r: 0 },
+    { id: 'FAC-2026-090', cl: 'Axian', ob: 'Services et intégration — lot 3', d: -28, e: 17, mt: 150000000, p: null, r: 0 },
+    { id: 'FAC-2026-088', cl: 'Jirama', ob: 'Maintenance et support — octobre', d: -35, e: -5, mt: 42000000, p: null, r: 0 },
+    { id: 'FAC-2026-085', cl: 'Air Madagascar', ob: 'Maintenance et support — septembre', d: -50, e: -20, mt: 38000000, p: null, r: 1 },
+    { id: 'FAC-2026-079', cl: 'Orange Madagascar', ob: 'Services et intégration — lot 2', d: -90, e: -45, mt: 260000000, p: null, r: 2 },
+    { id: 'FAC-2026-071', cl: 'Banque Centrale de Madagascar', ob: 'Licences et abonnements — 2e semestre', d: -120, e: -75, mt: 95000000, p: null, r: 3 },
+    { id: 'FAC-2026-083', cl: 'Axian', ob: 'Services et intégration — lot 2', d: -55, e: -25, mt: 64000000, p: -18, r: 0 },
+    { id: 'FAC-2026-074', cl: 'Orange Madagascar', ob: 'Services et intégration — lot 1', d: -80, e: -50, mt: 210000000, p: -30, r: 1 },
+    { id: 'FAC-2026-066', cl: 'Jirama', ob: 'Maintenance et support — juillet', d: -100, e: -70, mt: 55000000, p: -52, r: 0 },
+    { id: 'FAC-2026-060', cl: 'Telma Madagascar', ob: 'Licences et abonnements — 3e trimestre', d: -130, e: -100, mt: 120000000, p: -85, r: 0 }
+  ].map(function (x) { return { id: x.id, cl: x.cl, ob: x.ob, d: dAdd(TODAY, x.d), e: dAdd(TODAY, x.e), mt: x.mt, p: x.p == null ? '' : dAdd(TODAY, x.p), r: x.r }; }) };
+  function creaMsg(t, k) { bkMsg('crea-msg', t, k || 'ok'); }
+  function creaLate(x) { return x.p ? 0 : Math.max(0, dDiff(TODAY, x.e)); }
+  function creaRender() {
+    guUse(activeCode()); var I = CREA.items, open = I.filter(function (x) { return !x.p; }), late = open.filter(function (x) { return creaLate(x) > 0; }), bad = open.filter(function (x) { return creaLate(x) > 30; }), paid = I.filter(function (x) { return x.p; }), b = document.getElementById('crea-body'); b.innerHTML = '';
+    var sm = function (a) { return a.reduce(function (s, x) { return s + x.mt; }, 0); }, delay = paid.length ? Math.round(paid.reduce(function (s, x) { return s + dDiff(x.p, x.d); }, 0) / paid.length) : 0, hyp = hyOf(cadrOf(TODAY.slice(0, 4))).dso;
+    b.appendChild(enBref('<b>' + md(sm(open)) + '</b> restent à encaisser (' + pl(open.length, 'facture') + '), dont <b style="color:' + (late.length ? '#BE123C' : '#047857') + '">' + md(sm(late)) + '</b> en retard' + (bad.length ? ' et <b style="color:#BE123C">' + md(sm(bad)) + '</b> à plus de 30 jours de retard (' + pl(bad.length, 'facture') + ')' : '') + '. Les clients paient en moyenne à <b>' + delay + ' jours</b> pour ' + hyp + ' jours prévus dans les hypothèses' + (delay > hyp ? ' : la trésorerie se tend.' : '.')));
+    var seg = cvEl('div', 'seg'); seg.style.marginBottom = '12px'; [['open', 'À encaisser (' + open.length + ')'], ['late', 'En retard (' + late.length + ')'], ['paid', 'Payées (' + paid.length + ')'], ['all', 'Toutes (' + I.length + ')']].forEach(function (z) { var bt = cvEl('button', CREA.f === z[0] ? 'on' : '', z[1]); bt.type = 'button'; bt.addEventListener('click', function () { CREA.f = z[0]; creaRender(); }); seg.appendChild(bt); }); b.appendChild(seg);
+    var list = CREA.f === 'open' ? open : (CREA.f === 'late' ? late : (CREA.f === 'paid' ? paid : I)).slice(); list.sort(function (a, c) { return a.e < c.e ? -1 : 1; });
+    var rows = list.map(function (x) {
+      var nm = cvEl('div'); nm.appendChild(cvEl('b', null, x.id + ' — ' + x.cl)); nm.appendChild(cvEl('div', 'hby', x.ob + ' · facturée le ' + isoToFr(x.d)));
+      var lt = creaLate(x), st = x.p ? badge('Payée le ' + isoToFr(x.p), 'b-ok') : (lt > 30 ? badge('Retard de ' + lt + ' jours', 'b-ko') : (lt > 0 ? badge('Retard de ' + lt + ' jours', 'b-warn') : badge('À échéance dans ' + (-dDiff(TODAY, x.e)) + ' jours', 'b-info')));
+      var a = cvEl('div'); a.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap';
+      if (!x.p) { var bp = cvEl('button', 'btn small primary', 'Enregistrer le paiement'); bp.type = 'button'; bp.addEventListener('click', function () { creaPay(x); }); a.appendChild(bp); if (lt > 0) { var br = cvEl('button', 'btn small', x.r ? 'Relancer (' + x.r + ')' : 'Relancer'); br.type = 'button'; br.addEventListener('click', function () { x.r++; auditAdd('Encaissements', x.id, 'Relance du client ' + x.cl + ' (' + x.r + 'e)'); creaMsg('Relance envoyée à ' + x.cl + ' pour la facture ' + x.id + '.'); creaRender(); }); a.appendChild(br); } }
+      return [nm, isoToFr(x.e), fmt(x.mt), st, a];
+    });
+    var sec = cvEl('section', 'co-blk'); sec.appendChild(cvEl('div', 'kb-h', 'Factures clients'));
+    sec.appendChild(dpMini(['Facture', 'Échéance', 'Montant TTC (MGA)', 'Statut', ''], rows, [2], 'Aucune facture dans cette liste.')); b.appendChild(sec);
+  }
+  function creaPay(x) {
+    var f = cvEl('div'), dt = cvEl('input', 'field'); dt.type = 'date'; dt.value = TODAY; f.appendChild(guField('Date de réception du paiement', dt, true));
+    var err = cvEl('div', 'err'); f.appendChild(err); var ft = cvEl('div', 'form-foot'); ft.style.cssText = 'margin-top:14px;padding-top:12px'; var bc = cvEl('button', 'btn', 'Annuler'), bo = cvEl('button', 'btn primary', 'Enregistrer'); bc.type = bo.type = 'button'; ft.appendChild(bc); ft.appendChild(bo); f.appendChild(ft); bc.addEventListener('click', guModalClose);
+    bo.addEventListener('click', function () { if (!dt.value) { err.textContent = 'Indiquez la date du paiement.'; return; } if (dt.value < x.d) { err.textContent = 'Le paiement ne peut pas précéder la facture (' + isoToFr(x.d) + ').'; return; } if (dt.value > TODAY) { err.textContent = 'La date ne peut pas être dans le futur.'; return; } x.p = dt.value; auditAdd('Encaissements', x.id, 'Paiement de ' + fmt(x.mt) + ' MGA reçu de ' + x.cl); guModalClose(); creaMsg('Paiement de ' + x.cl + ' enregistré : ' + fmt(x.mt) + ' MGA encaissés.'); creaRender(); });
+    guModal('Paiement de la facture ' + x.id + ' — ' + fmt(x.mt) + ' MGA', f, 480);
+  }
+  function creaNew() {
+    var f = cvEl('div'), g = cvEl('div', 'fgrid'), mk = function (v, ph) { var i = cvEl('input', 'field'); i.type = 'text'; i.value = v || ''; if (ph) i.placeholder = ph; return i; };
+    var cl = mk('', 'Ex. Telma Madagascar'), ob = mk('', 'Ex. Licences et abonnements — 1er trimestre'), mt = mk(''), dt = cvEl('input', 'field'), dl = mk(String(hyOf(cadrOf(TODAY.slice(0, 4))).dso)); dt.type = 'date'; dt.value = TODAY; mt.setAttribute('inputmode', 'numeric'); dl.setAttribute('inputmode', 'numeric');
+    g.appendChild(guField('Client', cl, true)); g.appendChild(guField('Montant TTC (MGA)', mt, true)); var d1 = guField('Objet de la facture', ob, true); d1.className = 'full'; g.appendChild(d1); g.appendChild(guField('Date de facture', dt, true)); g.appendChild(guField('Délai de paiement accordé (jours)', dl, true)); f.appendChild(g);
+    var err = cvEl('div', 'err'); f.appendChild(err); var ft = cvEl('div', 'form-foot'); ft.style.cssText = 'margin-top:14px;padding-top:12px'; var bc = cvEl('button', 'btn', 'Annuler'), bo = cvEl('button', 'btn primary', 'Créer la facture'); bc.type = bo.type = 'button'; ft.appendChild(bc); ft.appendChild(bo); f.appendChild(ft); bc.addEventListener('click', guModalClose);
+    bo.addEventListener('click', function () { var m = Math.round(cadrNum(mt.value)), d = Math.round(cadrNum(dl.value)); if (cl.value.trim().length < 2) { err.textContent = 'Indiquez le client.'; return; } if (ob.value.trim().length < 3) { err.textContent = 'Indiquez l’objet de la facture.'; return; } if (m <= 0) { err.textContent = 'Le montant doit être positif.'; return; } if (!dt.value) { err.textContent = 'Indiquez la date de facture.'; return; } if (d < 0 || d > 180) { err.textContent = 'Le délai est compris entre 0 et 180 jours.'; return; }
+      var id = 'FAC-2026-' + ('000' + (++CREA.seq)).slice(-3); CREA.items.push({ id: id, cl: cl.value.trim(), ob: ob.value.trim(), d: dt.value, e: dAdd(dt.value, d), mt: m, p: '', r: 0 }); auditAdd('Encaissements', id, 'Facture créée : ' + fmt(m) + ' MGA pour ' + cl.value.trim()); guModalClose(); creaMsg('Facture ' + id + ' créée : ' + fmt(m) + ' MGA à encaisser.'); CREA.f = 'open'; creaRender(); });
+    guModal('Nouvelle facture client', f, 620);
+  }
+  document.getElementById('crea-new').addEventListener('click', creaNew);
+  document.getElementById('crea-imp').addEventListener('click', function () { show('encaiss'); });
   var ROLEOF = { admin: 'Administrateur', ent: 'Préparateur', prj: 'Préparateur', lec: 'Lecteur', tre: 'Trésorier', spse: 'SPSE', rpm: 'RPM', afc: 'AFC', raf: 'RAF', dir: 'Directeur de projet', ordd: 'Ordonnateur délégué', cf: 'Contrôleur financier', comp: 'Comptable public', ordp: 'Ordonnateur', rbj: 'Responsable budgétaire', aud: 'Auditeur', bai: 'Bailleur', rbp: 'Responsable budgétaire', rpg: 'Responsable de programme', dfp: 'Direction financière', dg: 'Direction générale', df: 'Direction financière', rs: 'Responsable de service', cpt: 'Comptable', cg: 'Contrôleur de gestion' };
   var NRULES = [
     { ev: 'Soumission', to: 'Valideur', action: 'Valider ou retourner le budget', ch: 'Application + e-mail', act: true },
