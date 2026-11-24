@@ -7081,6 +7081,7 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
     if (name === 'plana' && typeof planaRender === 'function') planaRender();
     if (name === 'sites' && typeof sitesRender === 'function') sitesRender();
     if (name === 'orga' && typeof orgaRender === 'function') orgaRender();
+    if (typeof exReset === 'function') exReset(name);
     if (name === 'cadr' && typeof cadrRender === 'function') cadrRender();
     if (name === 'perso' && typeof persRender === 'function') persRender();
     if (name === 'cles' && typeof clesRender === 'function') clesRender();
@@ -19313,9 +19314,10 @@ var EXEC_REC = [
   function enBref(html) { var d = cvEl('div', 'callout'); d.style.cssText = 'margin-bottom:14px;font-size:15px;line-height:1.7;background:var(--neutral-100,#F4F6FB);color:#1F2937'; d.innerHTML = '<span>' + html + '</span>'; return d; }
   function bar2(pct, over) { var w = cvEl('div', 'bcell'), tk = cvEl('div', 'track'), fl = cvEl('div', 'fill' + (over ? ' ko' : (pct >= 90 ? ' warn' : ''))); fl.style.width = Math.min(100, Math.round(pct)) + '%'; tk.appendChild(fl); w.appendChild(tk); return w; }
   function cadrRender() {
+    if (exListFirst('cadr')) return;
     guUse(activeCode()); var ex = CADV.ex, c = cadrOf(ex), lk = c.st === 'Validé', T = cadrTot(c), prev = String(parseInt(ex, 10) - 1), b = document.getElementById('cadr-body'); b.innerHTML = '';
     document.getElementById('cadr-valid').hidden = lk; document.getElementById('cadr-reopen').hidden = !lk;
-    var bar = cvEl('div'); bar.style.cssText = 'display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px'; bar.appendChild(cvEl('b', null, 'Exercice')); bar.appendChild(guSel(['2026', '2027', '2028'].map(function (y) { return [y, y]; }), ex, function (v) { CADV.ex = v; cadrRender(); }, 'Exercice')); bar.appendChild(badge(lk ? 'Cadrage validé' : 'Brouillon', lk ? 'b-ok' : 'b-warn'));
+    var bar = cvEl('div'); bar.style.cssText = 'display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px'; exHead(bar, 'cadr', ex); bar.appendChild(badge(lk ? 'Cadrage validé' : 'Brouillon', lk ? 'b-ok' : 'b-warn'));
     b.appendChild(bar);
     /* 1. en bref */
     b.appendChild(enBref('En ' + ex + ', l’entreprise vise <b>' + md(T.ca) + '</b> de ventes et <b>' + md(T.mg) + '</b> de marge. Après <b>' + md(T.env) + '</b> d’enveloppes de dépenses et <b>' + md(T.cc) + '</b> de charges communes, il reste <b style="color:' + (T.res >= 0 ? '#047857' : '#BE123C') + '">' + md(T.res) + '</b>' + (T.res >= 0 ? '.' : ' : les dépenses dépassent la marge.')));
@@ -19336,8 +19338,9 @@ var EXEC_REC = [
   }
   /* Enveloppes de dépenses par direction : écran à part, le statut du cadrage se règle dans la lettre de cadrage */
   function envlRender() {
+    if (exListFirst('envl')) return;
     guUse(activeCode()); var ex = CADV.ex, c = cadrOf(ex), lk = c.st === 'Validé', T = cadrTot(c), prev = String(parseInt(ex, 10) - 1), pv = CADR[prev], b = document.getElementById('envl-body'); b.innerHTML = '';
-    var bar = cvEl('div'); bar.style.cssText = 'display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px'; bar.appendChild(cvEl('b', null, 'Exercice')); bar.appendChild(guSel(['2026', '2027', '2028'].map(function (y) { return [y, y]; }), ex, function (v) { CADV.ex = v; envlRender(); }, 'Exercice')); bar.appendChild(badge(lk ? 'Cadrage validé' : 'Brouillon', lk ? 'b-ok' : 'b-warn')); b.appendChild(bar);
+    var bar = cvEl('div'); bar.style.cssText = 'display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px'; exHead(bar, 'envl', ex); bar.appendChild(badge(lk ? 'Cadrage validé' : 'Brouillon', lk ? 'b-ok' : 'b-warn')); b.appendChild(bar);
     var cp = camps.filter(function (k) { return k.prof === 'Entreprise' && k.ex === ex && k.st !== 'Annulée'; })[0], dmT = 0;
     var rows = cadrDirs().map(function (dr) {
       var v = c.env[dr.nom] || 0, o = pv && pv.env[dr.nom] != null ? pv.env[dr.nom] : null, pr = cp ? cp.perims.filter(function (p) { return p.p === dr.nom; })[0] : null, dm = pr ? pr.amt || 0 : 0, pc = v ? dm / v * 100 : 0; dmT += dm;
@@ -19353,14 +19356,16 @@ var EXEC_REC = [
   }
   /* re-dessine l'écran du cadre qui est ouvert (lettre de cadrage ou hypothèses) */
   function cadrRefresh(msg) { var on = document.getElementById('v-hypo').classList.contains('on'); if (on) { hypoRender(); if (msg) bkMsg('hypo-msg', msg, 'ok'); } else { cadrRender(); if (msg) cadrMsg(msg); } }
-  function cadrStatusBar(ex, c, again) { var bar = cvEl('div'); bar.style.cssText = 'display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px'; bar.appendChild(cvEl('b', null, 'Exercice')); bar.appendChild(guSel(['2026', '2027', '2028'].map(function (y) { return [y, y]; }), ex, function (v) { CADV.ex = v; again(); }, 'Exercice')); bar.appendChild(badge(c.st === 'Validé' ? 'Cadrage validé' : 'Brouillon', c.st === 'Validé' ? 'b-ok' : 'b-warn')); return bar; }
+  function cadrStatusBar(ex, c, again) { var bar = cvEl('div'); bar.style.cssText = 'display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px'; exHead(bar, exName(again), ex); bar.appendChild(badge(c.st === 'Validé' ? 'Cadrage validé' : 'Brouillon', c.st === 'Validé' ? 'b-ok' : 'b-warn')); return bar; }
   function hypoRender() {
+    if (exListFirst('hypo')) return;
     guUse(activeCode()); var ex = CADV.ex, c = cadrOf(ex), lk = c.st === 'Validé', H = c.hyp, b = document.getElementById('hypo-body'); b.innerHTML = '';
     var eb = document.getElementById('hypo-edit'); eb.disabled = lk; eb.onclick = function () { cadrHyp(c); };
     b.appendChild(cadrStatusBar(ex, c, hypoRender));
     H = hyOf(c); var x = cvEl('section', 'co-blk'); x.appendChild(dpMini(['Hypothèse', 'Valeur retenue', 'Sert à'], [['Inflation attendue', cadrDec(H.infl) + ' %', 'Hausse des prix des charges (compte de résultat)'], ['Évolution des salaires', cadrDec(H.sal) + ' %', 'Masse salariale des postes existants'], ['Taux de change EUR → MGA', fmt(H.eur), 'Coût des achats en euros (hausse par rapport à l’an dernier)'], ['Taux de change USD → MGA', fmt(H.usd), 'Coût des achats en dollars (hausse par rapport à l’an dernier)'], ['Achats payés en devises', cadrDec(H.devPct) + ' %', 'Part des charges touchée par le taux de change'], ['Délai de paiement des clients', H.dso + ' jours', 'Encaissements du plan de trésorerie, créances du bilan'], ['Délai de paiement des fournisseurs', H.dpo + ' jours', 'Décaissements du plan de trésorerie, dettes du bilan'], ['TVA', cadrDec(H.tva) + ' %', 'TVA collectée et déductible, à reverser chaque mois'], ['Impôt sur les sociétés', cadrDec(H.isr) + ' %', 'Impôt du compte de résultat, payé par acomptes'], ['Dividendes versés', cadrDec(H.div) + ' %', 'Part du résultat de l’an dernier versée aux actionnaires en juin']], [1], '')); b.appendChild(x);
   }
   function ccomRender() {
+    if (exListFirst('ccom')) return;
     guUse(activeCode()); var ex = CADV.ex, c = cadrOf(ex), lk = c.st === 'Validé', cl = clesOf(ex), tot = 0, b = document.getElementById('ccom-body'); b.innerHTML = ''; cl.pools.forEach(function (p) { tot += p.mt; });
     var nb = document.getElementById('ccom-new'); nb.disabled = lk; nb.onclick = function () { clesPool(cl, null, function () { bkMsg('ccom-msg', 'Charge commune ajoutée.', 'ok'); ccomRender(); }); };
     b.appendChild(cadrStatusBar(ex, c, ccomRender));
@@ -19431,9 +19436,10 @@ var EXEC_REC = [
   }
   function persMsg(t, k) { bkMsg('perso-msg', t, k || 'ok'); }
   function persRender() {
+    if (exListFirst('perso')) return;
     guUse(activeCode()); var ex = PERSV.ex, d = persOf(ex), lk = d.st === 'Validé', T = persTot(ex), C = cadrOf(ex), CT = cadrTot(C), b = document.getElementById('perso-body'); b.innerHTML = '';
     document.getElementById('perso-new').disabled = lk; document.getElementById('perso-valid').hidden = lk; document.getElementById('perso-reopen').hidden = !lk;
-    var bar = cvEl('div'); bar.style.cssText = 'display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px'; bar.appendChild(cvEl('b', null, 'Exercice')); bar.appendChild(guSel(['2026', '2027', '2028'].map(function (y) { return [y, y]; }), ex, function (v) { PERSV.ex = v; persRender(); }, 'Exercice')); bar.appendChild(badge(lk ? 'Validé' : 'Brouillon', lk ? 'b-ok' : 'b-warn')); b.appendChild(bar);
+    var bar = cvEl('div'); bar.style.cssText = 'display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px'; exHead(bar, 'perso', ex); bar.appendChild(badge(lk ? 'Validé' : 'Brouillon', lk ? 'b-ok' : 'b-warn')); b.appendChild(bar);
     b.appendChild(dpTiles([['Effectif prévu', cadrDec(T.etp) + ' ETP', 'brand', T.ex + ' en poste · ' + T.rc + ' à recruter'], ['Masse salariale brute', fmt(T.base) + ' MGA', 'info', 'salaires et primes de l’exercice'], ['Charges patronales', fmt(T.ch) + ' MGA', 'warn', cadrDec(d.par.ch) + ' % de la masse salariale'], ['Coût total du personnel', fmt(T.tot) + ' MGA', 'ok', CT.ca ? cadrDec(T.tot / CT.ca * 100) + ' % du chiffre d’affaires cible' : '']], { cols: 4 }));
     function blk(t, node, hint, act) { var x = cvEl('section', 'co-blk'); x.appendChild(cvEl('div', 'kb-h', t)); if (hint) { var hh = cvEl('div', 'hint', hint); hh.style.marginBottom = '8px'; x.appendChild(hh); } if (act) { var w = cvEl('div'); w.style.margin = '0 0 8px'; w.appendChild(act); x.appendChild(w); } x.appendChild(node); b.appendChild(x); }
     var pb = cvEl('button', 'btn small', 'Modifier les paramètres'); pb.type = 'button'; pb.disabled = lk; pb.addEventListener('click', function () { persPar(d); });
@@ -19491,8 +19497,9 @@ var EXEC_REC = [
   function clesMsg(t, k) { bkMsg('cles-msg', t, k || 'ok'); }
   var CLES_COL = ['#2E427B', '#5F77B9', '#047857', '#B45309', '#BE123C', '#7C3AED', '#0EA5E9'];
   function clesRender() {
+    if (exListFirst('cles')) return;
     guUse(activeCode()); var ex = CLESV.ex, c = clesOf(ex), dirs = cadrDirs(), A = clesAlloc(ex), b = document.getElementById('cles-body'); b.innerHTML = '';
-    var bar = cvEl('div'); bar.style.cssText = 'display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px'; bar.appendChild(cvEl('b', null, 'Exercice')); bar.appendChild(guSel(['2026', '2027', '2028'].map(function (y) { return [y, y]; }), ex, function (v) { CLESV.ex = v; clesRender(); }, 'Exercice')); b.appendChild(bar);
+    var bar = cvEl('div'); bar.style.cssText = 'display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px'; exHead(bar, 'cles', ex); b.appendChild(bar);
     var totP = 0; c.pools.forEach(function (p) { totP += p.mt; });
     b.appendChild(enBref('<b>' + c.pools.length + ' charge' + (c.pools.length > 1 ? 's' : '') + ' commune' + (c.pools.length > 1 ? 's' : '') + '</b>, <b>' + md(totP) + '</b> au total, partagée' + (c.pools.length > 1 ? 's' : '') + ' entre <b>' + pl(dirs.length, 'direction') + '</b>. Pour chaque charge, on choisit <b>qui paie quelle part</b> : selon les effectifs, la surface, à parts égales ou en pourcentages fixés.'));
     var lg = cvEl('div'); lg.style.cssText = 'display:flex;gap:14px;flex-wrap:wrap;margin:0 0 8px;font-size:13px'; dirs.forEach(function (d, i) { var s = cvEl('span'), sw = cvEl('i'); sw.style.cssText = 'display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:' + CLES_COL[i % CLES_COL.length]; s.appendChild(sw); s.appendChild(document.createTextNode(d.nom)); lg.appendChild(s); });
@@ -19762,7 +19769,7 @@ var EXEC_REC = [
   function entExample(name, vn) {
     document.querySelectorAll('.ent-ex').forEach(function (e) { e.remove(); });
     var k = MENU_OF[name] || name, t = ENT_EX[k] || ENT_EX[name], v = document.getElementById('v-' + vn), h = v && v.querySelector(':scope > .head'); if (!t || !h) return;
-    var d = document.createElement('div'); d.className = 'callout ent-ex'; d.style.cssText = 'margin:12px 0;background:var(--info-bg,#F1F5FF);color:#2E427B'; d.innerHTML = '<b>Exemple simple</b> — '; d.appendChild(document.createTextNode(t)); h.parentNode.insertBefore(d, h.nextSibling);
+    var d = document.createElement('details'); d.className = 'ent-ex'; d.style.cssText = 'margin:8px 0 14px;font-size:13.5px;color:#2E427B'; var sm = document.createElement('summary'); sm.textContent = 'Exemple simple'; sm.style.cssText = 'cursor:pointer;font-weight:600;width:max-content'; d.appendChild(sm); var pp = document.createElement('div'); pp.style.cssText = 'margin-top:6px;padding:10px 12px;background:var(--info-bg,#F1F5FF);border-radius:8px'; pp.textContent = t; d.appendChild(pp); h.parentNode.insertBefore(d, h.nextSibling);
   }
   var ENT_WORDS = [['PTBA et PTA V1 · PPM et plan de décaissement en vigueur', 'Budget 2026 V1 · révisions en vigueur'], ['Plans de référence', 'Budget de référence'], ['PTBA de référence', 'budget de référence'], ['Budget 2027 — Ministère de l’Éducation', 'Budget 2027 — SoftWell Madagascar'], ['Ministère de l’Éducation', 'SoftWell Madagascar'], ['chaque projet a un responsable', 'chaque investissement a un responsable'], ['un budget ou un projet sur plusieurs', 'un budget ou une direction sur plusieurs'], ['groupe de rôles du projet', 'groupe de rôles'], ['des groupes de rôles du projet', 'des groupes de rôles']];
   function entVocab(vn) {
@@ -20206,7 +20213,7 @@ var EXEC_REC = [
   function sg(v) { v = Math.round(v) + 0; return v < 0 ? '−' + fmt(-v) : fmt(v); }
   function moisFr(ym) { var m = PERS_MOIS[+ym.slice(5, 7) - 1]; return m + ' ' + ym.slice(0, 4); }
   function bn(t) { return cvEl('b', null, t); }
-  function entBar(ex, again) { var bar = cvEl('div'); bar.style.cssText = 'display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px'; bar.appendChild(cvEl('b', null, 'Exercice')); bar.appendChild(guSel(['2026', '2027', '2028'].map(function (y) { return [y, y]; }), ex, function (v) { CADV.ex = v; again(); }, 'Exercice')); return bar; }
+  function entBar(ex, again) { var bar = cvEl('div'); bar.style.cssText = 'display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px'; exHead(bar, exName(again), ex); return bar; }
   function sumN1(c) { return c.ca.reduce(function (s, l) { return s + (l.n1 || 0); }, 0); }
   /* Emprunts : annuités constantes, déblocage le mois de départ, remboursement dès le mois suivant */
   function empSim(e) {
@@ -20272,6 +20279,7 @@ var EXEC_REC = [
   /* ----- Financement : emprunts, intérêts, trésorerie de départ ----- */
   function finaMsg(t, k) { bkMsg('fina-msg', t, k || 'ok'); }
   function finaRender() {
+    if (exListFirst('fina')) return;
     guUse(activeCode()); var ex = CADV.ex, M = entModel(ex), L = M.L, b = document.getElementById('fina-body'); b.innerHTML = ''; b.appendChild(entBar(ex, finaRender));
     b.appendChild(enBref(FINC.emprunts.length ? 'Fin ' + ex + ', l’entreprise doit encore <b>' + md(L.close) + '</b> aux banques. Sur l’exercice, elle rembourse <b>' + md(sum12(L.pr)) + '</b> et paie <b>' + md(sum12(L.int)) + '</b> d’intérêts' + (sum12(L.draw) ? ', et reçoit <b>' + md(sum12(L.draw)) + '</b> de nouveaux prêts' : '') + '. Découvert autorisé : <b>' + md(FINC.par.dec) + '</b>.' : 'Aucun emprunt : l’entreprise finance ses achats avec sa trésorerie.'));
     var rows = L.rows.map(function (r) {
@@ -20324,6 +20332,7 @@ var EXEC_REC = [
   document.getElementById('fina-par').addEventListener('click', finaPar);
   /* ----- Plan de trésorerie : mois par mois, avec les délais de paiement, la TVA, l'impôt et les emprunts ----- */
   function tresRender() {
+    if (exListFirst('tres')) return;
     guUse(activeCode()); var ex = CADV.ex, M = entModel(ex), P = FINC.par, b = document.getElementById('tres-body'); b.innerHTML = ''; b.appendChild(entBar(ex, tresRender));
     if (entNoCadr(M, b)) return;
     var lo = 0; M.bal.forEach(function (v, i) { if (v < M.bal[lo]) lo = i; });
@@ -20353,6 +20362,7 @@ var EXEC_REC = [
   /* ----- États financiers prévisionnels ----- */
   function pcCA(v, ca) { return ca ? cadrDec(v / ca * 100).replace('-', '−') + ' %' : '—'; }
   function etcrRender() {
+    if (exListFirst('etcr')) return;
     guUse(activeCode()); var ex = CADV.ex, M = entModel(ex), b = document.getElementById('etcr-body'); b.innerHTML = ''; b.appendChild(entBar(ex, etcrRender));
     if (entNoCadr(M, b)) return;
     b.appendChild(enBref('En ' + ex + ', pour <b>' + md(M.ca) + '</b> de ventes, l’entreprise dégage un résultat d’exploitation de <b>' + md(M.RE) + '</b> et un résultat net de <b style="color:' + (M.RN >= 0 ? '#047857' : '#BE123C') + '">' + md(M.RN) + '</b> (' + pcCA(M.RN, M.ca) + ' des ventes)' + (M.aleas ? '. Les hausses de prix et du change prévues coûtent <b>' + md(M.aleas) + '</b>' : '') + '.'));
@@ -20361,6 +20371,7 @@ var EXEC_REC = [
     var x = cvEl('section', 'co-blk'); x.appendChild(cvEl('div', 'kb-h', 'Compte de résultat prévisionnel ' + ex)); x.appendChild(dpMini(['Poste', 'Montant (MGA)', 'Part des ventes'], rows, [1, 2], '')); b.appendChild(x);
   }
   function etbiRender() {
+    if (exListFirst('etbi')) return;
     guUse(activeCode()); var ex = CADV.ex, M = entModel(ex), b = document.getElementById('etbi-body'); b.innerHTML = ''; b.appendChild(entBar(ex, etbiRender));
     if (entNoCadr(M, b)) return;
     var O = M.op, K = M.cl, act = function (o) { return o.imm + o.cr + Math.max(0, o.cash); }, pas = function (o) { return o.eq + o.emp + o.dp + o.tva + Math.max(0, -o.cash); }, gap = Math.round(act(K) - pas(K));
@@ -20370,6 +20381,7 @@ var EXEC_REC = [
     var x = cvEl('section', 'co-blk'); x.appendChild(cvEl('div', 'kb-h', 'Bilan prévisionnel ' + ex)); x.appendChild(dpMini(['Poste', 'Début ' + ex + ' (MGA)', 'Fin ' + ex + ' (MGA)', 'Variation (MGA)'], rows, [1, 2, 3], '')); b.appendChild(x);
   }
   function etflRender() {
+    if (exListFirst('etfl')) return;
     guUse(activeCode()); var ex = CADV.ex, M = entModel(ex), b = document.getElementById('etfl-body'); b.innerHTML = ''; b.appendChild(entBar(ex, etflRender));
     if (entNoCadr(M, b)) return;
     var O = M.op, K = M.cl, dCr = K.cr - O.cr, dDp = K.dp - O.dp, dTva = K.tva - O.tva, fe = M.RN + M.DA - dCr + dDp + dTva, fi = -sum12(M.Iv), ff = M.LOAN - M.PRIN - M.DIV, vt = fe + fi + ff;
@@ -20379,6 +20391,7 @@ var EXEC_REC = [
     var x = cvEl('section', 'co-blk'); x.appendChild(cvEl('div', 'kb-h', 'Tableau des flux de trésorerie ' + ex)); x.appendChild(dpMini(['Poste', 'Montant (MGA)'], rows, [1], '')); b.appendChild(x);
   }
   function etraRender() {
+    if (exListFirst('etra')) return;
     guUse(activeCode()); var ex = CADV.ex, M = entModel(ex), K = M.cl, b = document.getElementById('etra-body'); b.innerHTML = ''; b.appendChild(entBar(ex, etraRender));
     if (entNoCadr(M, b)) return;
     var fixes = M.P + M.nonPers + M.CC + M.aleas + M.DA + M.INT, mr = M.ca ? M.mg / M.ca : 0, sr = mr ? fixes / mr : 0, sec = M.ca ? (M.ca - sr) / M.ca : 0, bfr = K.cr - K.dp, ct = K.dp + K.tva + Math.max(0, -K.cash) + M.PRIN, liq = ct ? (K.cr + Math.max(0, K.cash)) / ct : 0, dette = K.emp + Math.max(0, -K.cash), gear = K.eq ? dette / K.eq : 0, cov = M.INT ? M.RE / M.INT : null, tp = K.eq + K.emp + K.dp + K.tva + Math.max(0, -K.cash);
@@ -20465,6 +20478,50 @@ var EXEC_REC = [
   }
   document.getElementById('crea-new').addEventListener('click', creaNew);
   document.getElementById('crea-imp').addEventListener('click', function () { show('encaiss'); });
+  /* ----- Entreprise : les écrans par exercice s'ouvrent d'abord sur la liste des exercices ; le clic ouvre celui qu'on choisit ----- */
+  var EXOPEN = {}, EXLIST = {}, EXYEARS = ['2026', '2027', '2028'];
+  function exName(again) { var k = null; Object.keys(EXLIST).forEach(function (n) { if (EXLIST[n].again === again) k = n; }); return k; }
+  function exReset(name) { if (EXLIST[name]) EXOPEN[name] = false; }
+  function exHead(bar, name, ex) {
+    var bk = cvEl('button', 'btn small', '← Tous les exercices'); bk.type = 'button'; bk.addEventListener('click', function () { EXOPEN[name] = false; EXLIST[name].again(); });
+    bar.appendChild(bk); bar.appendChild(cvEl('b', null, 'Exercice ' + ex));
+  }
+  function exListFirst(name) {
+    var cfg = EXLIST[name]; if (!cfg) return false;
+    var v = document.getElementById('v-' + cfg.view), ac = v ? v.querySelector(':scope > .head .actions') : null;
+    if (EXOPEN[name]) { if (ac) ac.style.display = ''; return false; }
+    if (ac) ac.style.display = 'none';
+    var b = document.getElementById(cfg.body); b.innerHTML = '';
+    var msg = cfg.msg && document.getElementById(cfg.msg); if (msg) msg.hidden = true;
+    function open(ex) { cfg.set(ex); EXOPEN[name] = true; cfg.again(); }
+    var rows = EXYEARS.map(function (ex) {
+      var nm = cvEl('div'); nm.appendChild(cvEl('b', null, 'Exercice ' + ex));
+      var op = cvEl('button', 'btn small', 'Ouvrir'); op.type = 'button'; op.style.minWidth = '96px'; op.addEventListener('click', function (e) { e.stopPropagation(); open(ex); });
+      return [nm, cfg.stat(ex), cfg.sum(ex), op];
+    });
+    var x = cvEl('section', 'co-blk'); x.appendChild(cvEl('div', 'kb-h', 'Choisissez un exercice'));
+    var t = dpMini(['Exercice', 'Statut', cfg.col || 'Résumé', ''], rows, [], ''); t.querySelectorAll('tbody tr').forEach(function (tr, i) { tr.style.cursor = 'pointer'; tr.addEventListener('click', function () { open(EXYEARS[i]); }); });
+    x.appendChild(t); b.appendChild(x); return true;
+  }
+  (function () {
+    var cs = function (ex) { var c = cadrOf(ex); return badge(c.st === 'Validé' ? 'Cadrage validé' : 'Brouillon', c.st === 'Validé' ? 'b-ok' : 'b-warn'); };
+    var fs = function (ex) { var M = entModel(ex); return M.ca || M.T.env ? badge('Prévision', 'b-info') : badge('Aucun cadrage', 'b-neutral'); };
+    var none = function (M) { return !M.ca && !M.T.env; };
+    var setC = function (ex) { CADV.ex = ex; };
+    function reg(name, view, body, msg, again, stat, sum, set, col) { EXLIST[name] = { view: view, body: body, msg: msg, again: again, stat: stat, sum: sum, set: set || setC, col: col }; }
+    reg('cadr', 'cadr', 'cadr-body', 'cadr-msg', cadrRender, cs, function (ex) { var T = cadrTot(cadrOf(ex)); return T.ca ? 'Ventes visées ' + md(T.ca) + ' · marge ' + md(T.mg) + ' · dépenses ' + md(T.env) : 'Pas encore renseigné'; });
+    reg('hypo', 'hypo', 'hypo-body', 'hypo-msg', hypoRender, cs, function (ex) { var H = hyOf(cadrOf(ex)); return 'Inflation ' + cadrDec(H.infl) + ' % · clients à ' + H.dso + ' jours · fournisseurs à ' + H.dpo + ' jours · TVA ' + cadrDec(H.tva) + ' %'; });
+    reg('ccom', 'ccom', 'ccom-body', 'ccom-msg', ccomRender, cs, function (ex) { var cl = clesOf(ex), t = 0; cl.pools.forEach(function (p) { t += p.mt; }); return pl(cl.pools.length, 'charge commune') + ' · ' + md(t) + ' au total'; });
+    reg('envl', 'envl', 'envl-body', 'envl-msg', envlRender, cs, function (ex) { var T = cadrTot(cadrOf(ex)); return T.env ? md(T.env) + ' d’enveloppes pour ' + pl(cadrDirs().length, 'direction') : 'Pas encore renseigné'; });
+    reg('cles', 'cles', 'cles-body', 'cles-msg', clesRender, cs, function (ex) { var cl = clesOf(ex); return pl(cl.pools.length, 'charge') + ' partagée' + (cl.pools.length > 1 ? 's' : '') + ' entre ' + pl(cadrDirs().length, 'direction'); }, function (ex) { CLESV.ex = ex; CADV.ex = ex; });
+    reg('perso', 'perso', 'perso-body', 'perso-msg', persRender, function (ex) { var d = persOf(ex); return badge(d.st === 'Validé' ? 'Validé' : 'Brouillon', d.st === 'Validé' ? 'b-ok' : 'b-warn'); }, function (ex) { var T = persTot(ex); return T.tot ? cadrDec(T.etp) + ' ETP · ' + md(T.tot) + ' de coût total' : 'Aucun poste saisi'; }, function (ex) { PERSV.ex = ex; CADV.ex = ex; });
+    reg('fina', 'fina', 'fina-body', 'fina-msg', finaRender, fs, function (ex) { var M = entModel(ex); return 'Dettes bancaires fin ' + ex + ' : ' + md(M.L.close) + ' · remboursé ' + md(sum12(M.L.pr)) + ' · intérêts ' + md(M.INT); });
+    reg('tres', 'tres', 'tres-body', null, tresRender, fs, function (ex) { var M = entModel(ex); if (none(M)) return 'Aucun cadrage pour cet exercice'; var lo = 0; M.bal.forEach(function (v, i) { if (v < M.bal[lo]) lo = i; }); return 'Trésorerie finale ' + md(M.cl.cash) + ' · point bas ' + md(M.bal[lo]) + ' en ' + PERS_MOIS[lo]; });
+    reg('etcr', 'etcr', 'etcr-body', null, etcrRender, fs, function (ex) { var M = entModel(ex); return none(M) ? 'Aucun cadrage pour cet exercice' : 'Résultat net ' + md(M.RN) + ' pour ' + md(M.ca) + ' de ventes'; });
+    reg('etbi', 'etbi', 'etbi-body', null, etbiRender, fs, function (ex) { var M = entModel(ex), K = M.cl; return none(M) ? 'Aucun cadrage pour cet exercice' : 'Total du bilan ' + md(K.imm + K.cr + Math.max(0, K.cash)) + ' · capitaux propres ' + md(K.eq); });
+    reg('etfl', 'etfl', 'etfl-body', null, etflRender, fs, function (ex) { var M = entModel(ex); return none(M) ? 'Aucun cadrage pour cet exercice' : 'Trésorerie de ' + md(M.op.cash) + ' à ' + md(M.cl.cash); });
+    reg('etra', 'etra', 'etra-body', null, etraRender, fs, function (ex) { var M = entModel(ex); if (none(M)) return 'Aucun cadrage pour cet exercice'; var fx = M.P + M.nonPers + M.CC + M.aleas + M.DA + M.INT, mr = M.ca ? M.mg / M.ca : 0, sr = mr ? fx / mr : 0; return 'Seuil de rentabilité ' + md(sr) + ' · marge de sécurité ' + Math.round(M.ca ? (M.ca - sr) / M.ca * 100 : 0) + ' %'; });
+  })();
   var ROLEOF = { admin: 'Administrateur', ent: 'Préparateur', prj: 'Préparateur', lec: 'Lecteur', tre: 'Trésorier', spse: 'SPSE', rpm: 'RPM', afc: 'AFC', raf: 'RAF', dir: 'Directeur de projet', ordd: 'Ordonnateur délégué', cf: 'Contrôleur financier', comp: 'Comptable public', ordp: 'Ordonnateur', rbj: 'Responsable budgétaire', aud: 'Auditeur', bai: 'Bailleur', rbp: 'Responsable budgétaire', rpg: 'Responsable de programme', dfp: 'Direction financière', dg: 'Direction générale', df: 'Direction financière', rs: 'Responsable de service', cpt: 'Comptable', cg: 'Contrôleur de gestion' };
   var NRULES = [
     { ev: 'Soumission', to: 'Valideur', action: 'Valider ou retourner le budget', ch: 'Application + e-mail', act: true },
