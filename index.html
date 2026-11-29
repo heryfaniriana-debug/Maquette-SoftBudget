@@ -19751,59 +19751,7 @@ var EXEC_REC = [
   }
   var ENT_CRUMB = { fina: 1, tres: 1, etcr: 1, etbi: 1, etfl: 1, etra: 1, crea: 1, envl: 1, hypo: 1, ccom: 1, repc: 1, cadr: 1, list: 1, cles: 1, camp: 1, collecte: 1, conso: 1, arb: 1, bud: 1, perso: 1, inv: 1, bkdec: 1, scen: 1, revis: 1, clot: 1, engage: 1, real: 1, decaiss: 1, encaiss: 1, ddir: 1, ecarts: 1, roll: 1, cash: 1, pluri: 1, alertes: 1, rapports: 1 };
   function entCrumb(name, t) { var k = MENU_OF[name] || name, b = document.querySelector('.sub button[data-go="' + k + '"]'); if (!ENT_CRUMB[k] || !b) return t; var g = b.closest('.group'), h = g && navHead(g); return h ? [h.textContent.trim(), b.textContent.trim()] : t; }
-  /* ----- Entreprise : vocabulaire d'entreprise et exemples simples sur chaque écran ----- */
-  var ENT_EX = {
-    cadr: 'L’entreprise espère vendre 2 000 abonnements à 2 400 000 MGA l’un : cela fait 4,8 milliards de chiffre d’affaires. Avec 64 % de marge, il reste 3,07 milliards pour payer les salaires, le loyer et le reste. C’est la « lettre de cadrage » que la direction générale envoie aux directions. Elle fixe aussi les charges communes (loyer, assurances…), que les clés de répartition partageront ensuite.',
-    hypo: 'L’entreprise prévoit 6,5 % d’inflation : ce qui coûte 100 aujourd’hui coûtera 106,5 l’an prochain. Ses clients paient en moyenne à 45 jours et elle paie ses fournisseurs à 30 jours : ces délais décident du moment où l’argent entre et sort.',
-    ccom: 'Le loyer du siège, l’assurance des locaux, l’électricité : des dépenses que personne ne porte seul. On les prévoit ici, puis on les partage entre les directions.',
-    repc: 'Le loyer coûte 180 millions et IT & Digital occupe 38 % des locaux : cette direction supporte 68 millions de loyer, en plus de son propre budget.',
-    envl: 'La direction commerciale a une enveloppe de 780 millions : elle peut demander des déplacements, de la publicité et des salons jusqu’à ce montant, pas un franc de plus sans accord.',
-    cles: 'Le loyer du siège (180 millions) est partagé selon la surface : un service qui occupe 20 % des locaux paie 20 % du loyer. Pour l’assurance, on peut aussi fixer des pourcentages à la main. Résultat : sur 180 millions de loyer, IT & Digital (38 % des locaux) supporte 68 millions en plus de son propre budget.',
-    perso: 'On recrute 4 développeurs à 4 500 000 MGA par mois à partir de février : cela fait 11 mois de salaire, plus un 13e mois au prorata, plus 18 % de charges patronales.',
-    conso: 'Les cinq directions demandent 3,56 milliards au total ; leurs enveloppes réunies font 3,81 milliards, donc tout rentre. Sinon, la direction générale doit arbitrer.',
-    scen: 'Et si on vendait 10 % de moins que prévu ? Le scénario « Prudent » montre aussitôt ce que cela change sur la marge et sur le résultat.',
-    clot: 'Fin décembre, une commande de 80 millions est passée mais pas encore livrée : elle reste « engagée ». À la clôture, elle est reportée sur l’année suivante.',
-    ddir: 'Si une direction a déjà dépensé 107 % de ce qu’elle devait avoir dépensé à ce stade de l’année, une alerte rouge apparaît pour la prévenir.',
-    roll: 'Fin octobre, on regarde ce qui a été dépensé et on estime les 12 mois suivants en prolongeant le rythme des trois derniers mois.',
-    camp: 'Chaque direction reçoit une demande de budget avec une date limite. La direction commerciale remplit ses lignes (publicité, déplacements, salons), puis envoie.',
-    collecte: 'Le directeur financier suit qui a rendu sa copie : ici, une direction a envoyé son budget et quatre sont encore en brouillon.',
-    arb: 'Le comité compare la demande de chaque direction à son enveloppe, puis accepte, réduit ou rejette ligne par ligne.',
-    bud: 'Un petit budget « IT & Digital 2027 » regroupe des lignes de la vie courante : ordinateurs portables, licences Microsoft 365, hébergement.',
-    inv: 'Acheter 20 ordinateurs portables à 3 millions pièce, c’est 60 millions d’investissement. On le planifie par trimestre pour savoir quand l’argent sortira.',
-    bkdec: 'Un gros paiement de 200 millions tombe en mars : on vérifie qu’il y aura assez d’argent en banque ce mois-là.',
-    fina: 'L’entreprise emprunte 400 millions à la banque pour renouveler ses ordinateurs, au taux de 12 % sur 5 ans. Chaque mois, elle rembourse une partie du capital et paie des intérêts : ces sorties d’argent entrent dans le plan de trésorerie.',
-    tres: 'Un client important paie 30 jours plus tard que prévu : la trésorerie de janvier passe sous le minimum de 700 millions. Le plan de trésorerie le montre avant que cela n’arrive, et on peut alors demander un découvert à la banque.',
-    etcr: 'Pour 9,2 milliards de ventes, une fois payés le coût des ventes, les salaires et les charges, il reste 930 millions d’excédent. On retire ensuite l’amortissement des achats, les intérêts de l’emprunt et l’impôt de 20 % : il reste 351 millions de résultat net.',
-    etbi: 'Le bilan est une photo au 31 décembre : à gauche ce que l’entreprise possède (ordinateurs, argent en banque, factures que les clients n’ont pas encore payées), à droite ce qu’elle doit (banque, fournisseurs) et ce qui appartient à ses actionnaires.',
-    etfl: 'Le résultat est positif mais la caisse baisse : les clients paient tard et on a acheté des ordinateurs. Le tableau des flux explique d’où vient chaque million qui entre ou sort.',
-    etra: 'Avec 4,6 milliards de charges fixes et 55 % de marge, il faut vendre 8,3 milliards pour ne pas perdre d’argent : c’est le seuil de rentabilité. Au-dessus, chaque vente rapporte un bénéfice.',
-    crea: 'La facture de 260 millions d’un grand client a 45 jours de retard : on le relance, et l’argent qui manque en caisse apparaît dans le plan de trésorerie.',
-    revis: 'La publicité coûte moins cher que prévu : on déplace 10 millions vers les déplacements commerciaux. Ce transfert est une révision.',
-    engage: 'On commande 20 ordinateurs : c’est un engagement. L’argent n’est pas encore sorti, mais il est réservé sur le budget.',
-    real: 'Le fournisseur livre les ordinateurs et envoie sa facture : la charge est maintenant réalisée.',
-    decaiss: 'La facture est payée par virement : c’est un décaissement.',
-    ecarts: 'La ligne « Missions et déplacements » dépasse de 20 % : son responsable explique pourquoi (un salon qui n’était pas prévu).',
-    alertes: 'Quand une ligne atteint 90 % de son budget, une alerte orange prévient ; à 100 %, l’alerte devient rouge.',
-    cash: 'Recettes moins dépenses du mois : c’est ce qu’il reste vraiment en caisse.',
-    pluri: 'On suit le budget IT & Digital sur 2024-2027 pour voir s’il grossit plus vite que le chiffre d’affaires.',
-    rapports: 'L’état « Budget et réalisations » s’édite en un clic pour le conseil d’administration.',
-    prev: 'Si on continue au même rythme, on finira l’année à 3,4 milliards de dépenses pour un budget de 3,5 milliards.',
-    dispo: 'Budget 100, déjà engagé 60 : il reste 40 de disponible. Au-delà, plus de commande possible sans révision.',
-    ctrl: 'Règle : « une dépense de plus de 5 millions doit être validée par la direction financière ».',
-    notifcfg: 'Quand un budget est envoyé, le contrôleur de gestion reçoit un message pour le vérifier.',
-    orga: 'La Direction Financière contient la Comptabilité et le Contrôle de gestion : ce sont ses services.',
-    roles: 'Le groupe « Responsable de centre » peut saisir le budget de son service, mais pas le valider.',
-    usr: 'On rattache Mialy à la direction IT & Digital : elle ne voit que le budget de cette direction.',
-    regime: 'En mode Simple, on saisit directement le budget. En mode Avancé, on lance une campagne et chaque direction remplit sa part.',
-    list: 'Le cadre budgétaire dit : « montants en MGA, une ligne par dépense, un budget par direction ».',
-    trev: 'Le type « Réallocation entre lignes » ne change pas le total du budget ; « Budget supplémentaire » l’augmente.',
-    rclot: 'On ne ferme pas l’année tant qu’une révision est encore en cours.'
-  };
-  function entExample(name, vn) {
-    document.querySelectorAll('.ent-ex').forEach(function (e) { e.remove(); });
-    var k = MENU_OF[name] || name, t = ENT_EX[k] || ENT_EX[name], v = document.getElementById('v-' + vn), h = v && v.querySelector(':scope > .head'); if (!t || !h) return;
-    var d = document.createElement('details'); d.className = 'ent-ex'; d.style.cssText = 'margin:8px 0 14px;font-size:13.5px;color:#2E427B'; var sm = document.createElement('summary'); sm.textContent = 'Exemple simple'; sm.style.cssText = 'cursor:pointer;font-weight:600;width:max-content'; d.appendChild(sm); var pp = document.createElement('div'); pp.style.cssText = 'margin-top:6px;padding:10px 12px;background:var(--info-bg,#F1F5FF);border-radius:8px'; pp.textContent = t; d.appendChild(pp); h.parentNode.insertBefore(d, h.nextSibling);
-  }
+  /* ----- Entreprise : vocabulaire d'entreprise sur chaque écran ----- */
   var ENT_WORDS = [['PTBA et PTA V1 · PPM et plan de décaissement en vigueur', 'Budget 2026 V1 · révisions en vigueur'], ['Plans de référence', 'Budget de référence'], ['PTBA de référence', 'budget de référence'], ['Budget 2027 — Ministère de l’Éducation', 'Budget 2027 — SoftWell Madagascar'], ['Ministère de l’Éducation', 'SoftWell Madagascar'], ['chaque projet a un responsable', 'chaque investissement a un responsable'], ['un budget ou un projet sur plusieurs', 'un budget ou une direction sur plusieurs'], ['groupe de rôles du projet', 'groupe de rôles'], ['des groupes de rôles du projet', 'des groupes de rôles']];
   function entVocab(vn) {
     var v = document.getElementById('v-' + vn); if (!v) return; var w = document.createTreeWalker(v, NodeFilter.SHOW_TEXT, null), n, list = [];
@@ -19811,7 +19759,7 @@ var EXEC_REC = [
     list.forEach(function (t) { var s = t.nodeValue; if (!s || /^\s*$/.test(s)) return; ENT_WORDS.forEach(function (p) { if (s.indexOf(p[0]) >= 0) s = s.split(p[0]).join(p[1]); }); if (s !== t.nodeValue) t.nodeValue = s; });
     v.querySelectorAll('th').forEach(function (th) { if (th.textContent.trim() === 'Programme') th.textContent = 'Catégorie'; });
   }
-  function entFinish(name, vn) { if (typeof activeCode !== 'function' || activeCode() !== 'ent') { document.querySelectorAll('.ent-ex').forEach(function (e) { e.remove(); }); return; } entVocab(vn); entExample(name, vn); }
+  function entFinish(name, vn) { if (typeof activeCode !== 'function' || activeCode() !== 'ent') { document.querySelectorAll('.ent-ex').forEach(function (e) { e.remove(); }); return; } entVocab(vn); document.querySelectorAll(".ent-ex").forEach(function (e) { e.remove(); }); }
   /* ----- Entreprise : report et clôture de l'exercice ----- */
   var CLOT = { '2025': { st: 'Clôturé', on: '31/01/2026 17:40', by: 'RANDRIA Haja' }, '2026': { st: 'En cours' }, '2027': { st: 'À venir' } };
   var CLOTV = { ex: '2026' };
