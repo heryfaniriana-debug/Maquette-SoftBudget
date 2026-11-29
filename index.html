@@ -5267,9 +5267,9 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
         <div class="head"><div><h1>Tableau de restitution</h1><p>Exécution de chaque ligne du PTBA validé : crédit, engagements, liquidations, mandats, paiements, disponible et alertes.</p></div></div>
         <div class="callout" id="dptab-msg" hidden style="margin-bottom:12px"></div>
         <div class="row-toolbar" id="dptab-bar" style="margin-bottom:12px"></div>
-        <div class="fgrid" style="margin-bottom:12px"><div><label for="dptab-ver">Version du crédit</label><select id="dptab-ver" class="field"></select></div><div><label>État du compte administratif</label><div id="dptab-state" style="padding-top:6px"></div></div></div>
+        <div class="fgrid" style="margin-bottom:12px"><div><label for="dptab-ver">Version du crédit ouvert</label><select id="dptab-ver" class="field"></select></div><div><label>État du compte administratif</label><div id="dptab-state" style="padding-top:6px"></div></div></div>
         <div id="dptab-k"></div>
-        <div class="card"><div class="scroll"><table style="min-width:1000px"><thead id="dptab-h"></thead><tbody id="dptab-b"></tbody><tfoot><tr id="dptab-f"></tr></tfoot></table></div><div class="pager"><span>Taux = montant ÷ crédit validé · alerte au-delà de 90 % engagé</span><span>Montants en MGA</span></div></div>
+        <div class="card"><div class="scroll"><table style="min-width:1000px"><thead id="dptab-h"></thead><tbody id="dptab-b"></tbody><tfoot><tr id="dptab-f"></tr></tfoot></table></div><div class="pager"><span>Taux = montant ÷ crédit ouvert · alerte au-delà de 90 % engagé</span><span>Montants en MGA</span></div></div>
         <div class="panel" id="dp-tab-form" hidden><h2><span id="dp-tab-title">Ligne</span></h2><div class="body" id="dp-tab-body"></div></div>
       </section>
       <section class="view" id="v-dprap">
@@ -22945,14 +22945,14 @@ var EXEC_REC = [
   }
   function dpDispoBand(key, mt) {
     var s = dpStat(key), ok = s.dispo - mt >= 0, band = cvEl('section', 'co-blk'); band.appendChild(cvEl('div', 'kb-h', 'Contrôle de disponibilité (budget validé)'));
-    band.appendChild(dpTiles([['Crédit validé', fmt(s.ouv) + ' MGA', 'brand'], ['Engagements visés', fmt(s.e) + ' MGA', 'n'], ['En attente de visa', fmt(s.r) + ' MGA', s.r ? 'warn' : 'n'], ['Disponible avant', fmt(s.dispo) + ' MGA', 'info'], ['Présent engagement', fmt(mt) + ' MGA', 'warn'], ['Disponible après', fmt(s.dispo - mt) + ' MGA', ok ? 'ok' : 'ko']], { cols: 3 }));
+    band.appendChild(dpTiles([['Crédit ouvert', fmt(s.ouv) + ' MGA', 'brand'], ['Engagements visés', fmt(s.e) + ' MGA', 'n'], ['En attente de visa', fmt(s.r) + ' MGA', s.r ? 'warn' : 'n'], ['Disponible avant', fmt(s.dispo) + ' MGA', 'info'], ['Présent engagement', fmt(mt) + ' MGA', 'warn'], ['Disponible après', fmt(s.dispo - mt) + ' MGA', ok ? 'ok' : 'ko']], { cols: 3 }));
     band.appendChild(badge(ok ? 'Crédits suffisants' : 'Dépassement : soumission bloquée', ok ? 'b-ok' : 'b-ko')); return band;
   }
   /* ----- Engagements ----- */
   function dpEngTabs() { var tb = document.getElementById('dpeng-tabs'); tb.innerHTML = ''; DP.engTab = DP.engTab || 'visa'; [['visa', 'En attente de visa'], ['suivi', 'Suivi des engagements'], ['avances', 'Avances sur mission']].forEach(function (t) { var b = cvEl('button', DP.engTab === t[0] ? 'on' : '', t[1]); b.type = 'button'; b.addEventListener('click', function () { DP.engTab = t[0]; dpEngRender(); }); tb.appendChild(b); }); }
   function dpEngRender() { dpEngTabs(); if (DP.engTab === 'suivi') { dpEngSuivi(); return; } if (DP.engTab === 'avances') { dpAvRender(); return; }
     dpSeed(); var rows = (DP.docs || []).filter(function (d) { return d.st === 'soumis'; }).sort(function (a, b) { return a.id < b.id ? 1 : -1; }), sel = rows.filter(function (d) { return d.id === DP.sel.dpeng; })[0], t = dpTot();
-    dpKpis('dpeng-k', [['Crédit validé (PTBA)', fmt(t.ouv) + ' MGA'], ['Engagé (visé)', fmt(t.e) + ' MGA'], ['En attente de visa', fmt(t.r) + ' MGA'], ['Disponible', fmt(t.dispo) + ' MGA']]);
+    dpKpis('dpeng-k', [['Crédit ouvert (PTBA)', fmt(t.ouv) + ' MGA'], ['Engagé (visé)', fmt(t.e) + ' MGA'], ['En attente de visa', fmt(t.r) + ' MGA'], ['Disponible', fmt(t.dispo) + ' MGA']]);
     dpBar('dpeng-bar', [['Nouvel engagement', true, true, dpEngOpen], ['Viser (Contrôle financier)', false, !!sel && sel.st === 'soumis', function () {
       cvAsk({ title: 'Viser ' + sel.id, ok: 'Viser', required: false, placeholder: 'Observation du Contrôle financier' }, function () { sel.st = 'vise'; dpMsg('dpeng-msg', sel.id + ' visé par le Contrôle financier : il passe en liquidation.'); dpEngRender(); }); }]]);
     dpTable({ id: 'dpeng', head: ['N°', 'Tiers · objet', 'Ligne du PTBA', 'Acte', 'Montant (MGA)', 'Statut'], num: [4], rows: rows, empty: 'Aucun engagement en attente de visa. Les engagements visés passent dans « Liquidations ».', redraw: dpEngRender,
@@ -23134,7 +23134,7 @@ var EXEC_REC = [
     sec('Dépense', dpDl([['Engagement', d.id], ['Acte', d.acte + ' ' + d.ref], ['Facture', d.fac || '—'], ['Marché du PPM', d.ppm || '—'], ['Objet', d.objet, true]]));
     var w = z && z.l.wk, pr = z ? (bvData(z.r).c.perims.filter(function (p) { return p.p === z.perim; })[0] || {}) : {}, inds = ((w && w.inds) || []).map(function (k) { var i = (pr.inds || []).filter(function (q) { return q.id === k.id; })[0]; return i ? i.lib + ' (' + fmt(k.contrib) + ' ' + i.unit + ')' : null; }).filter(Boolean);
     sec('Imputation et programmation', dpDl([['Composante', z ? z.perim : '—'], ['Ligne du PTBA', dpShort(d)], ['Compte', nat], ['Source de financement', (z && z.l.axv && z.l.axv.Financier) || '—'], ['Travail prévu', w ? w.task : '—'], ['Période', w ? isoToFr(w.d1) + ' → ' + isoToFr(w.d2) : '—'], ['Indicateurs servis', inds.length ? inds.join(' · ') : '—', true]]));
-    sec('Crédit de la ligne', dpDl([['Crédit validé', fmt(s.ouv) + ' MGA'], ['Engagé (visé)', fmt(s.e) + ' MGA'], ['Payé à ce jour', fmt(s.p) + ' MGA'], ['Disponible', fmt(s.dispo) + ' MGA']]));    var cl = cvEl('div'); ch.forEach(function (c) { var row = cvEl('div', 'list-row'); row.appendChild(cvEl('div', null, c[0])); row.appendChild(badge(c[1] ? 'Conforme' : 'Anomalie', c[1] ? 'b-ok' : 'b-ko')); cl.appendChild(row); }); sec('Contrôles du comptable', cl);
+    sec('Crédit de la ligne', dpDl([['Crédit ouvert', fmt(s.ouv) + ' MGA'], ['Engagé (visé)', fmt(s.e) + ' MGA'], ['Payé à ce jour', fmt(s.p) + ' MGA'], ['Disponible', fmt(s.dispo) + ' MGA']]));    var cl = cvEl('div'); ch.forEach(function (c) { var row = cvEl('div', 'list-row'); row.appendChild(cvEl('div', null, c[0])); row.appendChild(badge(c[1] ? 'Conforme' : 'Anomalie', c[1] ? 'b-ok' : 'b-ko')); cl.appendChild(row); }); sec('Contrôles du comptable', cl);
     var pj = cvEl('div'); pj.appendChild(pjList(d.kind === 'avance' ? [d.acte.replace(/ /g, '_') + '_' + d.ref + '.pdf', 'Garantie_restitution_avance_' + (d.garantie || '') + '.pdf', 'Visa_CF_' + (d.parent || d.id) + '.pdf'] : [d.acte.replace(/ /g, '_') + '_' + d.ref + '.pdf', 'Facture_' + (d.fac || 'sans_numero') + '.pdf', 'PV_de_reception_' + d.id + '.pdf', 'Visa_CF_' + d.id + '.pdf'].concat(d.av && d.av.recoupe ? ['Releve_avance_recoupee_' + d.av.garantie + '.pdf'] : []))); sec('Pièces justificatives', pj);
     var hl = cvEl('div'); [['Engagement saisi', dd.eng, d.tiers], ['Visa du Contrôle financier', dd.eng, 'Engagement ' + d.id], ['Service fait et liquidation', dd.liq, 'Facture ' + (d.fac || '—')], ['Mandat émis', dd.ord, d.mandat]].forEach(function (x) { var row = cvEl('div', 'list-row'), l = cvEl('div'); l.appendChild(cvEl('b', null, x[0])); l.appendChild(cvEl('div', 'hby', x[2])); row.appendChild(l); row.appendChild(cvEl('span', 'when', x[1] ? isoToFr(x[1]) : '—')); hl.appendChild(row); }); sec('Parcours du dossier', hl);
     document.getElementById('dp-pay-form').hidden = false;
@@ -24790,7 +24790,7 @@ var EXEC_REC = [
     return { groups: groups, tot: tot };
   }
   function dpPct(a, b) { return b ? (Math.round(1000 * a / b) / 10).toString().replace('.', ',') + ' %' : '—'; }
-  var DP_TABH = ['Ligne du PTBA', 'Crédit validé (A)', 'Engagements (B)', 'Liquidations (C)', 'Mandats émis', 'Paiements (D)', 'Disponible (A − B − réservations)', 'Restes à payer (mandats − paiements)', 'Taux d’engagement', 'Taux de paiement', 'Alerte'];
+  var DP_TABH = ['Ligne du PTBA', 'Crédit ouvert (A)', 'Engagements (B)', 'Liquidations (C)', 'Mandats émis', 'Paiements (D)', 'Disponible (A − B − réservations)', 'Restes à payer (mandats − paiements)', 'Taux d’engagement', 'Taux de paiement', 'Alerte'];
   function dpTabCells(x) { var al = x.cred && x.e / x.cred >= 0.9; return [x.cred, x.e, x.l, x.o, x.p, x.cred - x.e - x.r, x.o - x.p, dpPct(x.e, x.cred), dpPct(x.p, x.cred), al ? 'Engagé à plus de 90 %' : '—']; }
   function dpTabLines() {
     dpSeed(); var ver = DP.tabVer, out = [], tot = { cred: 0, e: 0, l: 0, o: 0, p: 0, r: 0 };
@@ -24803,9 +24803,9 @@ var EXEC_REC = [
     vs.forEach(function (v) { var o = cvEl('option', null, 'V' + v.v + (v.v === 1 ? ' — budget initial' : '') + ' · ' + v.on.slice(0, 10)); o.value = String(v.v); vsel.appendChild(o); }); vsel.value = String(DP.tabVer);
     vsel.onchange = function () { DP.tabVer = +vsel.value; dpTabRender(); };
     var st = document.getElementById('dptab-state'); st.innerHTML = ''; st.appendChild(badge(lock ? 'Figé · version ' + lock.v : 'Projet · non figé', lock ? 'b-ok' : 'b-warn'));
-    var k = document.getElementById('dptab-k'); k.innerHTML = ''; k.appendChild(dpTiles([['Crédit validé', fmt(D.tot.cred) + ' MGA', 'brand'], ['Engagements', fmt(D.tot.e) + ' MGA · ' + dpPct(D.tot.e, D.tot.cred), 'info'], ['Mandats émis', fmt(D.tot.o) + ' MGA', 'n'], ['Paiements', fmt(D.tot.p) + ' MGA · ' + dpPct(D.tot.p, D.tot.cred), 'ok']]));
+    var k = document.getElementById('dptab-k'); k.innerHTML = ''; k.appendChild(dpTiles([['Crédit ouvert', fmt(D.tot.cred) + ' MGA', 'brand'], ['Engagements', fmt(D.tot.e) + ' MGA · ' + dpPct(D.tot.e, D.tot.cred), 'info'], ['Mandats émis', fmt(D.tot.o) + ' MGA', 'n'], ['Paiements', fmt(D.tot.p) + ' MGA · ' + dpPct(D.tot.p, D.tot.cred), 'ok']]));
     dpBar('dptab-bar', [['Ouvrir la ligne', true, !!sel, function () { dpTabOpen(sel); }], ['Exporter Excel', false, true, dpTabXlsx], ['Exporter PDF', false, true, dpTabPdf]]);
-    dpTable({ id: 'dptab', head: ['Ligne du PTBA', 'Composante', 'Crédit validé', 'Engagé', 'Payé', 'Disponible', 'Taux d’engagement', 'Taux de paiement', 'Alerte'], num: [2, 3, 4, 5, 6, 7], rows: D.rows, empty: 'Aucune ligne : aucun budget validé.', redraw: dpTabRender,
+    dpTable({ id: 'dptab', head: ['Ligne du PTBA', 'Composante', 'Crédit ouvert', 'Engagé', 'Payé', 'Disponible', 'Taux d’engagement', 'Taux de paiement', 'Alerte'], num: [2, 3, 4, 5, 6, 7], rows: D.rows, empty: 'Aucune ligne : aucun budget validé.', redraw: dpTabRender,
       cells: function (x) { var al = x.cred && x.e / x.cred >= 0.9; return [x.z.l.c + ' — ' + (x.z.l.lib || x.z.l.l), x.z.perim, fmt(x.cred), fmt(x.e), fmt(x.p), fmt(x.cred - x.e - x.r), dpPct(x.e, x.cred), dpPct(x.p, x.cred), al ? badge('Engagé à plus de 90 %', 'b-warn') : '—']; } });
     var tf = document.getElementById('dptab-f'); tf.innerHTML = '<td><b>Total du projet</b></td><td></td>' + [D.tot.cred, D.tot.e, D.tot.p, D.tot.cred - D.tot.e - D.tot.r].map(function (v) { return '<td class="num"><b>' + fmt(v) + '</b></td>'; }).join('') + '<td class="num"><b>' + dpPct(D.tot.e, D.tot.cred) + '</b></td><td class="num"><b>' + dpPct(D.tot.p, D.tot.cred) + '</b></td><td></td>';
   }
@@ -24841,7 +24841,7 @@ var EXEC_REC = [
     var T = DP.tabSel, main = docs.filter(function (d) { return d.kind !== 'avance'; });
     function block(title, node) { var x = cvEl('section', 'co-blk'); if (title) x.appendChild(cvEl('div', 'kb-h', title)); x.appendChild(node); body.appendChild(x); return x; }
     if (T === 'syn') {
-      var f = cvEl('div'); f.appendChild(dpMeter('Crédit validé', cr, cr, DPC.brand)); f.appendChild(dpMeter('Engagé (visé)', s.e, cr, DPC.info)); f.appendChild(dpMeter('Liquidé', s.l, cr, DPC.info)); f.appendChild(dpMeter('Mandaté', s.o, cr, DPC.warn)); f.appendChild(dpMeter('Payé', s.p, cr, DPC.ok));
+      var f = cvEl('div'); f.appendChild(dpMeter('Crédit ouvert', cr, cr, DPC.brand)); f.appendChild(dpMeter('Engagé (visé)', s.e, cr, DPC.info)); f.appendChild(dpMeter('Liquidé', s.l, cr, DPC.info)); f.appendChild(dpMeter('Mandaté', s.o, cr, DPC.warn)); f.appendChild(dpMeter('Payé', s.p, cr, DPC.ok));
       var w1 = z.l.wk, rl = wkReal(z.l);
       if (w1 && w1.vol) { var sepr = cvEl('div'); sepr.style.cssText = 'border-top:1px dashed var(--border);margin:6px 0 12px'; f.appendChild(sepr); f.appendChild(dpMeter('Réalisé physique', rl || 0, w1.vol, DPC.brand, '', w1.unit)); var pp = cr ? s.p / cr : 0, ph = rl ? rl / w1.vol : 0, gap = pp - ph, cb = cvEl('div', 'dp-dispo'); cb.appendChild(cvEl('span', null, 'Cohérence entre le payé et le réalisé')); cb.appendChild(badge(gap > 0.2 ? 'Payé en avance sur le réalisé : ' + Math.round(100 * pp) + ' % payé pour ' + Math.round(100 * ph) + ' % réalisé' : (gap < -0.2 ? 'Réalisé en avance sur le payé' : 'Cohérent'), gap > 0.2 ? 'b-warn' : (gap < -0.2 ? 'b-info' : 'b-ok'))); f.appendChild(cb); }
       var dispo = cr - s.e - s.r, dl = cvEl('div', 'dp-dispo'); dl.appendChild(cvEl('span', null, 'Disponible sur la ligne')); dl.appendChild(badge(fmt(dispo) + ' MGA', dispo >= 0 ? 'b-ok' : 'b-ko')); f.appendChild(dl);
