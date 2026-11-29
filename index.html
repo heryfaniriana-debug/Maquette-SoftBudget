@@ -23159,7 +23159,7 @@ var EXEC_REC = [
   var ANA_OPT = ['Reporter au mois suivant', 'Reporter au trimestre suivant', 'Reporter à l’exercice suivant', 'Annuler le reliquat', 'Maintenir le prévu'];
   var ANA_REAL = [['eng', 'Engagements'], ['liq', 'Réalisations'], ['pay', 'Décaissements du projet'], ['dpd', 'Paiements directs du bailleur'], ['enc', 'Encaissements'], ['phy', 'Avancement physique']];
   var ANA_PLAN = [['ppm', 'PPM'], ['ptba', 'PTBA'], ['pdcCs', 'Plan de décaissement (compte spécial)'], ['pdcDp', 'Plan de décaissement (paiements directs)'], ['pad', 'Plan de financement (PAD)'], ['pta', 'PTA']];
-  var ANA_HIST = { '2025': { ptba: 680000000, eng: 640000000, liq: 612000000, pay: 598000000, enc: 600000000 } };
+  var ANA_HIST = { '2025': { ver: 2, ptba: 680000000, eng: 640000000, liq: 612000000, pay: 598000000, enc: 600000000 } };
   function anaZ() { return [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; }
   function anaSum(a, to) { var s = 0; for (var i = (ANA_P ? ANA_P.a : 0); i <= Math.min(to, 11); i++) s += a[i] || 0; return s; }
   function anaCum(a) { var s = 0; return a.map(function (v) { s += v; return s; }); }
@@ -23381,20 +23381,29 @@ var EXEC_REC = [
   }
   /* Suivi pluriannuel */
   function anaPlu(b) {
-    var yrs = CPAD.years.filter(function (y) { return (!ANA_F.p1 || String(y) >= ANA_F.p1) && (!ANA_F.p2 || String(y) <= ANA_F.p2); }), rows = [], cumP = 0, cumD = 0, cur = anaEx(), tot = 0;
-    yrs.forEach(function (y) { var yi = CPAD.years.indexOf(y);
-      var ys = String(y), pad = CPAD.comps.reduce(function (a, cp) { return a + (padComp(cp.code)[yi] || 0); }, 0), h = ANA_HIST[ys], ptba = 0, eng = 0, liq = 0, pay = 0, enc = 0, st;
-      if (h) { ptba = h.ptba; eng = h.eng; liq = h.liq; pay = h.pay; enc = h.enc; st = ['Clôturé', 'b-neutral']; }
-      else if (anaExs().indexOf(ys) >= 0) { ptba = anaLines(ys).reduce(function (a, z) { return a + anaCred(z); }, 0); eng = anaSx('eng', null, ys); liq = anaSx('liq', null, ys); pay = anaSx('pay', null, ys); enc = anaSx('enc', null, ys); st = ['En cours', 'b-ok']; }
-      else { ptba = RPT.lines.filter(function (x) { return x.to === ys; }).reduce(function (a, x) { return a + x.amt; }, 0); eng = anaSx('eng', null, ys); st = ['À venir', 'b-info']; }
-      cumP += pad; cumD += pay; tot += pad; rows.push({ y: ys, pad: pad, ptba: ptba, eng: eng, liq: liq, pay: pay, enc: enc, st: st, cumP: cumP, cumD: cumD });
+    /* Le PTBA retenu de chaque exercice : version clôturée pour les exercices passés, version en cours pour l'exercice courant, reports prévus pour les suivants. Leur somme, plus le reste à programmer, boucle sur le financement total. */
+    var all = [], totAll = 0, cumP = 0, cumB = 0, cumD = 0, cur = anaEx(), nv = function (ys) { var l = anaLots(ys)[0]; return l ? bvVers(l).length : 1; };
+    CPAD.years.forEach(function (y, yi) {
+      var ys = String(y), pad = CPAD.comps.reduce(function (a, cp) { return a + (padComp(cp.code)[yi] || 0); }, 0), h = ANA_HIST[ys], ptba = 0, eng = 0, liq = 0, pay = 0, enc = 0, st, ver, kind;
+      if (h) { ptba = h.ptba; eng = h.eng; liq = h.liq; pay = h.pay; enc = h.enc; st = ['Clôturé', 'b-neutral']; ver = ['V' + (h.ver || 1) + ' clôturée', 'b-neutral']; kind = 'closed'; }
+      else if (anaExs().indexOf(ys) >= 0) { ptba = anaLines(ys).reduce(function (a, z) { return a + anaCred(z); }, 0); eng = anaSx('eng', null, ys); liq = anaSx('liq', null, ys); pay = anaSx('pay', null, ys); enc = anaSx('enc', null, ys); st = ['En cours', 'b-ok']; ver = ['V' + nv(ys) + ' en cours', 'b-ok']; kind = 'cur'; }
+      else { ptba = RPT.lines.filter(function (x) { return x.to === ys; }).reduce(function (a, x) { return a + x.amt; }, 0); eng = anaSx('eng', null, ys); st = ['À venir', 'b-info']; ver = [ptba ? 'Reports prévus' : 'Pas encore de PTBA', ptba ? 'b-info' : 'b-warn']; kind = 'next'; }
+      cumP += pad; cumB += ptba; cumD += pay; totAll += pad; all.push({ y: ys, pad: pad, ptba: ptba, eng: eng, liq: liq, pay: pay, enc: enc, st: st, ver: ver, kind: kind, cumP: cumP, cumB: cumB, cumD: cumD });
     });
-    var tp = rows.reduce(function (a, x) { return a + x.pay; }, 0), te = rows.reduce(function (a, x) { return a + x.enc; }, 0);
-    b.appendChild(dpTiles([['Financement total du projet', fmt(tot) + ' MGA', 'brand'], ['Décaissé depuis le début', fmt(tp) + ' MGA', 'ok'], ['Encaissé depuis le début', fmt(te) + ' MGA', 'info'], ['Taux de décaissement', anaPc(tp, tot), 'warn']], { cols: 4 }));
+    all.forEach(function (x) { x.reste = totAll - x.cumB; });
+    var rows = all.filter(function (x) { return (!ANA_F.p1 || x.y >= ANA_F.p1) && (!ANA_F.p2 || x.y <= ANA_F.p2); }), tot = rows.reduce(function (a, x) { return a + x.pad; }, 0);
+    var tp = rows.reduce(function (a, x) { return a + x.pay; }, 0), te = rows.reduce(function (a, x) { return a + x.enc; }, 0), sm = function (k) { return all.filter(function (x) { return x.kind === k; }).reduce(function (a, x) { return a + x.ptba; }, 0); }, sC = sm('closed'), sU = sm('cur'), sN = sm('next'), left = totAll - sC - sU - sN;
+    b.appendChild(dpTiles([['Financement total du projet', fmt(totAll) + ' MGA', 'brand'], ['PTBA des exercices clôturés', fmt(sC) + ' MGA', 'n'], ['PTBA de l’exercice en cours', fmt(sU) + ' MGA', 'ok'], [left >= 0 ? 'Reste à programmer' : 'PTBA au-delà du financement', fmt(Math.abs(left)) + ' MGA', left >= 0 ? 'warn' : 'ko']], { cols: 4 }));
+    /* Bouclage : la somme des PTBA retenus et du reste à programmer égale le financement total */
+    var bx = cvEl('div'), segs = [{ label: 'PTBA clôturés', val: sC, color: DPC.grey }, { label: 'PTBA en cours', val: sU, color: DPC.ok }, { label: 'Reports prévus', val: sN, color: DPC.info }, { label: left >= 0 ? 'Reste à programmer' : 'Dépassement', val: Math.abs(left), color: left >= 0 ? DPC.warn : DPC.ko }];
+    bx.style.padding = '14px 16px'; bx.appendChild(dpStackBar(segs)); var bc = cvEl('div', 'card'); bc.appendChild(bx);
+    var bw = cvEl('div'); bw.appendChild(bc);
+    bw.appendChild(dpMini(['Composition du financement total', 'Montant (MGA)'], [['PTBA des exercices clôturés (dernière version clôturée de chaque exercice)', fmt(sC)], ['PTBA de l’exercice en cours (version en vigueur)', fmt(sU)], ['Reports déjà prévus sur les exercices à venir', fmt(sN)], [left >= 0 ? 'Reste à programmer dans les prochains PTBA' : 'PTBA au-delà du financement (à corriger)', fmt(Math.abs(left))], [bn('Financement total du projet'), bn(fmt(totAll))]], [1], ''));
+    anaBlock(b, 'Les PTBA bouclent sur le financement total', bw);
     var card = cvEl('div', 'card'); card.style.padding = '14px 16px'; rows.forEach(function (x) { card.appendChild(dpMeter('Exercice ' + x.y + ' — décaissé par rapport au financement prévu', x.pay, x.pad, x.st[0] === 'À venir' ? DPC.grey : DPC.ok)); }); card.appendChild(dpMeter('Depuis le début du projet', tp, tot, DPC.brand));
     anaBlock(b, 'Décaissé par rapport au financement prévu', card);
-    anaBlock(b, 'Exercice par exercice', dpMini(['Exercice', 'Financement prévu', 'PTBA', 'Engagé', 'Réalisé', 'Décaissé', 'Encaissé', 'Taux de décaissement', 'Situation'], rows.map(function (x) { return [x.y, fmt(x.pad), x.ptba ? fmt(x.ptba) : '—', x.eng ? fmt(x.eng) : '—', x.liq ? fmt(x.liq) : '—', x.pay ? fmt(x.pay) : '—', x.enc ? fmt(x.enc) : '—', x.pay ? anaPc(x.pay, x.pad) : '—', badge(x.st[0], x.st[1])]; }), [1, 2, 3, 4, 5, 6, 7], ''));
-    anaBlock(b, 'Cumul depuis le début (MGA)', dpMini(['Exercice', 'Financement prévu cumulé', 'Décaissé cumulé', 'Taux cumulé'], rows.map(function (x) { return [x.y, fmt(x.cumP), x.pay || x.st[0] === 'Clôturé' ? fmt(x.cumD) : '—', x.pay ? anaPc(x.cumD, x.cumP) : '—']; }), [1, 2, 3], ''));
+    anaBlock(b, 'Exercice par exercice', dpMini(['Exercice', 'Financement prévu', 'PTBA retenu', 'Version du PTBA', 'Engagé', 'Réalisé', 'Décaissé', 'Encaissé', 'Taux de décaissement', 'Situation'], rows.map(function (x) { return [x.y, fmt(x.pad), x.ptba ? fmt(x.ptba) : '—', badge(x.ver[0], x.ver[1]), x.eng ? fmt(x.eng) : '—', x.liq ? fmt(x.liq) : '—', x.pay ? fmt(x.pay) : '—', x.enc ? fmt(x.enc) : '—', x.pay ? anaPc(x.pay, x.pad) : '—', badge(x.st[0], x.st[1])]; }), [1, 2, 4, 5, 6, 7, 8], ''));
+    anaBlock(b, 'Cumul depuis le début (MGA)', dpMini(['Exercice', 'Financement prévu cumulé', 'PTBA cumulés', 'Reste à programmer', 'Décaissé cumulé', 'Taux cumulé'], rows.map(function (x) { return [x.y, fmt(x.cumP), x.ptba || x.kind === 'closed' ? fmt(x.cumB) : '—', fmt(x.reste), x.pay || x.kind === 'closed' ? fmt(x.cumD) : '—', x.pay ? anaPc(x.cumD, x.cumP) : '—']; }), [1, 2, 3, 4, 5], ''));
   }
   /* Versions des plans */
   function anaVer(b, ex) {
