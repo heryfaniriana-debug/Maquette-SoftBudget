@@ -5966,8 +5966,8 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
         <div class="callout" id="pad-msg" hidden style="margin-bottom:12px"></div>
         <div id="pad-view">
         <div class="card" style="margin-bottom:14px"><h2 style="margin:0;font-size:14px;font-weight:600;padding:12px 16px;border-bottom:1px solid #E9EBF0">Enveloppes par composante et par exercice <small style="font-weight:400;color:#5B606D">montants en MGA</small></h2><div class="scroll"><table style="min-width:760px"><thead id="pad-ah"></thead><tbody id="pad-a"></tbody><tfoot id="pad-af"></tfoot></table></div></div>
-        <div class="card" id="pad-catv" hidden style="margin-bottom:14px"><h2 style="margin:0;font-size:14px;font-weight:600;padding:12px 16px;border-bottom:1px solid #E9EBF0">Répartition par composante et par catégorie de dépenses <small style="font-weight:400;color:#5B606D">montants en MGA</small></h2><div class="scroll"><table style="min-width:860px"><thead id="pad-ch"></thead><tbody id="pad-cb"></tbody><tfoot id="pad-cf"></tfoot></table></div></div>
-        <div class="hint" id="pad-catoff" hidden style="margin:0 0 14px">La répartition par catégorie de dépenses est facultative : elle n’est pas utilisée dans ce PAD. Elle s’active dans une nouvelle version (avenant).</div>
+        <div class="card" id="pad-catv" hidden style="margin-bottom:14px"><h2 style="margin:0;font-size:14px;font-weight:600;padding:12px 16px;border-bottom:1px solid #E9EBF0">Répartition de chaque source de financement par catégorie de dépenses <small style="font-weight:400;color:#5B606D">montants en MGA</small></h2><div class="scroll"><table style="min-width:860px"><thead id="pad-ch"></thead><tbody id="pad-cb"></tbody><tfoot id="pad-cf"></tfoot></table></div></div>
+        <div class="hint" id="pad-catoff" hidden style="margin:0 0 14px">La répartition des sources de financement par catégorie de dépenses est facultative : elle n’est pas utilisée dans ce PAD. Elle s’active dans une nouvelle version (avenant).</div>
         </div>
         <div class="panel" id="pad-hist" hidden style="margin-bottom:14px"><h2>Historique des versions <small>la version approuvée la plus récente est la référence</small></h2><div class="body" style="padding:0"><table style="min-width:0"><thead><tr><th>Version</th><th>Objet</th><th>Approbation</th><th class="num">Financement total (MGA)</th><th>Statut</th></tr></thead><tbody id="pad-hb"></tbody></table>
           <div class="form-foot" style="margin:0;padding:12px 16px"><button class="btn" id="pad-hclose">Fermer</button></div></div></div>
@@ -5990,8 +5990,8 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
           <div class="card" style="margin-bottom:14px"><h2 style="margin:0;font-size:14px;font-weight:600;padding:12px 16px;border-bottom:1px solid #E9EBF0">Répartition par source de financement <small style="font-weight:400;color:#5B606D">montants en MGA ; chaque source ayant un accord doit être répartie en totalité</small></h2>
             <div id="pdf-ctl" style="padding:10px 16px"></div>
             <div class="scroll"><table style="min-width:900px"><thead id="pdf-sh"></thead><tbody id="pdf-sb"></tbody><tfoot id="pdf-sf"></tfoot></table></div></div>
-          <div class="card" style="margin-bottom:14px"><h2 style="margin:0;font-size:14px;font-weight:600;padding:12px 16px;border-bottom:1px solid #E9EBF0">Répartition par catégorie de dépenses <small style="font-weight:400;color:#5B606D">facultative ; si elle est activée, chaque enveloppe doit être répartie en totalité</small></h2>
-            <label class="chk" style="padding:12px 16px"><input type="checkbox" id="pdf-catuse"> Répartir aussi les enveloppes par catégorie de dépenses</label>
+          <div class="card" style="margin-bottom:14px"><h2 style="margin:0;font-size:14px;font-weight:600;padding:12px 16px;border-bottom:1px solid #E9EBF0">Répartition par catégorie de dépenses <small style="font-weight:400;color:#5B606D">facultative ; la catégorie est un niveau sous la source de financement, sans lien avec les composantes</small></h2>
+            <label class="chk" style="padding:12px 16px"><input type="checkbox" id="pdf-catuse"> Diviser les sources de financement en catégories de dépenses (ex. un prêt en trois catégories)</label>
             <div id="pdf-catw" hidden><div id="pdf-catctl" style="padding:0 16px 10px"></div><div class="scroll"><table style="min-width:900px"><thead id="pdf-ch"></thead><tbody id="pdf-cb"></tbody><tfoot id="pdf-cf"></tfoot></table></div></div></div>
           <div class="err" id="pdf-err"></div>
           <div class="form-foot" style="margin-top:4px;padding-top:12px"><button class="btn" id="pdf-cancel">Fermer sans enregistrer</button><button class="btn" id="pdf-save">Enregistrer le brouillon</button><button class="btn primary" id="pdf-ok">Approuver le PAD</button></div>
@@ -17973,9 +17973,9 @@ var EXEC_REC = [
     var cu = !!CPAD.catUse, cats = padCats(); document.getElementById('pad-catv').hidden = !cu; document.getElementById('pad-catoff').hidden = cu;
     if (cu) {
       var ct = cats.map(function () { return 0; });
-      document.getElementById('pad-ch').innerHTML = '<tr><th>Composante</th>' + cats.map(function (c) { return '<th class="num">' + escH(c) + '</th>'; }).join('') + '<th class="num">Total</th></tr>';
-      document.getElementById('pad-cb').innerHTML = Cc.map(function (cp) { var a = CPAD.catAlloc[cp.code] || {}, s = 0; return '<tr><td class="name">Composante ' + cp.code.slice(1) + ' — ' + escH(cp.lib) + '</td>' + cats.map(function (c, i) { var v = a[c] || 0; s += v; ct[i] += v; return '<td class="num">' + (v ? fmt(v) : '—') + '</td>'; }).join('') + '<td class="num"><b>' + fmt(s) + '</b></td></tr>'; }).join('');
-      document.getElementById('pad-cf').innerHTML = '<tr><td>Total du projet</td>' + ct.map(function (v) { return '<td class="num">' + fmt(v) + '</td>'; }).join('') + '<td class="num">' + fmt(ct.reduce(function (a, v) { return a + v; }, 0)) + '</td></tr>';
+      document.getElementById('pad-ch').innerHTML = '<tr><th>Source de financement</th><th class="num">Montant réparti</th>' + cats.map(function (c) { return '<th class="num">' + escH(c) + '</th>'; }).join('') + '<th class="num">Total par catégorie</th></tr>';
+      document.getElementById('pad-cb').innerHTML = CAD.src.map(function (x) { var a = CPAD.catAlloc[x.code] || {}, s = 0; cats.forEach(function (c, i) { var v = a[c] || 0; s += v; ct[i] += v; }); return '<tr><td class="name">' + escH(x.lib) + ' (' + x.code + ')</td><td class="num">' + fmt(padSrcTot(x.code)) + '</td>' + cats.map(function (c) { var v = a[c] || 0; return '<td class="num">' + (v ? fmt(v) : '—') + '</td>'; }).join('') + '<td class="num">' + (s ? '<b>' + fmt(s) + '</b>' : 'Non détaillée') + '</td></tr>'; }).join('');
+      document.getElementById('pad-cf').innerHTML = '<tr><td>Total du projet</td><td class="num">' + fmt(padTotal()) + '</td>' + ct.map(function (v) { return '<td class="num">' + fmt(v) + '</td>'; }).join('') + '<td class="num">' + fmt(ct.reduce(function (a, v) { return a + v; }, 0)) + '</td></tr>';
     }
     padMode();
   }
@@ -18044,8 +18044,8 @@ var EXEC_REC = [
     var cw = document.getElementById('pdf-catw'); cw.hidden = !PED.catUse;
     if (PED.catUse) {
       var cats = padCats();
-      document.getElementById('pdf-ch').innerHTML = '<tr><th>Composante</th><th class="num">Enveloppe</th>' + cats.map(function (c) { return '<th class="num">' + escH(c) + '</th>'; }).join('') + '<th class="num">Reste à répartir</th></tr>';
-      document.getElementById('pdf-cb').innerHTML = C.map(function (cp) { return '<tr><td class="name">Composante ' + cp.code.slice(1) + '</td><td class="num" id="pdf-ce-' + cp.code + '"></td>' + cats.map(function (c) { return '<td class="num"><input class="field" style="width:118px;text-align:right" type="text" inputmode="numeric" data-pe-ct="' + cp.code + '|' + escH(c) + '" value="' + pfinNum((PED.catAlloc[cp.code] || {})[c]) + '"></td>'; }).join('') + '<td class="num" id="pdf-cr-' + cp.code + '"></td></tr>'; }).join('');
+      document.getElementById('pdf-ch').innerHTML = '<tr><th>Source de financement</th><th class="num">Montant réparti</th>' + cats.map(function (c) { return '<th class="num">' + escH(c) + '</th>'; }).join('') + '<th class="num">Reste à répartir</th></tr>';
+      document.getElementById('pdf-cb').innerHTML = CAD.src.map(function (x) { return '<tr><td class="name">' + escH(x.lib) + ' (' + x.code + ')</td><td class="num" id="pdf-ce-' + x.code + '"></td>' + cats.map(function (c) { return '<td class="num"><input class="field" style="width:118px;text-align:right" type="text" inputmode="numeric" data-pe-ct="' + x.code + '|' + escH(c) + '" value="' + pfinNum((PED.catAlloc[x.code] || {})[c]) + '"></td>'; }).join('') + '<td class="num" id="pdf-cr-' + x.code + '"></td></tr>'; }).join('');
     }
     pfinTot();
   }
@@ -18060,9 +18060,9 @@ var EXEC_REC = [
       '<tr><td>Reste à répartir sur l’accord</td><td></td>' + mg.map(function (m, i) { var d = m == null ? null : m - tr[i], ok = d != null && Math.abs(d) <= 1; return '<td class="num" style="color:' + (d == null ? '#5B606D' : (ok ? 'var(--ok)' : 'var(--ko)')) + '">' + (d == null ? 'sans plafond' : (ok ? '0 ✔' : fmt(d))) + '</td>'; }).join('') + '<td></td></tr>';
     if (PED.catUse) {
       var cats = padCats(), cl = [];
-      C.forEach(function (cp) { var re = per[cp.code] - pfinSum(PED.catAlloc[cp.code]), a = document.getElementById('pdf-ce-' + cp.code), b = document.getElementById('pdf-cr-' + cp.code); if (a) a.textContent = fmt(per[cp.code]); if (b) b.innerHTML = '<span style="color:' + (re === 0 ? 'var(--ok)' : 'var(--ko)') + '">' + (re === 0 ? '0 ✔' : fmt(re)) + '</span>'; cl.push(re === 0 ? '<div style="color:var(--ok)">✔ Composante ' + cp.code.slice(1) + ' : enveloppe entièrement répartie par catégorie.</div>' : '<div style="color:var(--ko)">✖ Composante ' + cp.code.slice(1) + ' : ' + (re > 0 ? 'il reste ' + fmt(re) + ' MGA à répartir' : 'la répartition dépasse l’enveloppe de ' + fmt(-re) + ' MGA') + '.</div>'); });
-      var ct = cats.map(function (c) { return C.reduce(function (a, cp) { return a + ((PED.catAlloc[cp.code] || {})[c] || 0); }, 0); });
-      document.getElementById('pdf-cf').innerHTML = '<tr><td>Total réparti</td><td class="num">' + fmt(T) + '</td>' + ct.map(function (v) { return '<td class="num">' + fmt(v) + '</td>'; }).join('') + '<td></td></tr>';
+      CAD.src.forEach(function (x, i) { var st = tr[i], sm = pfinSum(PED.catAlloc[x.code]), re = st - sm, a = document.getElementById('pdf-ce-' + x.code), b = document.getElementById('pdf-cr-' + x.code); if (a) a.textContent = fmt(st); if (b) b.innerHTML = sm === 0 ? '<span style="color:#5B606D">Non détaillée</span>' : '<span style="color:' + (re === 0 ? 'var(--ok)' : 'var(--ko)') + '">' + (re === 0 ? '0 ✔' : fmt(re)) + '</span>'; cl.push(sm === 0 ? '<div style="color:#5B606D">' + escH(x.lib) + ' : non divisée en catégories (facultatif).</div>' : (re === 0 ? '<div style="color:var(--ok)">✔ ' + escH(x.lib) + ' : entièrement répartie par catégorie.</div>' : '<div style="color:var(--ko)">✖ ' + escH(x.lib) + ' : ' + (re > 0 ? 'il reste ' + fmt(re) + ' MGA à répartir' : 'la répartition dépasse le montant de ' + fmt(-re) + ' MGA') + '.</div>')); });
+      var ct = cats.map(function (c) { return CAD.src.reduce(function (a, x) { return a + ((PED.catAlloc[x.code] || {})[c] || 0); }, 0); });
+      document.getElementById('pdf-cf').innerHTML = '<tr><td>Total par catégorie</td><td class="num">' + fmt(tr.reduce(function (a, v) { return a + v; }, 0)) + '</td>' + ct.map(function (v) { return '<td class="num">' + fmt(v) + '</td>'; }).join('') + '<td></td></tr>';
       document.getElementById('pdf-catctl').innerHTML = cl.join('');
     }
     var lines = [];
@@ -18094,9 +18094,9 @@ var EXEC_REC = [
       var cp = d.comps[k], en = Y.reduce(function (a, y) { return a + ((d.env[cp.code] || {})[y] || 0); }, 0), re = en - pfinSum(d.alloc[cp.code]);
       if (re !== 0) return 'Composante ' + cp.code.slice(1) + ' : le montant réparti par source doit égaler l’enveloppe (reste à répartir : ' + fmt(re) + ' MGA).';
     }
-    if (d.catUse) for (var q = 0; q < d.comps.length; q++) {
-      var cq = d.comps[q], eq = Y.reduce(function (a, y) { return a + ((d.env[cq.code] || {})[y] || 0); }, 0), rq = eq - pfinSum((d.catAlloc || {})[cq.code]);
-      if (rq !== 0) return 'Composante ' + cq.code.slice(1) + ' : le montant réparti par catégorie doit égaler l’enveloppe (reste à répartir : ' + fmt(rq) + ' MGA). Répartissez-le, ou décochez la répartition par catégorie (facultative).';
+    if (d.catUse) for (var q = 0; q < CAD.src.length; q++) {
+      var cq = CAD.src[q], sq = pfinSum((d.catAlloc || {})[cq.code]), tq = d.comps.reduce(function (a, cp) { return a + ((d.alloc[cp.code] || {})[cq.code] || 0); }, 0);
+      if (sq > 0 && sq !== tq) return 'Source ' + cq.lib + ' : le montant réparti par catégorie (' + fmt(sq) + ') doit égaler le montant de la source (' + fmt(tq) + ' MGA). Complétez-le, ou videz les catégories de cette source (facultatif).';
     }
     for (var m = 0; m < CAD.src.length; m++) {
       var x = CAD.src[m], t = d.comps.reduce(function (a, cp) { return a + ((d.alloc[cp.code] || {})[x.code] || 0); }, 0);
@@ -18123,7 +18123,7 @@ var EXEC_REC = [
     CPAD.code = d.code.trim(); CPAD.lib = d.lib.trim(); CPAD.approuve = isoToFr(cadToday()); CPAD.years = Y;
     CPAD.comps = d.comps.map(function (c) { return { code: c.code, lib: c.lib }; }); CPAD.env = {}; CPAD.alloc = {};
     d.comps.forEach(function (cp) { CPAD.env[cp.code] = Y.map(function (y) { return (d.env[cp.code] || {})[y] || 0; }); CPAD.alloc[cp.code] = {}; Object.keys(d.alloc[cp.code] || {}).forEach(function (k) { if (d.alloc[cp.code][k]) CPAD.alloc[cp.code][k] = d.alloc[cp.code][k]; }); });
-    CPAD.catUse = !!d.catUse; CPAD.catAlloc = {}; if (CPAD.catUse) d.comps.forEach(function (cp) { CPAD.catAlloc[cp.code] = {}; Object.keys((d.catAlloc || {})[cp.code] || {}).forEach(function (k) { if (d.catAlloc[cp.code][k]) CPAD.catAlloc[cp.code][k] = d.catAlloc[cp.code][k]; }); });
+    CPAD.catUse = !!d.catUse; CPAD.catAlloc = {}; if (CPAD.catUse) CAD.src.forEach(function (x) { CPAD.catAlloc[x.code] = {}; Object.keys((d.catAlloc || {})[x.code] || {}).forEach(function (k) { if (d.catAlloc[x.code][k]) CPAD.catAlloc[x.code][k] = d.catAlloc[x.code][k]; }); });
     CPAD.draft = null; PED = null;
     auditAdd('Configuration', 'Plan de financement (PAD)', 'PAD ' + CPAD.code + ' version ' + CPAD.ver + ' approuvé : financement total ' + fmt(padTotal()) + ' MGA sur ' + Y[0] + '–' + Y[Y.length - 1] + (CPAD.catUse ? ', réparti par catégorie' : '') + (CPAD.motif ? ' (' + CPAD.motif + ')' : ''));
     padRender(); bkMsg('pad-msg', 'PAD ' + CPAD.code + ' approuvé (version ' + CPAD.ver + ') le ' + CPAD.approuve + '. Il devient le référentiel du projet' + (CPAD.hist.length ? ' ; la version précédente est conservée dans l’historique.' : '.'), 'ok');
