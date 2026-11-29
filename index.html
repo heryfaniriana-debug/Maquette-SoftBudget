@@ -7086,6 +7086,7 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
     if (name === 'plana' && typeof planaRender === 'function') planaRender();
     if (name === 'sites' && typeof sitesRender === 'function') sitesRender();
     if (name === 'orga' && typeof orgaRender === 'function') orgaRender();
+    if (typeof persLink === 'function') persLink('2027');
     if (typeof exReset === 'function') exReset(name);
     if (name === 'cadr' && typeof cadrRender === 'function') cadrRender();
     if (name === 'perso' && typeof persRender === 'function') persRender();
@@ -7788,6 +7789,7 @@ function fmAxes() {
   }
   var fmCtx = null;
   function openLineForm(l, readonly, batch) {
+    if (l && l.lie) readonly = true;
     var wasHidden = document.getElementById('ln-form').hidden;
     if (wasHidden) batchN = 0;
     var pa0 = svCur ? parById(svCur.par) : null;
@@ -11047,7 +11049,7 @@ function fmAxes() {
       var tag = l.c + ' — ' + l.l;
       if (l.dem == null) { if (l.ref != null && !l.wk) return; errs.push({ c: l.c, m: tag + ' : montant non renseigné.' }); return; }
       if (l.dem < 0) { errs.push({ c: l.c, m: tag + ' : montant négatif.' }); return; }
-      if (l.ref && l.dem > l.ref * PLAF) errs.push({ c: l.c, m: tag + ' : plafond dépassé de ' + fmt(l.dem - Math.round(l.ref * PLAF)) + ' MGA (plafond ' + fmt(Math.round(l.ref * PLAF)) + ').' });
+      if (!l.lie && l.ref && l.dem > l.ref * PLAF) errs.push({ c: l.c, m: tag + ' : plafond dépassé de ' + fmt(l.dem - Math.round(l.ref * PLAF)) + ' MGA (plafond ' + fmt(Math.round(l.ref * PLAF)) + ').' });
       var v = l.ref ? (l.dem - l.ref) / l.ref : 0;
       if (Math.abs(v) > 0.2 && !l.just) warns.push({ c: l.c, m: tag + ' : variation de ' + (v > 0 ? '+' : '') + Math.round(v * 100) + ' % sans justification.' });
     });
@@ -19467,10 +19469,22 @@ var EXEC_REC = [
     d.postes.forEach(function (p) { var k = persCost(p, d.par, hyp), r = orgaRoot(p.c), nm = r ? r.nom : '—'; t.etp += p.etp || 0; if (p.type === 'Recrutement') t.rc += p.etp || 0; else t.ex += p.etp || 0; t.base += k.base; t.ch += k.ch; t.tot += k.tot; var x = t.dir[nm] = t.dir[nm] || { etp: 0, tot: 0 }; x.etp += p.etp || 0; x.tot += k.tot; });
     return t;
   }
+  /* Liaison : la ligne « Salaires et charges du personnel » du budget de chaque direction est calculée par la masse salariale (source unique) */
+  function persLink(ex) {
+    if (ex !== '2027' || typeof COL === 'undefined') return;
+    var P = persTot(ex), cp = camps.filter(function (k) { return k.prof === 'Entreprise' && k.ex === ex && k.st !== 'Annulée'; })[0]; if (!cp) return;
+    cadrDirs().forEach(function (d) {
+      var ls = COL[d.nom]; if (!ls) return; var l = ls.filter(function (x) { return x.nat === '63' && /\.0$/.test(x.c); })[0]; if (!l) return;
+      var T = P.dir[d.nom] || { tot: 0, etp: 0 }, v = Math.round(T.tot); l.lie = 'perso'; l.dem = v; l.q = 1; l.p = v; l.just = 'Calculé depuis la masse salariale ' + ex + ' : ' + cadrDec(T.etp) + ' ETP (non modifiable ici)';
+      var pr = cp.perims.filter(function (x) { return x.p === d.nom; })[0]; if (pr && !pr.lines) pr.amt = ls.reduce(function (s, q) { return s + (q.dem || 0); }, 0);
+    });
+  }
+  /* Salaires comptabilisés (nature 63) à l'arrêté pour un exercice clôturé ou en cours : simulation à partir de la masse salariale validée */
+  function persReal(name, i, ex) { var T = (persTot(ex).dir[name] || { tot: 0 }).tot, s = 0; for (var m = 1; m <= ROLLV.arr; m++) s += Math.round(T / 12 * (ROLLC[name] || 1) * (1 + 0.02 * Math.sin(m * 1.3 + i))); return s; }
   function persMsg(t, k) { bkMsg('perso-msg', t, k || 'ok'); }
   function persRender() {
     if (exListFirst('perso')) return;
-    guUse(activeCode()); var ex = PERSV.ex, d = persOf(ex), lk = d.st === 'Validé', T = persTot(ex), C = cadrOf(ex), CT = cadrTot(C), b = document.getElementById('perso-body'); b.innerHTML = '';
+    persLink('2027'); guUse(activeCode()); var ex = PERSV.ex, d = persOf(ex), lk = d.st === 'Validé', T = persTot(ex), C = cadrOf(ex), CT = cadrTot(C), b = document.getElementById('perso-body'); b.innerHTML = '';
     document.getElementById('perso-new').disabled = lk; document.getElementById('perso-valid').hidden = lk; document.getElementById('perso-reopen').hidden = !lk;
     var bar = cvEl('div'); bar.style.cssText = 'display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px'; exHead(bar, 'perso', ex); bar.appendChild(badge(lk ? 'Validé' : 'Brouillon', lk ? 'b-ok' : 'b-warn')); b.appendChild(bar);
     b.appendChild(dpTiles([['Effectif prévu', cadrDec(T.etp) + ' ETP', 'brand', T.ex + ' en poste · ' + T.rc + ' à recruter'], ['Masse salariale brute', fmt(T.base) + ' MGA', 'info', 'salaires et primes de l’exercice'], ['Charges patronales', fmt(T.ch) + ' MGA', 'warn', cadrDec(d.par.ch) + ' % de la masse salariale'], ['Coût total du personnel', fmt(T.tot) + ' MGA', 'ok', CT.ca ? cadrDec(T.tot / CT.ca * 100) + ' % du chiffre d’affaires cible' : '']], { cols: 4 }));
@@ -19485,6 +19499,17 @@ var EXEC_REC = [
     });
     if (rows.length) rows.push(['Total', '', cadrDec(T.etp), '', '', fmt(T.tot), '']);
     blk('Postes et recrutements', dpMini(['Poste', 'Type', 'ETP', 'Salaire brut mensuel (MGA)', 'Arrivée', 'Coût de l’exercice (MGA)', ''], rows, [2, 3, 5], 'Aucun poste : ajoutez les postes existants et les recrutements prévus.'), 'Le coût de l’exercice comprend le salaire, la prime au prorata des mois travaillés et les charges patronales.');
+    /* La liaison, direction par direction : cadre (enveloppe) → masse salariale → ligne du budget d'exploitation → salaires comptabilisés */
+    var cpn = camps.filter(function (k) { return k.prof === 'Entreprise' && k.ex === ex && k.st !== 'Annulée'; })[0], isCur = ex === '2026';
+    var lrows = cadrDirs().map(function (x, i) {
+      var pc = (T.dir[x.nom] || { tot: 0 }).tot, en = C.env[x.nom] || 0, ln = (COL[x.nom] || []).filter(function (q) { return q.lie === 'perso'; })[0], pr = cpn ? cpn.perims.filter(function (q) { return q.p === x.nom; })[0] : null;
+      var nm = cvEl('div'); nm.appendChild(cvEl('b', null, x.nom)); nm.appendChild(cvEl('div', 'hby', en ? cadrDec(pc / en * 100) + ' % de l’enveloppe' : 'Pas d’enveloppe au cadrage'));
+      var lb = cvEl('div'); lb.appendChild(cvEl('div', null, ex === '2027' && ln ? fmt(ln.dem || 0) : '—')); lb.appendChild(cvEl('div', 'hby', ex === '2027' && ln ? ln.c + ' · ligne liée' + (pr ? ' · budget ' + pr.st.toLowerCase() : '') : 'Budget non ouvert'));
+      var rl = isCur ? persReal(x.nom, i, ex) : null, rc = cvEl('div'); rc.appendChild(cvEl('div', null, rl != null ? fmt(rl) : '—')); rc.appendChild(cvEl('div', 'hby', rl != null ? 'à fin ' + ROLLM[ROLLV.arr - 1] + ', prévu à date ' + fmt(Math.round(pc * ROLLV.arr / 12)) : 'Disponible quand l’exercice est en cours'));
+      return [nm, fmt(en), fmt(pc), lb, rc, en ? badge(pc <= en ? 'Dans l’enveloppe' : 'Dépasse l’enveloppe', pc <= en ? 'b-ok' : 'b-ko') : badge('Sans enveloppe', 'b-neutral')];
+    });
+    var lk2 = cvEl('div'); lk2.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap'; [['Voir le cadre', 'cadr'], ['Voir le budget d’exploitation', 'bud'], ['Voir les charges réalisées', 'real']].forEach(function (z) { var bt = cvEl('button', 'btn small', z[0]); bt.type = 'button'; bt.addEventListener('click', function () { show(z[1]); }); lk2.appendChild(bt); });
+    blk('Où ce coût est repris', dpMini(['Direction', 'Enveloppe du cadre (MGA)', 'Masse salariale (MGA)', 'Ligne du budget d’exploitation (MGA)', 'Salaires comptabilisés (nature 63)', 'Contrôle'], lrows, [1, 2, 3], 'Aucune direction.'), 'Une seule saisie : les postes ci-dessus. Le coût de chaque direction alimente automatiquement sa ligne « Salaires et charges du personnel » du budget (non modifiable à cet endroit), le plan de trésorerie et les états financiers. Les salaires comptabilisés (nature 63) se comparent ensuite à ce montant.', lk2);
     var ov = cadrDirs().filter(function (x) { return C.env[x.nom] && (T.dir[x.nom] || { tot: 0 }).tot > C.env[x.nom]; }), ho = cvEl('div', 'hint', ov.length ? 'Attention : le coût du personnel dépasse l’enveloppe de ' + ov.map(function (x) { return x.nom; }).join(', ') + '. Le détail par direction est dans le Tableau de bord par direction.' : 'Le coût du personnel de chaque direction reste dans son enveloppe. Le détail par direction est dans le Tableau de bord par direction.'); ho.style.marginTop = '4px'; b.appendChild(ho);
   }
   function persPar(d) {
