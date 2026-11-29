@@ -2019,7 +2019,7 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
           <button data-go="perso" title="Charges de personnel : effectifs, recrutements et masse salariale" style="display:none">Charges de personnel</button>
           <button data-go="cles" title="Clés de répartition des charges communes" style="display:none">Clés de répartition</button>
           <button data-go="hypo" title="Hypothèses économiques" style="display:none">Hypothèses économiques</button>
-          <button data-go="typc" title="Plans d’exploitation : types de dépenses, responsables, plans, comptes" style="display:none">Plans d’exploitation</button>
+          <button data-go="typc" title="Types de dépenses : responsables, plans, comptes et répartition" style="display:none">Types de dépenses</button>
           <button data-go="ccom" title="Charges communes prévues" style="display:none">Charges communes</button>
           <button data-go="envl" title="Enveloppes de dépenses par direction" style="display:none">Enveloppes par direction</button>
           <button data-go="repc" title="Répartition des charges communes entre les directions" style="display:none">Répartition des charges</button>          <button data-go="conso" title="Consolidation des budgets des directions" style="display:none">Consolidation</button>
@@ -2048,6 +2048,7 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
           <button data-go="etfl" style="display:none">Flux de trésorerie</button>
           <button data-go="etra" style="display:none">Ratios et rentabilité</button>
           <button data-go="exe" title="Budget, réalisé et détail des écritures importées" style="display:none">Prévu et réalisé</button>
+          <button data-go="cvu" title="Vue d’ensemble du cadre" style="display:none">Vue d’ensemble du cadre</button>
           <button data-go="bex" title="Budget d’exploitation par type de dépense et par direction" style="display:none">Budget d’exploitation</button>
           <button data-go="chn" title="De l’objectif à la réalisation" style="display:none">Du cadrage à la réalisation</button>
           <button data-go="crea" title="Factures clients, retards et paiements" style="display:none">Encaissements et créances</button>
@@ -5625,7 +5626,7 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
 
       <!-- ===== Projet : sites (centres de saisie) ===== -->
       <section class="view" id="v-cadr">
-        <div class="head"><div><h1>Lettre de cadrage</h1><p>Le point de départ du budget : objectifs de chiffre d’affaires et de marge, hypothèses économiques et enveloppes de dépenses par direction. Une fois validé, le cadrage fixe l’enveloppe de chaque direction dans la campagne.</p></div>
+        <div class="head"><div><h1>Objectifs de l’exercice</h1><p>La lettre de cadrage : ce que l’entreprise vise vendre par ligne d’activité et la marge attendue. C’est le point de départ du budget ; une fois validée, elle fixe aussi l’enveloppe de chaque direction pour la campagne.</p></div>
           <div class="actions"><button class="btn" id="cadr-reopen" hidden>Rouvrir le cadrage</button><button class="btn primary" id="cadr-valid">Valider le cadrage</button></div></div>
         <div class="callout" id="cadr-msg" hidden style="margin-bottom:12px"></div>
         <div id="cadr-body"></div>
@@ -5689,7 +5690,7 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
       </section>
 
       <section class="view" id="v-typc">
-        <div class="head"><div><h1>Plans d’exploitation</h1><p>Les types de dépenses d’exploitation : qui tient leur plan, comment ils se calculent, à quels comptes ils sont rattachés et comment ils se répartissent</p></div>
+        <div class="head"><div><h1>Types de dépenses</h1><p>Le catalogue des dépenses d’exploitation : qui tient le plan de chaque type, comment il se calcule, à quels comptes il est rattaché et comment il se répartit entre les directions. Les charges communes sont les types répartis par une clé.</p></div>
           <div class="actions"><button class="btn primary" id="typc-new">+ Nouveau type de dépense</button></div></div>
         <div class="callout" id="typc-msg" hidden style="margin-bottom:12px"></div>
         <div id="typc-body"></div>
@@ -5698,6 +5699,11 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
       <section class="view" id="v-bex">
         <div class="head"><div><h1>Budget d’exploitation</h1><p>Le budget de l’exercice réparti par type de dépense et par direction, avec les ventes visées</p></div></div>
         <div id="bex-body"></div>
+      </section>
+
+      <section class="view" id="v-cvu">
+        <div class="head"><div><h1>Cadre de l’entreprise : vue d’ensemble</h1><p>Les étapes à suivre avant que les directions ne budgètent, à quoi chacune sert et où elle en est</p></div></div>
+        <div id="cvu-body"></div>
       </section>
 
       <section class="view" id="v-chn">
@@ -6936,7 +6942,7 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
 
 <script>
 (function () {
-  var views = ['bex', 'chn', 'typc', 'exe', 'taux', 'bailleurs', 'list', 'create', 'detail', 'dashboard', 'params', 'struct', 'saisie', 'valid', 'versions', 'real', 'corresp', 'engage', 'dispo', 'alertes', 'synth', 'ecarts', 'compare', 'parcours', 'camp', 'collecte', 'arb', 'ptba', 'revis', 'trev', 'prev', 'rapports', 'exports', 'droits', 'audit', 'taches', 'notifcfg', 'cloture', 'rclot', 'interfaces', 'appr', 'ctrl', 'ctpl', 'bud', 'vcmp', 'pluri', 'cash', 'bkacc', 'bkdec', 'bkrel', 'bkrap', 'bkdvr', 'cadm', 'dpeng', 'dpliq', 'dpord', 'dppay', 'dptab', 'dpclot', 'dprap', 'sx', 'ana', 'rep', 'revpl', 'plana', 'sites', 'usr', 'roles', 'alrt', 'trpos', 'cadint', 'pubcred', 'pubeng', 'publiq', 'pubord', 'pubpay', 'pubtab', 'pubclot', 'ppm', 'pad', 'avini', 'resu', 'avanc', 'inv', 'pdec', 'dfon', 'pubrect', 'pubdot', 'pubpep', 'pubrec', 'regime', 'circuits', 'sources', 'soon', 'envl', 'hypo', 'ccom', 'repc', 'fina', 'tres', 'etcr', 'etbi', 'etfl', 'etra', 'crea', 'orga', 'cadr', 'perso', 'cles', 'conso', 'scen', 'roll', 'ddir', 'clot'];
+  var views = ['cvu', 'bex', 'chn', 'typc', 'exe', 'taux', 'bailleurs', 'list', 'create', 'detail', 'dashboard', 'params', 'struct', 'saisie', 'valid', 'versions', 'real', 'corresp', 'engage', 'dispo', 'alertes', 'synth', 'ecarts', 'compare', 'parcours', 'camp', 'collecte', 'arb', 'ptba', 'revis', 'trev', 'prev', 'rapports', 'exports', 'droits', 'audit', 'taches', 'notifcfg', 'cloture', 'rclot', 'interfaces', 'appr', 'ctrl', 'ctpl', 'bud', 'vcmp', 'pluri', 'cash', 'bkacc', 'bkdec', 'bkrel', 'bkrap', 'bkdvr', 'cadm', 'dpeng', 'dpliq', 'dpord', 'dppay', 'dptab', 'dpclot', 'dprap', 'sx', 'ana', 'rep', 'revpl', 'plana', 'sites', 'usr', 'roles', 'alrt', 'trpos', 'cadint', 'pubcred', 'pubeng', 'publiq', 'pubord', 'pubpay', 'pubtab', 'pubclot', 'ppm', 'pad', 'avini', 'resu', 'avanc', 'inv', 'pdec', 'dfon', 'pubrect', 'pubdot', 'pubpep', 'pubrec', 'regime', 'circuits', 'sources', 'soon', 'envl', 'hypo', 'ccom', 'repc', 'fina', 'tres', 'etcr', 'etbi', 'etfl', 'etra', 'crea', 'orga', 'cadr', 'perso', 'cles', 'conso', 'scen', 'roll', 'ddir', 'clot'];
   var titles = {
     list: ['Budgets', 'Paramétrage des budgets'],
     bud: ['Budgets', 'Budgets'],
@@ -7015,17 +7021,18 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
     plana: ['Paramètres', 'Plan analytique'],
     sites: ['Paramètres', 'Sites'],
     orga: ['Paramètres', 'Organisation'],
-    cadr: ['Élaboration', 'Cadrage budgétaire'],
-    perso: ['Cadre de l’entreprise', 'Plan des salaires'],
+    cadr: ['Cadre de l’entreprise', 'Objectifs de l’exercice'],
+    perso: ['Budgets annuels', 'Plan des salaires'],
     cles: ['Élaboration', 'Clés de répartition'],
     conso: ['Élaboration', 'Consolidation'],
     scen: ['Élaboration', 'Scénarios'],
     clot: ['Budgets annuels', 'Report et clôture'],
     envl: ['Cadre de l’entreprise', 'Enveloppes par direction'],
     hypo: ['Cadre de l’entreprise', 'Hypothèses économiques'],
-    typc: ['Cadre de l’entreprise', 'Plans d’exploitation'],
+    typc: ['Cadre de l’entreprise', 'Types de dépenses'],
     chn: ['Analyses', 'Du cadrage à la réalisation'],
     bex: ['Budgets annuels', 'Budget d’exploitation'],
+    cvu: ['Cadre de l’entreprise', 'Vue d’ensemble'],
     ccom: ['Cadre de l’entreprise', 'Charges communes'],
     repc: ['Cadre de l’entreprise', 'Répartition des charges'],
     fina: ['Budgets annuels', 'Financement'],
@@ -7061,7 +7068,7 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
   var homeSvg = '<svg class="ico" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>';
 
   var NAVGROUPS = {
-    'nav-budgets': ['bex', 'list', 'cadr', 'perso', 'cles', 'envl', 'hypo', 'typc', 'ccom', 'repc', 'conso', 'scen', 'clot', 'create', 'bud', 'detail', 'saisie', 'valid', 'camp', 'collecte', 'arb', 'ptba', 'pta', 'ppm', 'pad', 'avini', 'inv', 'pubdot', 'pubpep', 'pubrect', 'revis'],
+    'nav-budgets': ['cvu', 'bex', 'list', 'cadr', 'perso', 'cles', 'envl', 'hypo', 'typc', 'ccom', 'repc', 'conso', 'scen', 'clot', 'create', 'bud', 'detail', 'saisie', 'valid', 'camp', 'collecte', 'arb', 'ptba', 'pta', 'ppm', 'pad', 'avini', 'inv', 'pubdot', 'pubpep', 'pubrect', 'revis'],
     'nav-suivi': ['appr', 'dprap', 'exe', 'crea', 'real', 'engage', 'decaiss', 'encaiss', 'sxeng', 'sxliq', 'sxpay', 'sxenc', 'sxphy', 'trpos'],
     'nav-cadm': ['dpeng', 'dpliq', 'dpord', 'dppay', 'dptab', 'dpclot', 'dprap', 'cadint', 'pubcred', 'pubeng', 'publiq', 'pubord', 'pubpay', 'pubtab', 'pubclot', 'pubrec'],
     'nav-plan': ['ptba', 'pta', 'ppm', 'ppmk', 'pdec', 'revpl', 'rep', 'fina', 'tres'],
@@ -7109,7 +7116,7 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
     if (typeof DP_RENDER !== 'undefined' && DP_RENDER[name]) DP_RENDER[name]();
     if ((name === 'ptba' || name === 'pta') && typeof renderBv === 'function') { bvKind = name; renderBv(); }
     if (name === 'dashboard' && typeof renderDash === 'function') renderDash();
-    if (name === 'list') { var lh = document.querySelector('#v-list .head h1'); if (lh) lh.textContent = (typeof activeCode === 'function' && activeCode() === 'prj') ? 'Cadre budgétaire' : 'Paramétrage des budgets'; }
+    if (name === 'list') { var lh = document.querySelector('#v-list .head h1'); if (lh) lh.textContent = (typeof activeCode === 'function' && activeCode() === 'prj') ? 'Cadre budgétaire' : ((typeof activeCode === 'function' && activeCode() === 'ent') ? 'Règles du budget' : 'Paramétrage des budgets'); }
     if (name === 'resu' && typeof resuRender === 'function') resuRender();
     if (name === 'avini' && typeof aviniRender === 'function') aviniRender();
     if (/^sx(eng|liq|pay|enc|phy)$/.test(name) && typeof sxRender === 'function') { SX.kind = name.slice(2); sxRender(); }
@@ -7132,6 +7139,7 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
     if (name === 'typc' && typeof typcRender === 'function') typcRender();
     if (name === 'chn' && typeof chnRender === 'function') chnRender();
     if (name === 'bex' && typeof bexRender === 'function') bexRender();
+    if (name === 'cvu' && typeof cvuRender === 'function') cvuRender();
     if (name === 'ccom' && typeof ccomRender === 'function') ccomRender();
     if (name === 'repc' && typeof reprRender === 'function') reprRender();
     if (name === 'fina' && typeof finaRender === 'function') finaRender();
@@ -15432,9 +15440,9 @@ var EXEC_REC = [
     if (code === 'ent') {
       /* Entreprise : même ossature que le Projet (cadre, élaboration, budgets annuels, exécution, analyses, paramètres) */
       var putE = function (gid, list) { var sub = document.querySelector('#' + gid + ' > .sub'); list.forEach(function (e) { var b = document.querySelector('.sub button[data-go="' + e[0] + '"]'); if (!b) return; sub.appendChild(b); if (e[1]) navSetBtn(b, e[1], e[2]); }); };
-      putE('g-pcadre', [['cadr', 'Lettre de cadrage', 'Ce que l’entreprise vise : ventes et marge'], ['hypo', 'Hypothèses économiques'], ['typc', 'Plans d’exploitation', 'Les types de dépenses : responsable, plan, comptes et répartition'], ['perso', 'Plan des salaires', 'Plan de rémunération tenu par les Ressources Humaines'], ['ccom', 'Charges communes', 'Dépenses réparties entre les directions selon une clé'], ['envl', 'Enveloppes par direction', 'Qui peut dépenser combien'], ['cles', 'Clés de répartition', 'Comment chaque charge commune est partagée'], ['list', 'Cadre budgétaire', 'Cadre budgétaire : nature, devise, périodicité, structure et circuit de validation']]);
+      putE('g-pcadre', [['cvu', 'Vue d’ensemble', 'Les étapes du cadre, à quoi elles servent et où elles en sont'], ['cadr', 'Objectifs de l’exercice', 'Lettre de cadrage : ventes et marge visées'], ['hypo', 'Hypothèses économiques', 'Inflation, salaires, taux de change, délais de paiement'], ['typc', 'Types de dépenses', 'Le catalogue des dépenses : responsable, plan, comptes et répartition (charges communes comprises)'], ['envl', 'Enveloppes par direction', 'Combien chaque direction peut dépenser'], ['list', 'Règles du budget', 'Devise, périodicité, structure et circuit de validation']]);
       putE('g-budgets', [['camp', 'Campagnes'], ['collecte', 'Collecte'], ['conso', 'Consolidation'], ['arb', 'Validation']]);
-      putE('g-plan', [['bex', 'Budget d’exploitation', 'Budget d’exploitation par type de dépense et par direction'], ['inv', 'Plan d’investissement'], ['fina', 'Financement', 'Emprunts, intérêts et trésorerie de départ'], ['tres', 'Plan de trésorerie', 'Plan de trésorerie mois par mois'], ['scen', 'Simulations', 'Simulations : scénarios prudent, central et optimiste'], ['revis', 'Révisions'], ['clot', 'Report et clôture', 'Report et clôture de l’exercice']]);
+      putE('g-plan', [['bex', 'Budget d’exploitation', 'Budget d’exploitation par type de dépense et par direction'], ['perso', 'Plan des salaires', 'Plan de rémunération tenu par les Ressources Humaines'], ['inv', 'Plan d’investissement'], ['fina', 'Financement', 'Emprunts, intérêts et trésorerie de départ'], ['tres', 'Plan de trésorerie', 'Plan de trésorerie mois par mois'], ['scen', 'Simulations', 'Simulations : scénarios prudent, central et optimiste'], ['revis', 'Révisions'], ['clot', 'Report et clôture', 'Report et clôture de l’exercice']]);
       putE('g-etats', [['etcr', 'Compte de résultat'], ['etbi', 'Bilan'], ['etfl', 'Flux de trésorerie'], ['etra', 'Ratios et rentabilité']]);
       putE('g-suivi', [['exe', 'Prévu et réalisé'], ['engage', 'Engagements'], ['real', 'Charges réalisées'], ['decaiss', 'Décaissements'], ['crea', 'Encaissements et créances']]);
       putE('g-rapports', [['chn', 'Du cadrage à la réalisation'], ['ddir'], ['ecarts', 'Analyse des écarts'], ['roll'], ['pluri'], ['alertes'], ['rapports', 'Rapports et exports', 'États à éditer, exports, comparaison de versions et bilan d’exécution']]);
@@ -15545,7 +15553,7 @@ var EXEC_REC = [
     if (code !== 'prj') regSetVis('#g-params .sub button[data-go="circuits"]', circ && adv);
     var indB = document.getElementById('cs-ind-add'); if (indB) indB.style.display = code === 'ent' ? 'none' : '';
     /* Entreprise : écrans regroupés sous une autre entrée (onglets) ou intégrés ailleurs */
-    regSetVis('.sub button[data-go="clot"], .sub button[data-go="envl"], .sub button[data-go="hypo"], .sub button[data-go="typc"], .sub button[data-go="ccom"], .sub button[data-go="bex"], .sub button[data-go="exe"], .sub button[data-go="chn"]', code === 'ent'); regSetVis('.sub button[data-go="repc"], .sub button[data-go="cash"], .sub button[data-go="encaiss"]', false); regSetVis('.sub button[data-go="tres"], .sub button[data-go="etcr"], .sub button[data-go="etbi"], .sub button[data-go="crea"]', code === 'ent'); regSetVis('.sub button[data-go="fina"], .sub button[data-go="etfl"], .sub button[data-go="etra"]', code === 'ent' && adv);
+    regSetVis('.sub button[data-go="clot"], .sub button[data-go="envl"], .sub button[data-go="hypo"], .sub button[data-go="typc"], .sub button[data-go="cvu"], .sub button[data-go="bex"], .sub button[data-go="exe"], .sub button[data-go="chn"]', code === 'ent'); regSetVis('.sub button[data-go="repc"], .sub button[data-go="cash"], .sub button[data-go="encaiss"]', false); regSetVis('.sub button[data-go="tres"], .sub button[data-go="etcr"], .sub button[data-go="etbi"], .sub button[data-go="crea"]', code === 'ent'); regSetVis('.sub button[data-go="fina"], .sub button[data-go="etfl"], .sub button[data-go="etra"]', code === 'ent' && adv);
     if (code === 'ent') { regSetVis('.sub button[data-go="dispo"], .sub button[data-go="prev"], .sub button[data-go="bkdvr"], .sub button[data-go="vcmp"], .sub button[data-go="cadm"], .sub button[data-go="exports"], .sub button[data-go="appr"], .sub button[data-go="trev"], .sub button[data-go="rclot"], .sub button[data-go="params"], .sub button[data-go="droits"], .sub button[data-go="audit"], .sub button[data-go="corresp"], .sub button[data-go="interfaces"], .sub button[data-go="circuits"]', false); regSetVis('.sub button[data-go="bkdec"]', cfg.mods.treso !== false); regSetVis('.sub button[data-go="conso"]', adv && cfg.mods.elab !== false); regSetVis('.sub button[data-go="bud"]', false); } else { regSetVis('.sub button[data-go="bud"]', true); }
   }
   var CAD_SOON = {
@@ -19816,7 +19824,7 @@ var EXEC_REC = [
     g.forEach(function (e) { var x = document.createElement('button'); x.type = 'button'; x.textContent = e[1]; if (e[0] === name) x.className = 'on'; x.addEventListener('click', function () { show(e[0]); }); bar.appendChild(x); });
     v.insertBefore(bar, v.firstChild);
   }
-  var ENT_CRUMB = { bex: 1, perso: 1, chn: 1, typc: 1, exe: 1, fina: 1, tres: 1, etcr: 1, etbi: 1, etfl: 1, etra: 1, crea: 1, envl: 1, hypo: 1, ccom: 1, repc: 1, cadr: 1, list: 1, cles: 1, camp: 1, collecte: 1, conso: 1, arb: 1, bud: 1, perso: 1, inv: 1, bkdec: 1, scen: 1, revis: 1, clot: 1, engage: 1, real: 1, decaiss: 1, encaiss: 1, ddir: 1, ecarts: 1, roll: 1, cash: 1, pluri: 1, alertes: 1, rapports: 1 };
+  var ENT_CRUMB = { cvu: 1, bex: 1, perso: 1, chn: 1, typc: 1, exe: 1, fina: 1, tres: 1, etcr: 1, etbi: 1, etfl: 1, etra: 1, crea: 1, envl: 1, hypo: 1, ccom: 1, repc: 1, cadr: 1, list: 1, cles: 1, camp: 1, collecte: 1, conso: 1, arb: 1, bud: 1, perso: 1, inv: 1, bkdec: 1, scen: 1, revis: 1, clot: 1, engage: 1, real: 1, decaiss: 1, encaiss: 1, ddir: 1, ecarts: 1, roll: 1, cash: 1, pluri: 1, alertes: 1, rapports: 1 };
   function entCrumb(name, t) { var k = MENU_OF[name] || name, b = document.querySelector('.sub button[data-go="' + k + '"]'); if (!ENT_CRUMB[k] || !b) return t; var g = b.closest('.group'), h = g && navHead(g); return h ? [h.textContent.trim(), b.textContent.trim()] : t; }
   /* ----- Entreprise : vocabulaire d'entreprise sur chaque écran ----- */
   var ENT_WORDS = [['PTBA et PTA V1 · PPM et plan de décaissement en vigueur', 'Budget 2026 V1 · révisions en vigueur'], ['Plans de référence', 'Budget de référence'], ['PTBA de référence', 'budget de référence'], ['Budget 2027 — Ministère de l’Éducation', 'Budget 2027 — SoftWell Madagascar'], ['Ministère de l’Éducation', 'SoftWell Madagascar'], ['chaque projet a un responsable', 'chaque investissement a un responsable'], ['un budget ou un projet sur plusieurs', 'un budget ou une direction sur plusieurs'], ['groupe de rôles du projet', 'groupe de rôles'], ['des groupes de rôles du projet', 'des groupes de rôles']];
@@ -19870,9 +19878,9 @@ var EXEC_REC = [
         roles: RIGHTS0.ROLES2, rm: RIGHTS0.RM, users: RIGHTS0.USERS.filter(function (u) { return u.profs.indexOf('Entreprise') >= 0; }), act: RIGHTS0.ACTIONS, adm: 'Administration', cadmap: {}, word: { S: 'Centre', s: 'centre', p: 'centres', all: 'Tous les centres' },
         lv: { 'Administrateur': 4, 'Directeur général': 3, 'DAF': 3, 'Contrôleur de gestion': 3, 'Valideur': 3, 'Contrôleur': 2, 'Comptable': 2, 'Préparateur': 2, 'Auditeur interne': 2, 'Responsable de centre': 1, 'Lecteur': 0 },
         tree: [
-          { key: 'g-pcadre', label: 'Cadre de l’entreprise', kids: [['cadr', 'Lettre de cadrage', 'elab'], ['hypo', 'Hypothèses économiques', 'elab'], ['typc', 'Plans d’exploitation', 'elab'], ['perso', 'Plan des salaires', 'elab'], ['ccom', 'Charges communes', 'elab'], ['envl', 'Enveloppes par direction', 'elab'], ['cles', 'Clés de répartition', 'elab'], ['list', 'Cadre budgétaire', 'elab']] },
+          { key: 'g-pcadre', label: 'Cadre de l’entreprise', kids: [['cvu', 'Vue d’ensemble', 'elab'], ['cadr', 'Objectifs de l’exercice', 'elab'], ['hypo', 'Hypothèses économiques', 'elab'], ['typc', 'Types de dépenses', 'elab'], ['envl', 'Enveloppes par direction', 'elab'], ['list', 'Règles du budget', 'elab']] },
           { key: 'g-budgets', label: 'Élaboration', kids: [['camp', 'Campagnes', 'elab'], ['collecte', 'Collecte', 'elab'], ['conso', 'Consolidation', 'elab'], ['arb', 'Validation', 'elab']] },
-          { key: 'g-plan', label: 'Budgets annuels', kids: [['bex', 'Budget d’exploitation', 'elab'], ['inv', 'Plan d’investissement', 'elab'], ['fina', 'Financement', 'elab'], ['tres', 'Plan de trésorerie', 'elab'], ['scen', 'Simulations', 'elab'], ['revis', 'Révisions', 'elab'], ['clot', 'Report et clôture', 'elab']] },
+          { key: 'g-plan', label: 'Budgets annuels', kids: [['bex', 'Budget d’exploitation', 'elab'], ['perso', 'Plan des salaires', 'elab'], ['inv', 'Plan d’investissement', 'elab'], ['fina', 'Financement', 'elab'], ['tres', 'Plan de trésorerie', 'elab'], ['scen', 'Simulations', 'elab'], ['revis', 'Révisions', 'elab'], ['clot', 'Report et clôture', 'elab']] },
           { key: 'g-etats', label: 'États financiers prévisionnels', kids: [['etcr', 'Compte de résultat', 'ana'], ['etbi', 'Bilan', 'ana'], ['etfl', 'Flux de trésorerie', 'ana'], ['etra', 'Ratios et rentabilité', 'ana']] },
           { key: 'g-suivi', label: 'Exécution', kids: [['exe', 'Prévu et réalisé', 'ecr'], ['engage', 'Engagements', 'ecr'], ['real', 'Charges réalisées', 'ecr'], ['decaiss', 'Décaissements', 'ecr'], ['crea', 'Encaissements et créances', 'ecr']] },
           { key: 'g-rapports', label: 'Analyses', kids: [['chn', 'Du cadrage à la réalisation', 'ana'], ['ddir', 'Tableau de bord par direction', 'ana'], ['ecarts', 'Analyse des écarts', 'ana'], ['roll', 'Prévisions glissantes', 'ana'], ['pluri', 'Suivi pluriannuel', 'ana'], ['alertes', 'Alertes', 'ana'], ['rapports', 'Rapports et exports', 'ana']] },
@@ -20646,6 +20654,25 @@ var EXEC_REC = [
     if (rows.length) rows.push([bn('Total des ventes'), bn(fmt(cadrTot(c).ca)), bn(fmt(Math.round(tp))), rv ? bn(fmt(tr)) : '—', rv ? bn((tr - tp >= 0 ? '+' : '') + fmt(Math.round(tr - tp))) : '—', '']);
     var x = cvEl('section', 'co-blk'); x.appendChild(cvEl('div', 'kb-h', 'Ventes : objectif et réalisé par ligne d’activité (MGA)')); x.appendChild(dpMini(['Ligne d’activité', 'Ventes visées', 'Prévu à date', 'Facturé à date', 'Écart', 'Taux'], rows, [1, 2, 3, 4], 'Aucune vente visée.')); b.appendChild(x);
   }
+  /* ----- Entreprise : vue d'ensemble du cadre. Chaque étape dit à quoi elle sert, ce qu'elle alimente et où elle en est ----- */
+  function cvuRender() {
+    guUse(activeCode()); var ex = CADV.ex, c = cadrOf(ex), b = document.getElementById('cvu-body'); b.innerHTML = '';
+    var bar = cvEl('div'); bar.style.cssText = 'display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px'; bar.appendChild(guSel([['2026', 'Exercice 2026'], ['2027', 'Exercice 2027'], ['2028', 'Exercice 2028']], ex, function (v) { CADV.ex = v; cvuRender(); }, 'Exercice')); bar.appendChild(badge(c.st === 'Validé' ? 'Cadrage validé' : 'Cadrage en brouillon', c.st === 'Validé' ? 'b-ok' : 'b-warn')); b.appendChild(bar);
+    var T = cadrTot(c), H = hyOf(c), B = exeBudget(ex), noType = B.filter(function (l) { return typOf(l) === 'AUT'; }).length, cc = clesOf(ex).pools.reduce(function (a, p) { return a + p.mt; }, 0), tot = TYP.list.reduce(function (a, t) { return a + typBudget(ex, t.id); }, 0), nEnv = cadrDirs().filter(function (d) { return c.env[d.nom]; }).length;
+    var go = function (label, view) { var x = cvEl('button', 'btn small', label); x.type = 'button'; x.style.minWidth = '150px'; x.addEventListener('click', function () { CADV.ex = ex; PERSV.ex = ex; show(view); EXOPEN[view] = true; if (EXLIST[view]) EXLIST[view].again(); }); return x; };
+    var st = function (txt, ok, sub) { var d = cvEl('div'); d.appendChild(badge(txt, ok ? 'b-ok' : 'b-warn')); if (sub) d.appendChild(cvEl('div', 'hby', sub)); return d; };
+    var nm = function (n, t) { var d = cvEl('div'); d.appendChild(cvEl('b', null, n + '. ' + t)); return d; };
+    var rows = [
+      [nm(1, 'Objectifs de l’exercice'), 'Dire ce que l’entreprise vise : ventes par ligne d’activité et marge attendue. Tout le budget se calcule à partir de là.', 'Le résultat visé, le plan de trésorerie, les états financiers', st(T.ca > 0 ? 'Définis' : 'À renseigner', T.ca > 0, T.ca > 0 ? 'ventes visées ' + md(T.ca) + ' · marge ' + cadrDec(T.ca ? T.mg / T.ca * 100 : 0) + ' %' : ''), go('Ouvrir les objectifs', 'cadr')],
+      [nm(2, 'Hypothèses économiques'), 'Choisir l’inflation, l’évolution des salaires, les taux de change et les délais de paiement des clients et des fournisseurs.', 'L’évolution de chaque type de dépense, la reprise de l’exercice précédent, la trésorerie', st('Retenues', true, 'inflation ' + cadrDec(H.infl) + ' % · salaires ' + cadrDec(H.sal) + ' % · clients à ' + H.dso + ' jours'), go('Ouvrir les hypothèses', 'hypo')],
+      [nm(3, 'Types de dépenses'), 'Lister les dépenses d’exploitation : qui tient leur plan (les Ressources Humaines pour les salaires), comment elles se calculent, leurs comptes comptables et leur répartition entre les directions (charges communes comprises).', 'Le plan des salaires, le budget d’exploitation, le suivi du réalisé', st(noType ? pl(noType, 'ligne') + ' sans type' : 'Tout est classé', !noType, pl(TYP.list.length, 'type') + ' · ' + md(tot) + ' dont ' + md(cc) + ' de charges communes'), go('Ouvrir les types', 'typc')],
+      [nm(4, 'Enveloppes par direction'), 'Fixer combien chaque direction peut dépenser : c’est le plafond de sa demande pendant la campagne.', 'La campagne budgétaire et la collecte des demandes', st(nEnv === cadrDirs().length ? 'Toutes fixées' : 'À compléter', nEnv === cadrDirs().length, md(T.env) + ' pour ' + pl(cadrDirs().length, 'direction')), go('Ouvrir les enveloppes', 'envl')],
+      [nm(5, 'Règles du budget'), 'Régler la devise, la périodicité, la structure du budget et le circuit de validation.', 'Les campagnes et la validation', st('Paramétrées', true, ''), go('Ouvrir les règles', 'list')],
+      [nm(6, 'Validation du cadrage'), 'Valider fige les objectifs et les enveloppes : les directions budgètent ensuite dans ces limites.', 'Le budget d’exploitation et les campagnes', st(c.st === 'Validé' ? 'Validé' : 'En brouillon', c.st === 'Validé', c.st === 'Validé' ? '' : 'à valider quand les étapes 1 à 4 sont prêtes'), go(c.st === 'Validé' ? 'Voir le cadrage' : 'Valider le cadrage', 'cadr')]
+    ];
+    b.appendChild(enBref('Le cadre fixe les règles avant que les directions ne budgètent. Suivez les étapes dans l’ordre : chaque ligne dit <b>à quoi elle sert</b>, <b>ce qu’elle alimente</b> et <b>où elle en est</b>. Le plan des salaires, le budget d’exploitation et le suivi du réalisé s’appuient ensuite sur ce cadre.'));
+    var x = cvEl('section', 'co-blk'); x.appendChild(cvEl('div', 'kb-h', 'Les étapes du cadre ' + ex)); x.appendChild(dpMini(['Étape', 'À quoi elle sert', 'Ce qu’elle alimente', 'Où en est-on', ''], rows, [], '')); b.appendChild(x);
+  }
   /* ----- Entreprise : types de charges. On crée les types un par un (salaires, fonctionnement…) avec leurs comptes comptables, leurs codes analytiques et l'hypothèse qui les impacte ----- */
   /* Types de dépenses d'exploitation : chaque type a un responsable (le service qui tient son plan), un plan (postes, lignes des directions ou montant global), une répartition (directe, ou partagée entre les directions par une clé) */
   var TYP = { list: [
@@ -20744,11 +20771,12 @@ var EXEC_REC = [
     var b = cvEl('button', 'btn cad-rep', 'Reprendre l’exercice précédent'); b.type = 'button'; b.addEventListener('click', function () { typReprise(CADV.ex); }); ac.insertBefore(b, ac.firstChild);
   }
   /* écran « Plans d'exploitation » : les types de dépenses, leur responsable, leur plan et leur répartition */
+  function typBasesBtn() { var ac = document.querySelector('#v-typc > .head .actions'); if (!ac || ac.querySelector('.typ-bases')) return; var b = cvEl('button', 'btn typ-bases', 'Bases des clés de répartition'); b.type = 'button'; b.title = 'Effectifs, surfaces et pourcentages utilisés pour répartir les charges communes'; b.addEventListener('click', function () { CLESV.ex = CADV.ex; clesBases(clesOf(CADV.ex)); }); ac.insertBefore(b, ac.firstChild); }
   function typRepLabel(t) { return t.repart === 'cle' ? (t.cle === 'effectif' ? 'Pour tous les salariés (selon les effectifs)' : CLES_KEYS[t.cle] || 'Selon une clé') : (t.mode === 'postes' ? 'Directe : selon le centre de chaque poste' : 'Directe : chaque direction budgète ses lignes'); }
   function typRespLabel(t) { return t.resp || 'Chaque direction'; }
   function typcRender() {
     if (exListFirst('typc')) return;
-    guUse(activeCode()); cadRepBtn('typc'); var ex = CADV.ex, c = cadrOf(ex), lk = c.st === 'Validé', prev = String(+ex - 1), b = document.getElementById('typc-body'); b.innerHTML = '';
+    guUse(activeCode()); cadRepBtn('typc'); typBasesBtn(); var ex = CADV.ex, c = cadrOf(ex), lk = c.st === 'Validé', prev = String(+ex - 1), b = document.getElementById('typc-body'); b.innerHTML = '';
     document.getElementById('typc-new').onclick = function () { typForm(null); };
     b.appendChild(cadrStatusBar(ex, c, typcRender));
     var B = exeBudget(ex), un = B.filter(function (l) { return typOf(l) === 'AUT'; }).reduce(function (a, l) { return a + l.prevu; }, 0), tot = 0, totp = 0;
@@ -21494,7 +21522,7 @@ var EXEC_REC = [
     var allowed = accProfiles(), adv = modes[activeCode()] === 'Avancé';
     var prj = activeCode() === 'prj';
     var vis = PARAMS.filter(function (x) { return allowed.indexOf(x.prof) >= 0 && (!prj || (x.prof === 'Projet / Programme' && x.id !== 'PAR-009')); });
-    var h1 = document.querySelector('#v-list > .head h1'); if (h1) h1.textContent = prj ? 'Cadre budgétaire' : 'Paramétrage des budgets';
+    var h1 = document.querySelector('#v-list > .head h1'); if (h1) h1.textContent = prj ? 'Cadre budgétaire' : (activeCode() === 'ent' ? 'Règles du budget' : 'Paramétrage des budgets');
     var nbt = document.querySelector('#bl-actions [data-go="create"]'); if (nbt) nbt.textContent = prj ? '+ Nouveau cadre budgétaire' : '+ Créer un paramétrage';
     document.getElementById('bl-q').placeholder = prj ? 'Rechercher un cadre budgétaire…' : 'Rechercher un paramétrage…'; document.getElementById('bl-nat').hidden = prj;
     var q = document.getElementById('bl-q').value.trim().toLowerCase();
