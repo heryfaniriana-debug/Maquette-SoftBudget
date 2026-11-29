@@ -7077,7 +7077,7 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
     if (name === 'resu' && typeof resuRender === 'function') resuRender();
     if (name === 'avini' && typeof aviniRender === 'function') aviniRender();
     if (/^sx(eng|liq|pay|enc|phy)$/.test(name) && typeof sxRender === 'function') { SX.kind = name.slice(2); sxRender(); }
-    if (/^an(fin|eng|rea|dec|phy|fp|plu|ale|ver|sit)$/.test(name) && typeof anaRender === 'function') { ANA.kind = name.slice(2); anaRender(); }
+    if (/^an(fin|eng|rea|dec|phy|fp|plu|ale|ver|sit)$/.test(name) && typeof anaRender === 'function') { ANA.kind = name.slice(2); ANA_F.ok = false; anaRender(); }
     if (name === 'plana' && typeof planaRender === 'function') planaRender();
     if (name === 'sites' && typeof sitesRender === 'function') sitesRender();
     if (name === 'orga' && typeof orgaRender === 'function') orgaRender();
@@ -23162,6 +23162,7 @@ var EXEC_REC = [
   var DP_RENDER = { dpeng: dpEngRender, dpliq: dpLiqRender, dpord: dpOrdRender, dppay: dpPayRender };
   /* ----- Analyses du projet : écarts entre les plans et l'exécution, commentaires, décisions de glissement, alertes, pluriannuel et versions ----- */
   var ANA = { kind: 'fin', ex: null, com: {}, dec: [], ver: 0, rules: null, seq: 0 };
+  var ANA_F = { ok: false, ex: '', cmp: '', a: 0, b: null, p1: '', p2: '' }, ANA_P = null, ANA_MARK = 'Aujourd’hui', ANA_PK = { fin: 1, rea: 1, dec: 1 }, ANA_FK = { fin: 1, eng: 1, rea: 1, dec: 1, phy: 1, fp: 1, sit: 1, plu: 1 };
   var ANA_K = {
     fin: ['Financement et exécution', 'Du financement prévu aux encaissements : où en est l’exercice à la date du jour'],
     eng: ['Engagements et PPM', 'Les engagements comparés aux marchés planifiés au PPM'],
@@ -23179,18 +23180,19 @@ var EXEC_REC = [
   var ANA_PLAN = [['ppm', 'PPM'], ['ptba', 'PTBA'], ['pdcCs', 'Plan de décaissement (compte spécial)'], ['pdcDp', 'Plan de décaissement (paiements directs)'], ['pad', 'Plan de financement (PAD)'], ['pta', 'PTA']];
   var ANA_HIST = { '2025': { ptba: 680000000, eng: 640000000, liq: 612000000, pay: 598000000, enc: 600000000 } };
   function anaZ() { return [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; }
-  function anaSum(a, to) { var s = 0; for (var i = 0; i <= Math.min(to, 11); i++) s += a[i] || 0; return s; }
+  function anaSum(a, to) { var s = 0; for (var i = (ANA_P ? ANA_P.a : 0); i <= Math.min(to, 11); i++) s += a[i] || 0; return s; }
   function anaCum(a) { var s = 0; return a.map(function (v) { s += v; return s; }); }
   function anaLab(l, k) { var o = l.filter(function (x) { return x[0] === k; })[0]; return o ? o[1] : k; }
   function anaExs() { var o = []; bvList().forEach(function (r) { var e = cvCamp(r).ex; if (o.indexOf(e) < 0) o.push(e); }); return o; }
   function anaEx() { var l = anaExs(); if (ANA.ex && l.indexOf(ANA.ex) >= 0) return ANA.ex; return l.indexOf('2026') >= 0 ? '2026' : (l[0] || '2026'); }
   function anaLots(ex) { return bvList().filter(function (r) { return cvCamp(r).ex === ex; }); }
   function anaLines(ex) { return dpLines().filter(function (z) { return cvCamp(z.r).ex === ex; }); }
-  function anaCm(ex) { var t = cadToday(), y = t.slice(0, 4); return y === ex ? +t.slice(5, 7) - 1 : (y > ex ? 11 : -1); }
+  function anaCm(ex) { if (ANA_P && ANA_P.b != null) return ANA_P.b; return anaCm0(ex); }
+  function anaCm0(ex) { var t = cadToday(), y = t.slice(0, 4); return y === ex ? +t.slice(5, 7) - 1 : (y > ex ? 11 : -1); }
   function anaSnap(z) { if (!ANA.ver) return null; var v = bvVers(z.r)[ANA.ver - 1]; return v ? v.snap[z.perim + '|' + z.l.c] : null; }
   function anaCred(z) { var s = anaSnap(z); return s ? s.dem : (z.l.dem || 0); }
   function anaVol(z) { var w = z.l.wk; if (!w) return 0; var s = anaSnap(z); if (s && s.inds && s.inds.length === 1) return s.inds[0][1]; return w.vol || 0; }
-  function anaSx(kind, key, ex, upto) { sxSeed(); if (kind === 'eng') return (SX.items || []).filter(function (i) { return i.kind === 'eng' && (key == null || i.key === key); }).reduce(function (a, i) { return a + sxPart(i, ex); }, 0); return (SX.items || []).filter(function (i) { return i.kind === kind && (key == null || i.key === key) && i.date && i.date.slice(0, 4) === ex && (!upto || i.date <= upto) && (!ANA_SITE || (i.site || 'COO') === ANA_SITE); }).reduce(function (a, i) { return a + i.mt; }, 0); }
+  function anaSx(kind, key, ex, upto) { sxSeed(); if (kind === 'eng') return (SX.items || []).filter(function (i) { return i.kind === 'eng' && (key == null || i.key === key); }).reduce(function (a, i) { return a + sxPart(i, ex); }, 0); return (SX.items || []).filter(function (i) { return i.kind === kind && (key == null || i.key === key) && i.date && i.date.slice(0, 4) === ex && (!upto || i.date <= upto) && (!ANA_P || !ANA_P.a || i.date >= anaLo(ex)) && (!ANA_SITE || (i.site || 'COO') === ANA_SITE); }).reduce(function (a, i) { return a + i.mt; }, 0); }
   function anaRules() {
     if (!ANA.rules) { ANA.seq = 5; ANA.rules = [
       { id: 1, nom: 'Engagements en retard sur le PPM', real: 'eng', plan: 'ppm', seuil: 20, sens: 'sous', on: true },
@@ -23211,11 +23213,11 @@ var EXEC_REC = [
     });
     anaLines(ex).forEach(function (z) { var sp = bvSpread(Math.round(anaCred(z) * (ANA_SITE ? siteShare(z.l, ANA_SITE) : 1)), z.l, ex); for (m = 0; m < 12; m++) S.ptba[m] += sp[m]; });
     (SX.items || []).forEach(function (i) { if (ANA_SITE && (i.site || 'COO') !== ANA_SITE) return; if (i.kind === 'eng') { var pt = sxPart(i, ex); if (pt) S.eng[i.date.slice(0, 4) === ex ? +i.date.slice(5, 7) - 1 : 0] += pt; return; } if (!i.date || i.date.slice(0, 4) !== ex) return; var k = i.kind === 'pay' && sxIsDpd(i) ? 'dpd' : i.kind; if (S[k] && k !== 'inf') S[k][+i.date.slice(5, 7) - 1] += i.mt; });
-    return S;
+    return anaPeriod(S, ex);
   }
   /* Lignes de comparaison : une ligne par marché, par ligne du PTBA, par travail ou par mois */
   function anaRows(kind, ex) {
-    var S = anaSeries(ex), cm = anaCm(ex), today = cadToday(), rows = [], R = { S: S, cm: cm, ex: ex, rows: rows }, m;
+    var S = anaSeries(ex), cm = anaCm(ex), today = anaUpto(ex), rows = [], R = { S: S, cm: cm, ex: ex, rows: rows }, m;
     if (kind === 'eng') {
       anaLots(ex).forEach(function (r) { ppmLotItems(r).forEach(function (x) { var d = x.d3 || x.d2 || x.d1; rows.push({ id: x.ref, label: x.ref + ' — ' + x.des, sub: 'Signature prévue le ' + isoToFr(d), plan: x.est, planTo: d && d <= today ? x.est : 0, real: ppmEngDp(x.ref) }); }); });
       var hors = (DP.docs || []).filter(function (d) { return d.kind !== 'avance' && DP_RANK[d.st] >= 2 && !d.ppm && !d.mis; }).reduce(function (a, d) { return a + d.mt; }, 0);
@@ -23225,7 +23227,7 @@ var EXEC_REC = [
       anaLines(ex).forEach(function (z) { var sh = ANA_SITE ? siteShare(z.l, ANA_SITE) : 1; if (ANA_SITE && !sh) return; var c = Math.round(anaCred(z) * sh), sp = bvSpread(c, z.l, ex); rows.push({ id: z.key, label: z.l.c + ' — ' + (z.l.lib || z.l.l), sub: z.perim, plan: c, planTo: anaSum(sp, cm), real: anaSx('liq', z.key, ex, today) }); });
       R.planM = S.ptba; R.realM = S.liq;
     } else if (kind === 'dec') {
-      for (m = 0; m <= cm; m++) rows.push({ id: 'm' + m, label: PDC_MOIS[m].charAt(0).toUpperCase() + PDC_MOIS[m].slice(1) + ' ' + ex, plan: S.pdcCs[m], planTo: S.pdcCs[m], real: S.pay[m], plan2: S.pdcDp[m], real2: S.dpd[m] });
+      for (m = (ANA_P ? ANA_P.a : 0); m <= cm; m++) rows.push({ id: 'm' + m, label: PDC_MOIS[m].charAt(0).toUpperCase() + PDC_MOIS[m].slice(1) + ' ' + ex, plan: S.pdcCs[m], planTo: S.pdcCs[m], real: S.pay[m], plan2: S.pdcDp[m], real2: S.dpd[m] });
       R.planM = S.pdcCs; R.realM = S.pay;
     } else if (kind === 'phy' || kind === 'fp') {
       anaLines(ex).forEach(function (z) {
@@ -23272,7 +23274,7 @@ var EXEC_REC = [
     if (cm >= 0 && cm < n - 1) svg += '<rect x="' + X(cm) + '" y="' + T + '" width="' + (W - R - X(cm)) + '" height="' + (H - T - B) + '" fill="#F3F4F8" rx="6"/>';
     for (g = 0; g <= 4; g++) { var y = Y(max * g / 4); svg += '<line x1="' + L + '" y1="' + y + '" x2="' + (W - R) + '" y2="' + y + '" stroke="' + (g ? '#E3E6EC' : '#C9CED8') + '"' + (g ? ' stroke-dasharray="2 4"' : '') + '/><text x="' + (L - 12) + '" y="' + (y + 4) + '" font-size="12.5" text-anchor="end" fill="#6B7080">' + fm(max * g / 4) + '</text>'; }
     labels.forEach(function (m, i) { svg += '<text x="' + X(i) + '" y="' + (H - 12) + '" font-size="12.5" text-anchor="middle" fill="#6B7080">' + escH(m.replace('.', '')) + '</text>'; });
-    if (cm >= 0 && cm < n - 1) svg += '<line x1="' + X(cm) + '" y1="' + (T - 6) + '" x2="' + X(cm) + '" y2="' + (H - B) + '" stroke="#BE123C" stroke-width="1.5" stroke-dasharray="4 4"/><rect x="' + (X(cm) - 44) + '" y="' + (T - 28) + '" width="88" height="22" rx="11" fill="#FDECEF" stroke="#F3B4C0"/><text x="' + X(cm) + '" y="' + (T - 13) + '" font-size="12" font-weight="600" text-anchor="middle" fill="#BE123C">Aujourd’hui</text>';
+    if (cm >= 0 && cm < n - 1) svg += '<line x1="' + X(cm) + '" y1="' + (T - 6) + '" x2="' + X(cm) + '" y2="' + (H - B) + '" stroke="#BE123C" stroke-width="1.5" stroke-dasharray="4 4"/><rect x="' + (X(cm) - (ANA_MARK.length * 6.2 + 20) / 2) + '" y="' + (T - 28) + '" width="' + (ANA_MARK.length * 6.2 + 20) + '" height="22" rx="11" fill="#FDECEF" stroke="#F3B4C0"/><text x="' + X(cm) + '" y="' + (T - 13) + '" font-size="12" font-weight="600" text-anchor="middle" fill="#BE123C">' + ANA_MARK + '</text>';
     function segs(s) { var o = [], cur = []; s.data.forEach(function (v, i) { if (v == null) { if (cur.length) o.push(cur); cur = []; } else cur.push([i, v]); }); if (cur.length) o.push(cur); return o; }
     if (area) segs(area).forEach(function (p) { if (p.length > 1) svg += '<path d="M' + X(p[0][0]).toFixed(1) + ',' + Y(0) + ' ' + p.map(function (q) { return 'L' + X(q[0]).toFixed(1) + ',' + Y(q[1]).toFixed(1); }).join(' ') + ' L' + X(p[p.length - 1][0]).toFixed(1) + ',' + Y(0) + ' Z" fill="url(#' + uid + ')"/>'; });
     series.slice().sort(function (a, b) { return (a.dash ? 0 : 1) - (b.dash ? 0 : 1); }).forEach(function (s) {
@@ -23398,8 +23400,8 @@ var EXEC_REC = [
   }
   /* Suivi pluriannuel */
   function anaPlu(b) {
-    var yrs = CPAD.years, rows = [], cumP = 0, cumD = 0, cur = anaEx(), tot = 0;
-    yrs.forEach(function (y, yi) {
+    var yrs = CPAD.years.filter(function (y) { return (!ANA_F.p1 || String(y) >= ANA_F.p1) && (!ANA_F.p2 || String(y) <= ANA_F.p2); }), rows = [], cumP = 0, cumD = 0, cur = anaEx(), tot = 0;
+    yrs.forEach(function (y) { var yi = CPAD.years.indexOf(y);
       var ys = String(y), pad = CPAD.comps.reduce(function (a, cp) { return a + (padComp(cp.code)[yi] || 0); }, 0), h = ANA_HIST[ys], ptba = 0, eng = 0, liq = 0, pay = 0, enc = 0, st;
       if (h) { ptba = h.ptba; eng = h.eng; liq = h.liq; pay = h.pay; enc = h.enc; st = ['Clôturé', 'b-neutral']; }
       else if (anaExs().indexOf(ys) >= 0) { ptba = anaLines(ys).reduce(function (a, z) { return a + anaCred(z); }, 0); eng = anaSx('eng', null, ys); liq = anaSx('liq', null, ys); pay = anaSx('pay', null, ys); enc = anaSx('enc', null, ys); st = ['En cours', 'b-ok']; }
@@ -23457,10 +23459,17 @@ var EXEC_REC = [
     al.forEach(function (x) { var row = cvEl('div', 'list-row'); row.style.alignItems = 'center'; row.appendChild(badge(x.b, x.k === 'ko' ? 'b-ko' : 'b-warn')); var t = cvEl('div', null, x.m); t.style.marginLeft = '12px'; row.appendChild(t); var o = cvEl('button', 'btn small', 'Ouvrir'); o.type = 'button'; o.style.marginLeft = 'auto'; o.addEventListener('click', function () { if (x.tab) DP.engTab = x.tab; show(x.go); }); row.appendChild(o); ax.appendChild(row); });
   }
   function anaRender() {
-    var ex = anaEx(), K = ANA_K[ANA.kind], b = document.getElementById('ana-body'); if (!b) return; b.innerHTML = '';
-    document.querySelector('#v-ana > .head h1').textContent = K[0]; document.querySelector('#v-ana > .head p').textContent = K[1] + (['plu', 'ale', 'ver'].indexOf(ANA.kind) >= 0 ? '' : ' — exercice ' + ex + ', situation au ' + isoToFr(cadToday()));
+    var fk = !!ANA_FK[ANA.kind], pk = !!ANA_PK[ANA.kind], ex = fk ? anaFEx() : anaEx(), K = ANA_K[ANA.kind], b = document.getElementById('ana-body'); if (!b) return; b.innerHTML = '';
+    document.querySelector('#v-ana > .head h1').textContent = K[0]; document.querySelector('#v-ana > .head p').textContent = K[1] + (fk && ANA_F.ok ? ' — ' + anaFSum() : '');
     document.getElementById('ana-new').style.display = ANA.kind === 'ale' ? '' : 'none'; ANA_SITE = (ANA.kind === 'rea' || ANA.kind === 'eng') ? (ANA.site || '') : ''; var asl = document.getElementById('ana-site'); asl.style.display = ANA.kind === 'rea' && !SITE_CTX ? '' : 'none'; if (ANA.kind === 'rea') { siteFill(asl, true); asl.value = ANA.site || ''; asl.onchange = function () { ANA.site = asl.value; anaRender(); }; }
-    if (ANA.kind === 'ale') anaAle(b, ex); else if (ANA.kind === 'sit') anaSite(b, ex); else if (ANA.kind === 'plu') anaPlu(b); else if (ANA.kind === 'ver') anaVer(b, ex); else anaCompare(b, ANA.kind, ex);
+    if (fk && !ANA_F.ok) { var wt = cvEl('div', 'callout', 'Aucune donnée n’est affichée pour le moment : choisissez d’abord l’exercice et la période à analyser.'); wt.style.marginBottom = '12px'; b.appendChild(wt); var wb = cvEl('button', 'btn primary', 'Choisir l’exercice et la période'); wb.type = 'button'; wb.addEventListener('click', anaFilter); b.appendChild(wb); anaFilter(); return; }
+    ANA_P = fk ? { a: pk ? ANA_F.a : 0, b: pk ? ANA_F.b : null } : null; ANA_MARK = pk && ANA_F.b !== anaCm0(ex) ? 'Fin de la période' : 'Aujourd’hui';
+    try {
+      b.appendChild(anaBar(fk));
+      if (fk && ANA_F.cmp && ANA.kind !== 'plu') anaCmpBlock(b, ANA.kind, ex, ANA_F.cmp);
+      if (ANA.kind === 'ale') anaAle(b, ex); else if (ANA.kind === 'sit') anaSite(b, ex); else if (ANA.kind === 'plu') anaPlu(b); else if (ANA.kind === 'ver') anaVer(b, ex); else anaCompare(b, ANA.kind, ex);
+    } finally { ANA_P = null; ANA_MARK = 'Aujourd’hui'; }
+    expAuto();
   }
   (function () {
     function opts(id, l) { var s = document.getElementById(id); if (!s) return; l.forEach(function (x) { var o = cvEl('option', null, x[1]); o.value = x[0]; s.appendChild(o); }); }
@@ -23475,6 +23484,169 @@ var EXEC_REC = [
       anaRules(); ANA.rules.push({ id: ++ANA.seq, nom: nm || (anaLab(ANA_REAL, re) + ' par rapport à ' + anaLab(ANA_PLAN, pa)), real: re, plan: pa, seuil: se, sens: sn, on: true }); pn.hidden = true; anaRender(); bkMsg('ana-msg', 'Règle enregistrée : elle est évaluée dès maintenant.', 'ok');
     });
   })();
+
+  /* ----- Analyses du projet : on choisit l'exercice, la période et la comparaison avant l'affichage ; chaque graphique et chaque tableau s'exporte ----- */
+  var qa = function (r, s) { return Array.prototype.slice.call(r.querySelectorAll(s)); };
+  function anaCap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function anaChoices() { var o = anaExs().slice(); Object.keys(ANA_HIST).forEach(function (y) { if (o.indexOf(y) < 0) o.push(y); }); (CPAD.years || []).forEach(function (y) { y = String(y); if (o.indexOf(y) < 0) o.push(y); }); return o.sort(); }
+  function anaFEx() { var l = anaChoices(); return ANA_F.ex && l.indexOf(ANA_F.ex) >= 0 ? ANA_F.ex : anaEx(); }
+  function anaNat(ex) { var c = anaCm0(ex); return c < 0 ? 11 : c; }
+  function anaUpto(ex) { var t = cadToday(); if (!ANA_P || ANA_P.b == null) return t; var m = ANA_P.b, e = ex + '-' + ('0' + (m + 1)).slice(-2) + '-' + ('0' + new Date(+ex, m + 1, 0).getDate()).slice(-2); return e < t ? e : t; }
+  function anaLo(ex) { return ex + '-' + ('0' + (ANA_P.a + 1)).slice(-2) + '-01'; }
+  function anaPeriod(S, ex) {
+    var ks = ['ptba', 'ppm', 'pdcCs', 'pdcDp', 'inf', 'eng', 'liq', 'pay', 'dpd', 'enc', 'pad'], h = ANA_HIST[ex];
+    if (h && !anaLots(ex).length) [['ptba', 'ptba'], ['eng', 'eng'], ['liq', 'liq'], ['pay', 'pay'], ['enc', 'enc'], ['pdcCs', 'pay']].forEach(function (p) { for (var m = 0; m < 12; m++) S[p[0]][m] = Math.round(h[p[1]] / 12); });
+    if (ANA_P && ANA_P.a) ks.forEach(function (k) { for (var m = 0; m < ANA_P.a; m++) S[k][m] = 0; });
+    return S;
+  }
+  function anaFSum() {
+    var F = ANA_F, k = ANA.kind, t;
+    if (k === 'plu') return F.p1 || F.p2 ? 'Exercices ' + (F.p1 || '…') + ' à ' + (F.p2 || '…') : 'Tous les exercices';
+    t = 'Exercice ' + anaFEx();
+    if (ANA_PK[k]) t += ' · ' + (F.a === 0 && F.b === 11 ? 'exercice entier' : (F.a === F.b ? PDC_MOIS[F.a] : PDC_MOIS[F.a] + ' à ' + PDC_MOIS[F.b])); else t += ' · situation au ' + isoToFr(cadToday());
+    if (F.cmp) t += ' · comparé à l’exercice ' + F.cmp;
+    return t;
+  }
+  /* Fenêtre de filtre : exercice, comparaison, période, avant tout affichage de données */
+  function anaFilter() {
+    var F = ANA_F, kind = ANA.kind, ch = anaChoices(), pk = !!ANA_PK[kind], plu = kind === 'plu', w = cvEl('div'), g = cvEl('div', 'fgrid'), err = cvEl('div', 'err');
+    var sel = function (list, cur) { var s = cvEl('select', 'field'); list.forEach(function (o) { var p = cvEl('option', null, o[1]); p.value = o[0]; s.appendChild(p); }); s.value = cur; return s; };
+    var exs = ch.map(function (y) { return [y, 'Exercice ' + y]; }), months = PDC_MOIS.map(function (m, i) { return [String(i), anaCap(m)]; });
+    var hint = cvEl('div', 'hint', plu ? 'Choisissez les exercices à afficher dans le suivi pluriannuel.' : (pk ? 'Choisissez l’exercice et la période avant d’afficher les données. Vous pouvez aussi comparer avec un autre exercice sur la même période.' : 'Choisissez l’exercice à analyser. Vous pouvez aussi le comparer avec un autre exercice.')); hint.style.marginBottom = '12px'; w.appendChild(hint);
+    var sx, sc, sa, sb, sp1, sp2, exv = F.ex && ch.indexOf(F.ex) >= 0 ? F.ex : anaEx();
+    if (plu) {
+      var ys = (CPAD.years || []).map(function (y) { return [String(y), String(y)]; }); sp1 = sel(ys, F.p1 || ys[0][0]); sp2 = sel(ys, F.p2 || ys[ys.length - 1][0]);
+      g.appendChild(guField('Premier exercice', sp1, true)); g.appendChild(guField('Dernier exercice', sp2, true));
+    } else {
+      sx = sel(exs, exv); sc = cvEl('select', 'field');
+      var fillC = function (cur) { sc.innerHTML = ''; [['', 'Aucune comparaison']].concat(exs.filter(function (o) { return o[0] !== sx.value; })).forEach(function (o) { var p = cvEl('option', null, o[1]); p.value = o[0]; sc.appendChild(p); }); sc.value = qa(sc, 'option').some(function (o) { return o.value === cur; }) ? cur : ''; };
+      fillC(F.cmp); g.appendChild(guField('Exercice analysé', sx, true)); g.appendChild(guField('Comparer avec', sc));
+      if (pk) {
+        sa = sel(months, String(F.a || 0)); sb = sel(months, String(F.b != null ? F.b : anaNat(exv))); g.appendChild(guField('Du mois', sa, true)); g.appendChild(guField('Au mois', sb, true));
+        var chips = cvEl('div'); chips.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap';
+        [['À ce jour', null], ['Exercice entier', [0, 11]], ['T1', [0, 2]], ['T2', [3, 5]], ['T3', [6, 8]], ['T4', [9, 11]], ['S1', [0, 5]], ['S2', [6, 11]]].forEach(function (p) { var c = cvEl('button', 'btn small', p[0]); c.type = 'button'; c.addEventListener('click', function () { var r = p[1] || [0, anaNat(sx.value)]; sa.value = String(r[0]); sb.value = String(r[1]); }); chips.appendChild(c); });
+        var cf = guField('Période rapide', chips); cf.className = 'full'; g.appendChild(cf);
+      }
+      sx.addEventListener('change', function () { fillC(sc.value); if (pk) { sa.value = '0'; sb.value = String(anaNat(sx.value)); } });
+    }
+    w.appendChild(g); w.appendChild(err);
+    var ft = cvEl('div', 'form-foot'), bc = cvEl('button', 'btn', 'Annuler'), bo = cvEl('button', 'btn primary', 'Afficher l’analyse'); bc.type = bo.type = 'button'; ft.appendChild(bc); ft.appendChild(bo); w.appendChild(ft); bc.addEventListener('click', guModalClose);
+    bo.addEventListener('click', function () {
+      if (plu) { if (sp1.value > sp2.value) { err.textContent = 'Le premier exercice doit précéder le dernier.'; return; } F.p1 = sp1.value; F.p2 = sp2.value; }
+      else { var a = pk ? +sa.value : 0, b2 = pk ? +sb.value : null; if (pk && a > b2) { err.textContent = 'Le mois de début doit précéder le mois de fin.'; return; } F.ex = sx.value; F.cmp = sc.value; F.a = a; F.b = b2; }
+      F.ok = true; guModalClose(); anaRender();
+    });
+    guModal('Filtre de l’analyse — ' + ANA_K[kind][0], w, 620);
+  }
+  function anaBar(fk) {
+    var bar = cvEl('div', 'card ana-bar'), s = cvEl('div', 'sum'); s.appendChild(cvEl('b', null, fk ? anaFSum() : 'Données de l’écran'));
+    bar.appendChild(s);
+    if (fk) { var m = cvEl('button', 'btn', 'Modifier le filtre'); m.type = 'button'; m.addEventListener('click', anaFilter); bar.appendChild(m); }
+    var e = cvEl('button', 'btn', 'Exporter'); e.type = 'button'; e.addEventListener('click', function () { expOpen(document.getElementById('ana-body'), { title: ANA_K[ANA.kind][0] }); }); bar.appendChild(e); return bar;
+  }
+  /* Comparaison de l'exercice analysé avec un autre exercice, sur la même période */
+  function anaCmpBlock(b, kind, ex, ex2) {
+    var sv = ANA_P; ANA_P = { a: sv ? sv.a : 0, b: sv && sv.b != null ? sv.b : anaNat(ex) };
+    try {
+      var A = anaRows('fin', ex), B = anaRows('fin', ex2), cm = ANA_P.b, key = { eng: 'eng', dec: 'pay' }[kind] || 'liq', lab = { eng: 'Engagé', dec: 'Décaissé' }[kind] || 'Réalisé';
+      var ra = anaSum(A.S[key], cm), rb = anaSum(B.S[key], cm), d = ra - rb, up = function (a) { return anaCum(a).map(function (v, i) { return i <= cm ? v : null; }); };
+      var pc = function (x, y) { return y ? (x > y ? '+' : '') + Math.round((x - y) / y * 100) + ' %' : '—'; };
+      b.appendChild(dpTiles([[lab + ' ' + ex, fmt(ra) + ' MGA', 'ok'], [lab + ' ' + ex2, fmt(rb) + ' MGA', 'info'], ['Écart', anaSg(d) + ' MGA', d >= 0 ? 'ok' : 'warn'], ['Évolution', pc(ra, rb), 'brand']], { cols: 4 }));
+      var card = cvEl('div', 'card'); card.style.padding = '14px 16px'; card.appendChild(anaChart([{ name: lab + ' ' + ex + ' (cumul)', color: DPC.ok, data: up(A.S[key]) }, { name: lab + ' ' + ex2 + ' (cumul)', color: DPC.info, data: up(B.S[key]) }, { name: 'PTBA prévu ' + ex, color: DPC.brand, dash: true, data: anaCum(A.S.ptba) }], cm)); anaBlock(b, 'Comparaison ' + ex + ' et ' + ex2 + ' : ' + lab.toLowerCase() + ' cumulé', card);
+      var rows = A.rows.map(function (x, i) { var y = B.rows[i]; return [anaLabel(x), fmt(x.planTo), fmt(x.real), fmt(y.planTo), fmt(y.real), anaSg(x.real - y.real), pc(x.real, y.real)]; });
+      anaBlock(b, 'Comparaison ' + ex + ' et ' + ex2 + ' : indicateurs (MGA)', dpMini(['Indicateur', 'Prévu à date ' + ex, 'Réalisé ' + ex, 'Prévu à date ' + ex2, 'Réalisé ' + ex2, 'Écart du réalisé', 'Évolution'], rows, [1, 2, 3, 4, 5, 6], ''));
+    } finally { ANA_P = sv; }
+  }
+  /* Exports : graphiques (image), tableaux (Excel, CSV), ou les deux (document PDF) */
+  function expText(n) { return (n.textContent || '').replace(/[​]/g, '').replace(/\s+/g, ' ').trim(); }
+  function expCell(td) { var parts = [], cur = ''; function fl() { cur = cur.replace(/[​\s]+/g, ' ').trim(); if (cur) parts.push(cur); cur = ''; } (function w(x) { for (var i = 0; i < x.childNodes.length; i++) { var c = x.childNodes[i]; if (c.nodeType === 3) cur += c.nodeValue; else if (c.nodeType === 1) { var t = c.tagName.toUpperCase(); if (t === 'BUTTON' || t === 'SVG' || t === 'STYLE') continue; if (t === 'DIV' || t === 'P' || t === 'BR') { fl(); w(c); fl(); } else w(c); } } })(td); fl(); return parts.join(' — '); }
+  function expVal(s) { return /^[+\-−]?\d[\d\s  ]*(,\d+)?$/.test(s) ? s.replace(/[\s  ]/g, '').replace('−', '-') : s; }
+  function expTitle(el, d) { var blk = el.closest('.co-blk') || el.closest('.panel'), h = blk && (blk.querySelector(':scope > .kb-h') || blk.querySelector(':scope > h2')); if (!h) return d; var c = h.cloneNode(true); qa(c, 'button,select').forEach(function (x) { x.remove(); }); return expText(c) || d; }
+  function expTables(root, only) {
+    var out = []; qa(root, 'table').forEach(function (t, n) {
+      if (only && t !== only) return; if (t.closest('[hidden]')) return;
+      var ths = qa(t, 'thead th'), keep = [], head = []; ths.forEach(function (th, i) { var s = expText(th); if (s) { keep.push(i); head.push(s); } });
+      var trs = qa(t, 'tbody tr').filter(function (tr) { return !(tr.children.length === 1 && tr.children[0].colSpan > 1); });
+      if (!keep.length && trs.length) for (var i = 0; i < trs[0].children.length; i++) keep.push(i);
+      out.push({ title: expTitle(t, 'Tableau ' + (n + 1)), head: head, rows: trs.map(function (tr) { return keep.map(function (i) { return tr.children[i] ? expCell(tr.children[i]) : ''; }); }) });
+    });
+    return out;
+  }
+  function expCsv(tabs) { var q = function (v) { v = String(v); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }, out = []; tabs.forEach(function (t, i) { if (i) out.push(''); out.push(q(t.title)); if (t.head.length) out.push(t.head.map(q).join(';')); t.rows.forEach(function (r) { out.push(r.map(function (v) { return q(expVal(v)); }).join(';')); }); }); return '﻿' + out.join('\r\n'); }
+  function expXls(tabs, title) {
+    var h = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"><title>' + escH(title) + '</title></head><body>';
+    tabs.forEach(function (t) { h += '<h3>' + escH(t.title) + '</h3><table border="1"><thead><tr>' + t.head.map(function (x) { return '<th style="background:#E8ECF6">' + escH(x) + '</th>'; }).join('') + '</tr></thead><tbody>' + t.rows.map(function (r) { return '<tr>' + r.map(function (v) { v = expVal(v); return '<td' + (/^[+\-]?\d+(,\d+)?$/.test(v) ? ' style="text-align:right"' : '') + '>' + escH(v) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table><br>'; });
+    return h + '</body></html>';
+  }
+  function expSave(name, blob) { var a = document.createElement('a'), u = URL.createObjectURL(blob); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); window.__expLast = (window.__expLast || []).concat([name]); }
+  function expPng(box, title, name, cb) {
+    var svg = box.querySelector('svg'), vb = svg.viewBox.baseVal, W = vb.width, H = vb.height, S = 2, TH = 46;
+    var items = qa(box, '.lg label').filter(function (l) { var k = l.querySelector('input'); return !k || k.checked; }).map(function (l) { var i = l.querySelector('i'), cs = getComputedStyle(i), dash = cs.borderTopStyle === 'dashed'; return { t: expText(l), c: dash ? cs.borderTopColor : cs.backgroundColor, d: dash }; });
+    var s = new XMLSerializer().serializeToString(svg).replace(/font-family:inherit/g, 'font-family:Arial,Helvetica,sans-serif').replace(/width="100%"/, 'width="' + W + '" height="' + H + '"'); if (s.indexOf('xmlns=') < 0) s = s.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+    var pos = [], x = 24, y = 0, rows = 1; items.forEach(function (it) { var w = 56 + it.t.length * 7.4; if (x + w > W - 24 && x > 24) { x = 24; y += 26; rows++; } pos.push([x, y]); x += w; });
+    var LH = items.length ? rows * 26 + 14 : 0, cv = document.createElement('canvas'); cv.width = W * S; cv.height = (TH + H + LH) * S; var cx = cv.getContext('2d'); cx.scale(S, S); cx.fillStyle = '#fff'; cx.fillRect(0, 0, W, TH + H + LH); cx.fillStyle = '#1F2430'; cx.font = '600 20px Arial'; cx.fillText(title, 24, 30);
+    var im = new Image(); im.onload = function () { cx.drawImage(im, 0, TH, W, H); items.forEach(function (it, k) { var px = pos[k][0], py = TH + H + 18 + pos[k][1]; cx.strokeStyle = it.c; cx.lineWidth = 3; cx.setLineDash(it.d ? [6, 4] : []); cx.beginPath(); cx.moveTo(px, py - 4); cx.lineTo(px + 24, py - 4); cx.stroke(); cx.setLineDash([]); cx.fillStyle = '#474C58'; cx.font = '13px Arial'; cx.fillText(it.t, px + 32, py); }); cv.toBlob(function (bl) { if (bl) expSave(name + '.png', bl); cb(); }, 'image/png'); };
+    im.onerror = function () { expSave(name + '.svg', new Blob([s], { type: 'image/svg+xml' })); cb(); };
+    im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+  }
+  function expPngs(root, base, cb) { var l = qa(root, '.dp-chart').filter(function (b) { return b.querySelector('svg'); }), i = 0; (function nx() { if (i >= l.length) { cb(); return; } var b = l[i], n = ++i; expPng(b, expTitle(b, 'Graphique ' + n), base + (l.length > 1 ? '_graphique' + n : '_graphique'), nx); })(); }
+  function expPrint(root, scope, opt) {
+    var only = opt.only && (opt.only.closest('.co-blk') || opt.only.closest('.card')), g = scope !== 't', t = scope !== 'g', html = '';
+    var ttl = opt.title || 'Export', sub = ANA.kind && root.id === 'ana-body' && ANA_FK[ANA.kind] && ANA_F.ok ? anaFSum() : '';
+    html += '<h1 style="font-size:22px;margin:0 0 4px">' + escH(ttl) + '</h1><div style="color:#6B7080;margin-bottom:14px">' + escH((sub ? sub + ' · ' : '') + 'édité le ' + isoToFr(cadToday())) + '</div>';
+    Array.prototype.slice.call(root.children).forEach(function (c) {
+      if (c.classList.contains('head') || c.classList.contains('ana-bar') || c.classList.contains('exp-bar') || c.hidden) return;
+      var hasG = !!c.querySelector('.dp-chart, .dp-meter'), hasT = !!c.querySelector('table');
+      if (only) { if (c !== only && !c.contains(only)) return; } else if ((hasG || hasT) && !((g && hasG) || (t && hasT))) return;
+      html += c.outerHTML;
+    });
+    var css = qa(document, 'style').map(function (s) { return s.textContent; }).join('\n');
+    var doc = '<!doctype html><html><head><meta charset="utf-8"><title>' + escH(ttl) + '</title><style>' + css + '</style><style>body{background:#fff!important;padding:18px;color:#1F2430}.exp-t,.exp-bar,.ana-bar,.ana-acts,button,input,.actions{display:none!important}.scroll{overflow:visible!important}table{min-width:0!important;width:100%}.co-blk,.card{break-inside:avoid}</style></head><body>' + html + '</body></html>';
+    if (window.__expNoPrint) { window.__expHtml = doc; return; }
+    var f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(f);
+    var d = f.contentWindow.document; d.open(); d.write(doc); d.close(); setTimeout(function () { f.contentWindow.focus(); f.contentWindow.print(); setTimeout(function () { f.remove(); }, 2500); }, 350);
+  }
+  function expName(title) { return 'SoftBudget_' + String(title).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') + '_' + cadToday(); }
+  function expOpen(root, opt) {
+    opt = opt || {}; var v = root.closest('.view'), h1 = v && v.querySelector('.head h1'); opt.title = opt.title || (h1 ? expText(h1) : 'Export');
+    var tabs = expTables(root, opt.only), svgs = qa(root, '.dp-chart').filter(function (b) { return b.querySelector('svg'); }), mt = []; qa(root, '.dp-meter').forEach(function (m) { if (mt.indexOf(m.parentNode) < 0) mt.push(m.parentNode); });
+    var nG = svgs.length + mt.length, nT = tabs.length;
+    if (!nT && !nG) { guToast('Rien à exporter sur cet écran.'); return; }
+    var w = cvEl('div'), g = cvEl('div', 'fgrid'), info = cvEl('div', 'hint'), err = cvEl('div', 'err');
+    var scOpts = opt.only ? [['t', 'Ce tableau']] : [].concat(nG ? [['g', 'Le graphique']] : [], nT ? [['t', 'Les tableaux']] : [], nG && nT ? [['b', 'Les deux']] : []);
+    var mk = function (list) { var s = cvEl('select', 'field'); list.forEach(function (o) { var p = cvEl('option', null, o[1]); p.value = o[0]; s.appendChild(p); }); return s; };
+    var sc = mk(scOpts), ff = cvEl('select', 'field'); sc.value = scOpts[scOpts.length - 1][0]; sc.disabled = !!opt.only;
+    var fills = function () { var s = sc.value, l = s === 'g' ? (svgs.length ? [['png', 'Image PNG']] : []).concat([['pdf', 'PDF (impression)']]) : (s === 't' ? [['xls', 'Excel (.xls)'], ['csv', 'CSV (.csv)'], ['pdf', 'PDF (impression)']] : [['pdf', 'PDF (impression)']].concat(svgs.length ? [['xlsimg', 'Excel (tableaux) + images PNG (graphiques)']] : [['xls', 'Excel (tableaux seulement)']])); ff.innerHTML = ''; l.forEach(function (o) { var p = cvEl('option', null, o[1]); p.value = o[0]; ff.appendChild(p); }); info.textContent = (s !== 't' && nG ? pl(nG, 'graphique') : '') + (s === 'b' ? ' et ' : '') + (s !== 'g' && nT ? nT + (nT > 1 ? ' tableaux' : ' tableau') : '') + ' à exporter.'; };
+    fills(); sc.addEventListener('change', fills);
+    g.appendChild(guField('Contenu à exporter', sc)); g.appendChild(guField('Format', ff)); info.style.margin = '4px 0 12px'; w.appendChild(g); w.appendChild(info); w.appendChild(err);
+    var ft = cvEl('div', 'form-foot'), bc = cvEl('button', 'btn', 'Annuler'), bo = cvEl('button', 'btn primary', 'Exporter'); bc.type = bo.type = 'button'; ft.appendChild(bc); ft.appendChild(bo); w.appendChild(ft); bc.addEventListener('click', guModalClose);
+    bo.addEventListener('click', function () {
+      var s = sc.value, f = ff.value, nm = expName(opt.title), done = function (m) { guModalClose(); guToast(m); };
+      if (f === 'pdf') { expPrint(root, s, opt); done('Document prêt : choisissez « Enregistrer au format PDF » dans la fenêtre d’impression.'); }
+      else if (f === 'csv') { expSave(nm + '.csv', new Blob([expCsv(tabs)], { type: 'text/csv;charset=utf-8' })); done('Fichier CSV téléchargé.'); }
+      else if (f === 'xls') { expSave(nm + '.xls', new Blob([expXls(tabs, opt.title)], { type: 'application/vnd.ms-excel;charset=utf-8' })); done('Fichier Excel téléchargé.'); }
+      else if (f === 'png') expPngs(root, nm, function () { done('Image téléchargée.'); });
+      else if (f === 'xlsimg') { expSave(nm + '.xls', new Blob([expXls(tabs, opt.title)], { type: 'application/vnd.ms-excel;charset=utf-8' })); expPngs(root, nm, function () { done('Excel et images téléchargés.'); }); }
+    });
+    guModal('Exporter — ' + opt.title, w, 520);
+  }
+  /* Chaque tableau des analyses et des états porte son bouton Exporter ; chaque écran, un bouton pour tout exporter */
+  var EXPV = null;
+  function expViews() {
+    if (!EXPV) { EXPV = { ana: 1, tres: 1, fina: 1 }; Object.keys(titles).forEach(function (k) { var g = titles[k][0]; if (/^Analyses/.test(g) || g === 'États financiers prévisionnels') EXPV[VIEWALIAS[k] || k] = 1; }); delete EXPV.rapports; delete EXPV.exports; }
+    return EXPV;
+  }
+  function expDecorate(v) {
+    var id = v.id.slice(2), root = id === 'ana' ? document.getElementById('ana-body') : v;
+    qa(v, 'table').forEach(function (t) {
+      if (t.dataset.exp || t.closest('.gu-modal')) return; t.dataset.exp = '1';
+      var card = t.closest('.card') || t, blk = card.closest('.co-blk'), h = blk && blk.querySelector(':scope > .kb-h'), b = cvEl('button', 'btn small exp-t', 'Exporter'); b.type = 'button'; b.title = 'Exporter ce tableau'; b.addEventListener('click', function () { expOpen(root, { only: t, title: expTitle(t, 'Tableau') }); });
+      if (h && !h.dataset.exp) { h.dataset.exp = '1'; h.classList.add('exp-h'); h.appendChild(b); } else { var bar = cvEl('div', 'exp-bar'); bar.appendChild(b); card.parentNode.insertBefore(bar, card); }
+    });
+    if (id !== 'ana') { var hd = v.querySelector(':scope > .head'); if (hd && !hd.querySelector('.exp-all') && v.querySelector('table, .dp-chart')) { var ac = hd.querySelector('.actions'); if (!ac) { ac = cvEl('div', 'actions'); hd.appendChild(ac); } var e = cvEl('button', 'btn exp-all', 'Exporter'); e.type = 'button'; e.addEventListener('click', function () { expOpen(v, {}); }); ac.appendChild(e); } }
+  }
+  function expAuto() { var host = document.getElementById('v-ana').parentNode, v = host.querySelector(':scope > .view.on'); if (v && expViews()[v.id.slice(2)]) expDecorate(v); }
+  (function () { var host = document.getElementById('v-ana').parentNode, tm; new MutationObserver(function () { clearTimeout(tm); tm = setTimeout(expAuto, 30); }).observe(host, { childList: true, subtree: true }); })();
 
   /* ----- Tableau de bord du projet : chiffres tirés des écrans de détail (PTBA validé, compte administratif, trésorerie, plans) ----- */
   function dashTitles(prj) {
@@ -25746,6 +25918,10 @@ function pcRenderEnv(){
   .co-kpi .v { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
   .co-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
   .co-two > .co-blk { margin-bottom: 0; }
+  .exp-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .exp-bar { display: flex; justify-content: flex-end; margin: 0 0 6px; }
+  .ana-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; margin-bottom: 14px; }
+  .ana-bar .sum { flex: 1; min-width: 240px; }
   .co-dec-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
   .co-dec-grid .seg { display: flex; width: 100%; }
   .co-dec-grid .seg button { flex: 1; }
