@@ -2388,8 +2388,7 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
               <label class="lb" for="f-profil">Profil budgétaire</label>
               <select id="f-profil" class="field">
                 <option value="ent">Entreprise</option>
-                <option value="pub">Entité publique</option>
-                <option value="prj">Projet / Programme</option>
+                <option value="prj">Entité publique</option>
               </select>
             </div>
             <div class="fld">
@@ -2445,7 +2444,7 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
         </div>
         <div hidden>
           <select id="f-ent"><option>Direction Générale</option><option>IT &amp; Digital</option><option>Direction Financière</option><option>Ressources Humaines</option></select>
-          <div id="f-parc-wrap"><select id="f-parc"><option>Parcours Entité publique v2</option><option>Parcours PTBA Projet v1</option></select></div>
+          <div id="f-parc-wrap"><select id="f-parc"><option>Parcours PTBA Projet v1</option></select></div>
         </div>
 
         <div class="param-card" style="margin-top:20px">
@@ -2667,45 +2666,14 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
               <div class="pf"><span>2 opérations en cours</span><button class="btn small">Configurer les règles</button></div>
             </div>
 
-            <div class="pcard" data-profile="pub" data-ops="1">
-              <div class="ph">
-                <div>
-                  <div class="pn">Entité publique</div>
-                  <div class="pd">Programmes, actions, activités et autorisations budgétaires</div>
-                  <div class="pstate"></div>
-                </div>
-                <label class="switch"><input type="checkbox" aria-label="Activer le profil Entité publique"><span class="sl"></span></label>
-              </div>
-              <div class="warn-box" hidden>
-                1 opération est encore en cours sur ce profil. Les budgets historiques sont conservés. Désactiver quand même ?
-                <div class="row"><button class="btn small" data-cancel>Annuler</button><button class="btn small primary" data-confirm>Désactiver</button></div>
-              </div>
-              <div class="pbody">
-                <div class="pk">Mode de gestion</div>
-                <div class="seg"><button data-mode="Simple">Simple</button><button data-mode="Avancé">Avancé</button></div>
-                <div class="hint mode-txt"></div>
-              </div>
-              <div class="pbody">
-                <div class="pk">Règles gérées par ce profil</div>
-                <ul class="rules">
-                  <li>Programmes, actions et activités</li>
-                  <li>Natures et fonctions de dépenses et de recettes</li>
-                  <li>Sources de financement</li>
-                  <li>Plafonds et autorisations budgétaires</li>
-                  <li>Règles d’arbitrage et d’adoption</li>
-                </ul>
-              </div>
-              <div class="pf"><span>1 opération en cours</span><button class="btn small">Configurer les règles</button></div>
-            </div>
-
             <div class="pcard" data-profile="prj" data-ops="0">
               <div class="ph">
                 <div>
-                  <div class="pn">Projet / Programme</div>
+                  <div class="pn">Entité publique</div>
                   <div class="pd">Composantes, résultats, activités, bailleurs et PTBA</div>
                   <div class="pstate"></div>
                 </div>
-                <label class="switch"><input type="checkbox" checked aria-label="Activer le profil Projet / Programme"><span class="sl"></span></label>
+                <label class="switch"><input type="checkbox" checked aria-label="Activer le profil Entité publique"><span class="sl"></span></label>
               </div>
               <div class="warn-box" hidden>
                 Ce profil a des opérations en cours. Désactiver quand même ?
@@ -2786,8 +2754,7 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
               <label for="s-profil" style="font-size:13px;color:#474C58;font-weight:500">Profil</label>
               <select class="field" id="s-profil">
                 <option value="ent">Entreprise</option>
-                <option value="pub">Entité publique</option>
-                <option value="prj">Projet / Programme</option>
+                <option value="prj">Entité publique</option>
               </select>
             </div>
             <div class="actions">
@@ -2855,9 +2822,9 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
           <div class="card" style="margin-bottom:12px">
             <div class="scroll">
               <table style="min-width:820px">
-                <thead><tr><th>Axe</th><th>Référentiel</th><th>Entreprise</th><th>Entité publique</th><th>Projet / Programme</th></tr></thead>
+                <thead><tr><th>Axe</th><th>Référentiel</th><th>Entreprise</th><th>Entité publique</th></tr></thead>
                 <tbody id="ax-body"></tbody>
-                <tfoot><tr><td colspan="2">Axes actifs et obligatoires</td><td id="ax-ent"></td><td id="ax-pub"></td><td id="ax-prj"></td></tr></tfoot>
+                <tfoot><tr><td colspan="2">Axes actifs et obligatoires</td><td id="ax-ent"></td><td id="ax-prj"></td></tr></tfoot>
               </table>
             </div>
           </div>
@@ -3258,7 +3225,7 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
               <div class="fgrid">
                 <div><label for="cr-src">Code source (compte) <em>*</em></label><input id="cr-src" class="field" type="text" placeholder="Ex. 625100"></div>
                 <div><label for="cr-lib">Libellé source</label><input id="cr-lib" class="field" type="text" placeholder="Ex. Missions et déplacements"></div>
-                <div><label for="cr-prof">Profil <em>*</em></label><select id="cr-prof" class="field"><option>Entreprise</option><option>Entité publique</option><option>Projet / Programme</option></select></div>
+                <div><label for="cr-prof">Profil <em>*</em></label><select id="cr-prof" class="field"><option>Entreprise</option><option>Entité publique</option></select></div>
                 <div><label for="cr-line">Ligne budgétaire <em>*</em></label><select id="cr-line" class="field"></select></div>
                 <div><label for="cr-source">Source</label><select id="cr-source" class="field"><option>Tous</option><option>Fichier Excel ou CSV</option><option>Export de logiciel comptable</option></select></div>
                 <div><label for="cr-ex">Exercice</label><select id="cr-ex" class="field"><option>2026</option><option>2027</option></select></div>
@@ -3625,7 +3592,7 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
           <div class="body">
             <div class="fgrid">
               <div><label for="pm-name">Nom du modèle <em>*</em></label><input id="pm-name" class="field" type="text" placeholder="Ex. Parcours Entité publique 2027"></div>
-              <div><label for="pm-prof">Profil budgétaire <em>*</em></label><select id="pm-prof" class="field"><option>Entreprise</option><option>Entité publique</option><option>Projet / Programme</option></select></div>
+              <div><label for="pm-prof">Profil budgétaire <em>*</em></label><select id="pm-prof" class="field"><option>Entreprise</option><option>Entité publique</option></select></div>
               <div class="full"><label for="pm-copy">Partir de</label><select id="pm-copy" class="field"></select><div class="hint">Le modèle est créé en brouillon : il doit être vérifié puis activé avant utilisation.</div></div>
             </div>
             <div class="err" id="pm-err"></div>
@@ -4396,7 +4363,7 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
                 </div>
                 <div>
                   <label for="dl-scope">Périmètre <em>*</em></label>
-                  <select id="dl-scope" class="field"><option>Tous les budgets</option><option>Budgets Entreprise</option><option>Budgets Entité publique</option><option>Budgets Projet / Programme</option></select>
+                  <select id="dl-scope" class="field"><option>Tous les budgets</option><option>Budgets Entreprise</option><option>Budgets Entité publique</option></select>
                 </div>
                 <div></div>
                 <div>
@@ -7237,9 +7204,9 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
   });
 
   /* ---------- Paramètres : profils et modes ---------- */
-  var modes = { ent: 'Simple', pub: 'Avancé', prj: 'Avancé' };
+  var modes = { ent: 'Simple', prj: 'Avancé' };
   window.__sbModes = modes;
-  var names = { ent: 'Entreprise', pub: 'Entité publique', prj: 'Projet / Programme' };
+  var names = { ent: 'Entreprise', prj: 'Entité publique' };
   var modeTxt = {
     'Simple': 'Préparation directe, sans campagne ni collecte préalable.',
     'Avancé': 'Parcours structuré : campagne, collecte, consolidation, arbitrage, validation.'
@@ -7263,11 +7230,11 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
     if (typeof applyRegime === 'function') applyRegime();
   }
   /* Sélecteur de SoftBudget (en-tête) : le choix du profil se fait ici, Paramètres règle seulement Simple ou Avancé */
-  var APP_NAMES = { prj: 'SoftBudget Projet', ent: 'SoftBudget Entreprise', pub: 'SoftBudget Entité publique' };
+  var APP_NAMES = { prj: 'SoftBudget Entité publique', ent: 'SoftBudget Entreprise' };
   function appSwitchSync() {
     var n = document.getElementById('app-switch-name'); if (!n) return; var cur = activeCode(); n.textContent = APP_NAMES[cur] || 'SoftBudget';
     var m = document.getElementById('app-switch-menu'); m.innerHTML = '';
-    ['prj', 'ent', 'pub'].forEach(function (id) { var o = document.createElement('button'); o.type = 'button'; o.setAttribute('role', 'option'); o.setAttribute('aria-selected', id === cur ? 'true' : 'false'); o.textContent = APP_NAMES[id]; o.style.cssText = 'display:block;width:100%;text-align:left;border:0;background:' + (id === cur ? 'var(--neutral-100)' : 'transparent') + ';padding:8px 12px;border-radius:6px;cursor:pointer;font:600 13px var(--font-sans);white-space:nowrap'; o.addEventListener('click', function (e) { e.stopPropagation(); m.hidden = true; document.getElementById('app-switch').setAttribute('aria-expanded', 'false'); if (id !== activeCode()) { doSwitch(id); show('dashboard'); } }); m.appendChild(o); });
+    ['prj', 'ent'].forEach(function (id) { var o = document.createElement('button'); o.type = 'button'; o.setAttribute('role', 'option'); o.setAttribute('aria-selected', id === cur ? 'true' : 'false'); o.textContent = APP_NAMES[id]; o.style.cssText = 'display:block;width:100%;text-align:left;border:0;background:' + (id === cur ? 'var(--neutral-100)' : 'transparent') + ';padding:8px 12px;border-radius:6px;cursor:pointer;font:600 13px var(--font-sans);white-space:nowrap'; o.addEventListener('click', function (e) { e.stopPropagation(); m.hidden = true; document.getElementById('app-switch').setAttribute('aria-expanded', 'false'); if (id !== activeCode()) { doSwitch(id); show('dashboard'); } }); m.appendChild(o); });
   }
   (function () {
     var sw = document.getElementById('app-switch'), m = document.getElementById('app-switch-menu');
@@ -7511,16 +7478,16 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
 
   /* ---------- Axes analytiques ---------- */
   var axes = [
-    ['Entité ou service', 'Référentiel commun SoftAppli', ['Obligatoire', 'Obligatoire', 'Facultatif']],
-    ['Centre de responsabilité', 'Référentiel commun SoftAppli', ['Facultatif', 'Inactif', 'Inactif']],
-    ['Projet', 'Référentiel commun SoftAppli', ['Inactif', 'Facultatif', 'Obligatoire']],
-    ['Programme', 'Référentiel commun SoftAppli', ['Inactif', 'Obligatoire', 'Facultatif']],
-    ['Activité', 'Structure du budget', ['Inactif', 'Obligatoire', 'Obligatoire']],
-    ['Source de financement', 'Paramètres SoftBudget', ['Inactif', 'Obligatoire', 'Obligatoire']],
-    ['Localisation', 'Référentiel commun SoftAppli', ['Facultatif', 'Facultatif', 'Facultatif']],
-    ['Nature de dépense', 'Paramètres SoftBudget', ['Facultatif', 'Obligatoire', 'Obligatoire']]
+    ['Entité ou service', 'Référentiel commun SoftAppli', ['Obligatoire', 'Facultatif']],
+    ['Centre de responsabilité', 'Référentiel commun SoftAppli', ['Facultatif', 'Inactif']],
+    ['Projet', 'Référentiel commun SoftAppli', ['Inactif', 'Obligatoire']],
+    ['Programme', 'Référentiel commun SoftAppli', ['Inactif', 'Facultatif']],
+    ['Activité', 'Structure du budget', ['Inactif', 'Obligatoire']],
+    ['Source de financement', 'Paramètres SoftBudget', ['Inactif', 'Obligatoire']],
+    ['Localisation', 'Référentiel commun SoftAppli', ['Facultatif', 'Facultatif']],
+    ['Nature de dépense', 'Paramètres SoftBudget', ['Facultatif', 'Obligatoire']]
   ];
-  var pkeys = ['ent', 'pub', 'prj'];
+  var pkeys = ['ent', 'prj'];
   var axBody = document.getElementById('ax-body');
   function refreshAxes() {
     pkeys.forEach(function (p) {
@@ -8587,7 +8554,7 @@ function fmAxes() {
   renderVsCompare();
 
   /* ---------- Réalisations : import et correspondances (SB-09, SB-14) ---------- */
-  var PROF = { 'Entreprise': 'ent', 'Entité publique': 'pub', 'Projet / Programme': 'prj' };
+  var PROF = { 'Entreprise': 'ent', 'Entité publique': 'prj' };
   var corr = [
     { src: '641000', lib: 'Rémunérations du personnel', line: '6.1', prof: 'Entreprise', source: 'Tous', ex: '2026', st: 'Active' },
     { src: '633000', lib: 'Formation du personnel', line: '6.2', prof: 'Entreprise', source: 'Tous', ex: '2026', st: 'Active' },
@@ -9746,9 +9713,9 @@ function fmAxes() {
 
   /* ---------- Budgets à comparer (commun à toutes les éditions) ---------- */
   var rpCmp = [], rpMode = 'val', rpGen = false, rpBase = null, rpVerPT = null;
-  var REFBUD = { 'Entreprise': 'BUD-2026-001', 'Entité publique': 'BUD-2027-001', 'Projet / Programme': 'BUD-2026-004' };
+  var REFBUD = { 'Entreprise': 'BUD-2026-001', 'Entité publique': 'BUD-2026-004' };
   var CMPCOL = { r13: 1, r1: 2, r2: 2, r3: 1, r5: 2, r6: 3, r7: 2, r8: 1, r9: 1, r11: 2 };
-  function repCmpCol(rep, ctx) { if (rep.id === 'r4') return ctx === 'Projet / Programme' ? 2 : 1; return CMPCOL[rep.id] == null ? null : CMPCOL[rep.id]; }
+  function repCmpCol(rep, ctx) { if (rep.id === 'r4') return ctx === 'Entité publique' ? 2 : 1; return CMPCOL[rep.id] == null ? null : CMPCOL[rep.id]; }
   function escH(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function budByCode(c) { return (typeof BUDGETS !== 'undefined' && BUDGETS ? BUDGETS : []).filter(function (x) { return x.code === c; })[0]; }
   function refBud(ctx) { return budByCode(REFBUD[ctx]); }
@@ -9899,7 +9866,7 @@ function fmAxes() {
     return s;
   }
   var models = [
-    { id: 'm1', name: 'Parcours Entité publique', prof: 'Entité publique', status: 'Actif', ver: 2, dirty: false, derog: { allow: true, role: 'Direction Générale' },
+    { id: 'm1', name: 'Parcours Entité publique', prof: '__pub__', status: 'Actif', ver: 2, dirty: false, derog: { allow: true, role: 'Direction Générale' },
       steps: [
         mkStep('Lancement de campagne', 'Lancement', { rv: 'Responsable de campagne' }),
         mkStep('Collecte des besoins', 'Collecte', { rv: 'Contributeur', conds: ['compl'], rappel: 5 }),
@@ -9911,7 +9878,7 @@ function fmAxes() {
       ],
       versions: [{ v: 2, st: 'Active', on: '05/09/2026 10:15', by: ME, bud: 1, n: 7 }, { v: 1, st: 'Remplacée', on: '12/03/2026 14:30', by: ME, bud: 0, n: 6 }],
       aff: [{ t: 'Étape Validation : RAKOTO Hanta → Directeur financier', by: ME, on: '05/09/2026 10:12' }] },
-    { id: 'm2', name: 'Parcours PTBA Projet', prof: 'Projet / Programme', status: 'Actif', ver: 1, dirty: false, derog: { allow: false, role: 'Direction Générale' },
+    { id: 'm2', name: 'Parcours PTBA Projet', prof: 'Entité publique', status: 'Actif', ver: 1, dirty: false, derog: { allow: false, role: 'Direction Générale' },
       steps: [
         mkStep('Lancement du PTBA', 'Lancement', { rv: 'Coordinateur de projet' }),
         mkStep('Collecte des activités', 'Collecte', { rv: 'Responsable d’activité', conds: ['compl'], rappel: 7 }),
@@ -10343,7 +10310,6 @@ function fmAxes() {
   /* Plan d'activité unique de toute la maquette : un projet « Écoles et Santé » à deux composantes, avec leurs sous-activités */
   var PERIMS = {
     'Entité publique': ['Composante 1 — Éducation', 'Composante 2 — Santé'],
-    'Projet / Programme': ['Composante 1 — Éducation', 'Composante 2 — Santé'],
     'Entreprise': SERVICES.slice()
   };
   var PLAN = {
@@ -10371,7 +10337,7 @@ function fmAxes() {
   function planLines(name) { return (PLAN[name] || PLAN_ENT[name] || []).map(function (l) { return { c: l.c, l: l.l, nat: l.nat, ref: l.ref, dem: null, just: '' }; }); }
   var TPLS = ['Modèle de saisie standard (nature de dépense)', 'Modèle de saisie PTBA (activité et source de financement)'];
   var camps = [
-    { code: 'CAMP-2027-01', lib: 'Campagne 2027 — Projet Écoles et Santé', prof: 'Projet / Programme', ex: '2027', model: 'm2', mver: 1, open: '01/10/2026', close: '05/11/2026', st: 'En collecte', tpl: TPLS[1],
+    { code: 'CAMP-2027-01', lib: 'Campagne 2027 — Projet Écoles et Santé', prof: 'Entité publique', ex: '2027', model: 'm2', mver: 1, open: '01/10/2026', close: '05/11/2026', st: 'En collecte', tpl: TPLS[1],
       instr: 'Chaque composante détaille les travaux à réaliser en 2027 pour atteindre l’objectif fixé, avec le budget correspondant.',
       perims: [
         { p: 'Composante 1 — Éducation', who: 'RAKOTO Hanta', st: 'Soumise', amt: 1390000000 },
@@ -10381,7 +10347,7 @@ function fmAxes() {
         { t: 'Campagne ouverte — 2 contributeurs notifiés', by: ME, on: '01/10/2026 08:00' },
         { t: 'Campagne créée (brouillon)', by: ME, on: '24/09/2026 16:45' }
       ] },
-    { code: 'CAMP-2026-02', lib: 'Campagne 2026 — Projet Écoles et Santé', prof: 'Projet / Programme', ex: '2026', model: 'm2', mver: 1, open: '01/07/2025', close: '31/07/2025', st: 'Clôturée', tpl: TPLS[1],
+    { code: 'CAMP-2026-02', lib: 'Campagne 2026 — Projet Écoles et Santé', prof: 'Entité publique', ex: '2026', model: 'm2', mver: 1, open: '01/07/2025', close: '31/07/2025', st: 'Clôturée', tpl: TPLS[1],
       instr: 'Détailler les travaux de l’année 2026 pour chaque composante.',
       perims: [
         { p: 'Composante 1 — Éducation', who: 'RAKOTO Hanta', st: 'Acceptée', amt: 570000000 },
@@ -10472,7 +10438,7 @@ function fmAxes() {
   function modelOf(c) { return models.filter(function (m) { return m.id === c.model; })[0]; }
 
   /* campagnes du profil actif seulement */
-  function campsActive() { var nm = { ent: 'Entreprise', pub: 'Entité publique', prj: 'Projet / Programme' }[typeof activeCode === 'function' ? activeCode() : '']; return nm ? camps.filter(function (c) { return c.prof === nm; }) : camps; }
+  function campsActive() { var nm = { ent: 'Entreprise', prj: 'Entité publique' }[typeof activeCode === 'function' ? activeCode() : '']; return nm ? camps.filter(function (c) { return c.prof === nm; }) : camps; }
   function renderCamps() {
     var body = document.getElementById('cm-body');
     body.innerHTML = '';
@@ -10728,7 +10694,7 @@ function fmAxes() {
 
   /* Création d’une campagne */
   function eligibleProfiles() {
-    return ['Entreprise', 'Entité publique', 'Projet / Programme'].filter(function (nm) {
+    return ['Entreprise', 'Entité publique'].filter(function (nm) {
       var code = PROF[nm];
       var on = document.querySelector('.pcard[data-profile="' + code + '"] input[type=checkbox]').checked;
       return on && window.__sbModes[code] === 'Avancé';
@@ -10853,7 +10819,7 @@ function fmAxes() {
     prjCampHide();
     document.getElementById('cm-tpl').value = pa.tpl || TPLS[1];
     document.getElementById('cm-par-hint').textContent = ['Sources : ' + parSrcText(pa), 'Ventilation : ' + (pa.vt && pa.vt !== 'Aucune' ? pa.vt : 'non ventilée'), 'Périmètre de collecte : ' + collectText(pa.axes), 'Circuit de validation : ' + ((models.filter(function (m) { return m.id === pa.model; })[0] || { steps: [] }).steps.some(function (s) { return s.act && (s.t === 'Validation' || s.t === 'Approbation'); }) ? 'défini' : 'aucun')].join(' · ');
-    var vals = prjAxisValues(pa) || PERIMS['Projet / Programme'], box = document.getElementById('cm-perims'), pref = false;
+    var vals = prjAxisValues(pa) || PERIMS['Entité publique'], box = document.getElementById('cm-perims'), pref = false;
     box.innerHTML = ''; cmEnv = {}; cmMin = {}; cmWho = {}; cmObj = {}; cmInds = {};
     vals.forEach(function (p) { var l = mkChk(true, p, function () { cmEnvRender(); cmDdSync(); }); l.dataset.p = p; box.appendChild(l); var v = prjPadEnv(p, pa); if (v) { cmEnv[p] = v; pref = true; } });
     var pe = document.getElementById('cm-env-pad'); pe.hidden = !pref;
@@ -12395,7 +12361,7 @@ function fmAxes() {
   function directLot(ex) {
     ex = String(ex || PLAN_EX); if (DIRECTS[ex]) return DIRECTS[ex];
     var src = CVAL.filter(function (r) { return r.st === 'Validée' && cvCamp(r); })[0], par = src ? (cvCamp(src).par || (CAMPPAR[src.camp] || [])[0]) : null;
-    DIRECTS[ex] = { camp: { code: 'PTBA-' + ex, lib: 'PTBA ' + ex + ' du projet (saisie directe)', prof: 'Projet / Programme', ex: ex, par: par, st: 'Validée', hist: [], perims: [{ p: 'Projet', who: ME, st: 'Soumise', amt: 0, lines: [], inds: [] }] },
+    DIRECTS[ex] = { camp: { code: 'PTBA-' + ex, lib: 'PTBA ' + ex + ' du projet (saisie directe)', prof: 'Entité publique', ex: ex, par: par, st: 'Validée', hist: [], perims: [{ p: 'Projet', who: ME, st: 'Soumise', amt: 0, lines: [], inds: [] }] },
       cv: { id: 'CV-DIRECT-' + ex, camp: 'PTBA-' + ex, st: 'Validée', step: 'Terminée', validator: ME, hist: [{ t: 'Validée — saisie directe du PTBA ' + ex + ' (mode Simple)', by: ME, on: nowStr() }] } };
     return DIRECTS[ex];
   }
@@ -12445,12 +12411,12 @@ function fmAxes() {
       L.wk.inds = iid ? [{ id: iid, contrib: vol }] : []; L.wk.vol = iid ? vol : 0;
       if (iid) { var ind = (P.inds || []).filter(function (z) { return z.id === iid; })[0]; if (ind) ind.cible = P.lines.concat(isNew ? [L] : []).reduce(function (s, x) { var k = x.wk && x.wk.inds && x.wk.inds.filter(function (q) { return q.id === iid; })[0]; return s + (k ? k.contrib : 0); }, 0); }
       if (isNew) P.lines.push(L);
-      auditAdd(isNew ? 'Création' : 'Modification', 'PTBA ' + L.c, 'Ligne ' + L.c + ' — ' + lib + ' : ' + fmt(dem) + ' MGA (saisie directe)', 'Projet / Programme');
+      auditAdd(isNew ? 'Création' : 'Modification', 'PTBA ' + L.c, 'Ligne ' + L.c + ' — ' + lib + ' : ' + fmt(dem) + ' MGA (saisie directe)', 'Entité publique');
       guModalClose(); bvAfter(r, isNew ? 'Ligne ' + L.c + ' ajoutée au PTBA.' : 'Ligne ' + L.c + ' modifiée.');
     });
     guModal(isNew ? 'Ajouter une ligne au PTBA' : 'Modifier la ligne ' + ln.c, f, 640);
   }
-  function dirLineDel(r, ln) { dirConfirm('Supprimer la ligne ' + ln.c + ' ?', 'La ligne « ' + (ln.lib || ln.l) + ' » (' + fmt(ln.dem || 0) + ' MGA) sera retirée du PTBA et du PTA.', 'Supprimer', function () { var P = dirPerim(); P.lines.splice(P.lines.indexOf(ln), 1); bvSel = null; auditAdd('Suppression', 'PTBA ' + ln.c, 'Ligne supprimée (saisie directe)', 'Projet / Programme'); bvAfter(r, 'Ligne ' + ln.c + ' supprimée.'); }); }
+  function dirLineDel(r, ln) { dirConfirm('Supprimer la ligne ' + ln.c + ' ?', 'La ligne « ' + (ln.lib || ln.l) + ' » (' + fmt(ln.dem || 0) + ' MGA) sera retirée du PTBA et du PTA.', 'Supprimer', function () { var P = dirPerim(); P.lines.splice(P.lines.indexOf(ln), 1); bvSel = null; auditAdd('Suppression', 'PTBA ' + ln.c, 'Ligne supprimée (saisie directe)', 'Entité publique'); bvAfter(r, 'Ligne ' + ln.c + ' supprimée.'); }); }
   /* ----- Exercice : un PTBA (et ses plans) par exercice ----- */
   var PLAN_EX = '2027', PLAN_EX_USER = false, DIRECTS = {};
   function exYears() {
@@ -12487,7 +12453,7 @@ function fmAxes() {
     });
     bo.addEventListener('click', function () {
       var P = dirPerim(); rows.forEach(function (x) { var code = x.c || 'D' + (P.lines.length + 1); while (P.lines.some(function (y) { return y.c === code; })) code += 'b'; P.lines.push({ c: code, l: x.lib, lib: x.lib, nat: x.nat, dem: x.dem, ref: 0, per: null, wk: { task: x.lib, d1: x.d1, d2: x.d2, inds: [], vol: 0 } }); });
-      auditAdd('Import', 'PTBA ' + PLAN_EX, rows.length + ' ligne(s) importée(s) depuis un fichier CSV', 'Projet / Programme'); guModalClose(); bvAfter(r, rows.length + ' ligne' + (rows.length > 1 ? 's importées' : ' importée') + ' dans le PTBA ' + PLAN_EX + '.');
+      auditAdd('Import', 'PTBA ' + PLAN_EX, rows.length + ' ligne(s) importée(s) depuis un fichier CSV', 'Entité publique'); guModalClose(); bvAfter(r, rows.length + ' ligne' + (rows.length > 1 ? 's importées' : ' importée') + ' dans le PTBA ' + PLAN_EX + '.');
     });
     guModal('Importer des lignes dans le PTBA ' + PLAN_EX, f, 600);
   }
@@ -13147,7 +13113,7 @@ function fmAxes() {
     FINAL.status = 'En validation';
     var total = FINAL.lines.reduce(function (s, l) { return s + l.amt; }, 0);
     var byProg = finalTotals();
-    var pItem = { code: 'BUD-2027-001', lib: 'Budget 2027 — Ministère de l’Éducation', prof: 'Entité publique', ent: 'Secrétariat Général', vers: 'Version ' + FINAL.ver, by: ME, on: nowStr().split(' ')[0], stage: 1, at: 1, amt: total, status: 'En validation',
+    var pItem = { code: 'BUD-2027-001', lib: 'Budget 2027 — Ministère de l’Éducation', prof: '__pub__', ent: 'Secrétariat Général', vers: 'Version ' + FINAL.ver, by: ME, on: nowStr().split(' ')[0], stage: 1, at: 1, amt: total, status: 'En validation',
       rec: Object.keys(byProg).map(function (g) { return [g, byProg[g]]; }), ctrl: r.warns.length ? pl(r.warns.length, 'avertissement') : 'Aucune anomalie', docs: ['Synthèse des arbitrages 2027.pdf'],
       hist: [{ a: 'Soumis en validation', by: ME, on: nowStr(), m: '', d: '' }] };
     var mdl = modelOf(C1());
@@ -13601,7 +13567,7 @@ function fmAxes() {
   function ptAdv() { var pa = (typeof PARAMS !== 'undefined' && PARAMS && PT.par) ? parById(PT.par) : null; return !!(pa && pa.model) || modes[activeCode()] === 'Avancé'; }
   function ptParInit() {
     if (typeof PARAMS === 'undefined' || !PARAMS) return false;
-    var list = PARAMS.filter(function (x) { return x.prof === 'Projet / Programme' && x.st === 'Actif'; });
+    var list = PARAMS.filter(function (x) { return x.prof === 'Entité publique' && x.st === 'Actif'; });
     if (!PT.par) PT.par = (list.filter(function (x) { return x.id === 'PAR-008'; })[0] || list[0] || {}).id;
     var sel = document.getElementById('pt-par'); sel.innerHTML = '';
     list.forEach(function (x) { var o = document.createElement('option'); o.value = x.id; o.textContent = x.id + ' — ' + x.lib; if (x.id === PT.par) o.selected = true; sel.appendChild(o); });
@@ -13611,7 +13577,7 @@ function fmAxes() {
       var pa = parById(PT.par);
       document.getElementById('pt-title').textContent = pa ? pa.lib : 'PTBA';
       var st = document.getElementById('pt-status'); st.textContent = 'Aucun PTBA'; st.className = 'badge b-neutral';
-      document.getElementById('pt-sub').textContent = (pa ? pa.id + ' · ' : '') + 'Projet / Programme' + (pa && pa.model ? ' · parcours avancé' : '');
+      document.getElementById('pt-sub').textContent = (pa ? pa.id + ' · ' : '') + 'Entité publique' + (pa && pa.model ? ' · parcours avancé' : '');
       ['pt-check', 'pt-submit', 'pt-close'].forEach(function (id) { document.getElementById(id).hidden = true; });
       document.getElementById('pt-empty').textContent = pa && pa.model ? 'Aucun PTBA pour ce paramétrage : il est généré automatiquement une fois la collecte validée.' : 'Aucun PTBA pour ce paramétrage.';
     } else { document.getElementById('pt-check').hidden = false; }
@@ -13626,7 +13592,7 @@ function fmAxes() {
       : (v.st === 'Approuvée' ? 'Clôturé' + (v.lockedOn ? ' le ' + v.lockedOn : '') : ptStLabel(v.st)));
     var cls = v.st === 'Approuvée' ? 'b-ok' : (v.st === 'En approbation' ? 'b-info' : (v.corr ? 'b-ko' : 'b-warn'));
     var chip = document.getElementById('pt-status'); chip.textContent = txt; chip.className = 'badge ' + cls;
-    document.getElementById('pt-sub').textContent = 'BUD-2026-004 · Projet / Programme · P178701 — Crédit IDA 7286-MG · Exercice ' + PT.ex + ' · MGA';
+    document.getElementById('pt-sub').textContent = 'BUD-2026-004 · Entité publique · P178701 — Crédit IDA 7286-MG · Exercice ' + PT.ex + ' · MGA';
     var steps = [simple ? 'En saisie' : 'Généré', 'Envoyé au bailleur', 'Clôturé'];
     var idx = v.st === 'En préparation' ? 0 : (v.st === 'En approbation' ? (v.bailleurOK ? 2 : 1) : 3);
     var box = document.getElementById('pt-hsteps'); box.innerHTML = '';
@@ -13698,7 +13664,7 @@ function fmAxes() {
     PT.versions.forEach(function (x) { if (x.ref) { x.ref = false; x.st = 'Remplacée'; } });
     v.st = 'Approuvée'; v.ref = true; v.lockedOn = v.bailleurOn || nowStr().split(' ')[0]; v.corr = false; v.flags = null;
     ptLockBudget(); ptHist('PTBA clôturé et verrouillé le ' + v.lockedOn, ME);
-    auditAdd('Décision', 'PTBA', 'PTBA clôturé et verrouillé après approbation du bailleur', 'Projet / Programme');
+    auditAdd('Décision', 'PTBA', 'PTBA clôturé et verrouillé après approbation du bailleur', 'Entité publique');
     renderPtba();
     noteTo('pt-msg', 'PTBA clôturé le ' + v.lockedOn + ' : il rejoint le suivi.', 'ok');
   });
@@ -13783,7 +13749,7 @@ function fmAxes() {
         msg = 'Retour du bailleur enregistré : approuvé le ' + v.bailleurOn + '. Vous pouvez maintenant clôturer le PTBA.';
       } else { v.step++; msg = 'Avis ' + word + ' de ' + c.rv + ' enregistré. Prochaine étape : ' + st[v.step].n + '.'; }
     }
-    auditAdd('Décision', 'PTBA', 'Retour ' + word + ' de ' + c.rv + ' enregistré par ' + (c.corr || 'le correspondant'), 'Projet / Programme');
+    auditAdd('Décision', 'PTBA', 'Retour ' + word + ' de ' + c.rv + ' enregistré par ' + (c.corr || 'le correspondant'), 'Entité publique');
     renderPtba();
     noteTo('pt-msg', msg, kind);
   });
@@ -14342,26 +14308,19 @@ var EXEC_REC = [
 
   /* ---------- Rapports, exports et tableau de bord (SB-11) ---------- */
   var ACCESS = {
-    admin: { label: 'Super Administrateur', profiles: ['Entreprise', 'Entité publique', 'Projet / Programme'], exp: true, sens: true },
+    admin: { label: 'Super Administrateur', profiles: ['Entreprise', 'Entité publique'], exp: true, sens: true },
     ent: { label: 'Responsable budgétaire — Entreprise', profiles: ['Entreprise'], exp: true, sens: false },
-    prj: { label: 'Coordonnateur du projet — élaboration', profiles: ['Projet / Programme'], exp: true, sens: false },
-    lec: { label: 'Lecteur — consultation', profiles: ['Entreprise', 'Entité publique', 'Projet / Programme'], exp: false, sens: false },
+    prj: { label: 'Coordonnateur du projet — élaboration', profiles: ['Entité publique'], exp: true, sens: false },
+    lec: { label: 'Lecteur — consultation', profiles: ['Entreprise', 'Entité publique'], exp: false, sens: false },
     tre: { label: 'Trésorier', profiles: ['Entreprise'], exp: true, sens: true },
-    spse: { label: 'Responsable technique (SPSE)', profiles: ['Projet / Programme'], exp: false, sens: false },
-    rpm: { label: 'Spécialiste en passation des marchés (RPM)', profiles: ['Projet / Programme'], exp: false, sens: false },
-    afc: { label: 'Comptable (AFC)', profiles: ['Projet / Programme'], exp: true, sens: false },
-    raf: { label: 'Responsable administratif et financier (RAF)', profiles: ['Projet / Programme'], exp: true, sens: false },
-    dir: { label: 'Coordonnateur du projet — ordonnateur du circuit', profiles: ['Projet / Programme'], exp: true, sens: false },
-    rbj: { label: 'Responsable budgétaire (projet)', profiles: ['Projet / Programme'], exp: true, sens: false },
-    aud: { label: 'Auditeur', profiles: ['Projet / Programme'], exp: true, sens: false },
-    bai: { label: 'Bailleur (consultation)', profiles: ['Projet / Programme'], exp: false, sens: false },
-    ordd: { label: 'Ordonnateur délégué (gestionnaire de crédits)', profiles: ['Entité publique'], exp: true, sens: false },
-    cf: { label: 'Contrôleur financier', profiles: ['Entité publique'], exp: true, sens: false },
-    comp: { label: 'Comptable public (agent comptable)', profiles: ['Entité publique'], exp: true, sens: false },
-    ordp: { label: 'Ordonnateur', profiles: ['Entité publique'], exp: true, sens: false },
-    rbp: { label: 'Responsable budgétaire (public)', profiles: ['Entité publique'], exp: true, sens: false },
-    rpg: { label: 'Responsable de programme', profiles: ['Entité publique'], exp: true, sens: false },
-    dfp: { label: 'Direction financière (public)', profiles: ['Entité publique'], exp: true, sens: true },
+    spse: { label: 'Responsable technique (SPSE)', profiles: ['Entité publique'], exp: false, sens: false },
+    rpm: { label: 'Spécialiste en passation des marchés (RPM)', profiles: ['Entité publique'], exp: false, sens: false },
+    afc: { label: 'Comptable (AFC)', profiles: ['Entité publique'], exp: true, sens: false },
+    raf: { label: 'Responsable administratif et financier (RAF)', profiles: ['Entité publique'], exp: true, sens: false },
+    dir: { label: 'Coordonnateur du projet — ordonnateur du circuit', profiles: ['Entité publique'], exp: true, sens: false },
+    rbj: { label: 'Responsable budgétaire (projet)', profiles: ['Entité publique'], exp: true, sens: false },
+    aud: { label: 'Auditeur', profiles: ['Entité publique'], exp: true, sens: false },
+    bai: { label: 'Bailleur (consultation)', profiles: ['Entité publique'], exp: false, sens: false },
     dg: { label: 'Direction générale', profiles: ['Entreprise'], exp: true, sens: true },
     df: { label: 'Direction financière', profiles: ['Entreprise'], exp: true, sens: true },
     rs: { label: 'Responsable de service', profiles: ['Entreprise'], exp: false, sens: false },
@@ -14376,9 +14335,9 @@ var EXEC_REC = [
   var BUDGETS = [
     { code: 'BUD-2026-001', lib: 'Budget général 2026', prof: 'Entreprise', ex: '2026', amt: 4850000000, st: 'Approuvé' },
     { code: 'BUD-2026-002', lib: 'Budget IT & Digital 2026', prof: 'Entreprise', ex: '2026', amt: 612400000, st: 'En validation' },
-    { code: 'BUD-2027-001', lib: 'Budget 2027 — Ministère de l’Éducation', prof: 'Entité publique', ex: '2027', amt: 18230000000, st: 'En collecte' },
-    { code: 'BUD-2026-004', lib: 'PTBA 2026 — DECIM', prof: 'Projet / Programme', ex: '2026', amt: 13066000, st: 'En arbitrage' },
-    { code: 'BUD-2026-005', lib: 'PTBA 2026 — Projet Santé Communautaire', prof: 'Projet / Programme', ex: '2026', amt: 1340500000, st: 'En préparation' },
+    { code: 'BUD-2027-001', lib: 'Budget 2027 — Ministère de l’Éducation', prof: '__pub__', ex: '2027', amt: 18230000000, st: 'En collecte' },
+    { code: 'BUD-2026-004', lib: 'PTBA 2026 — DECIM', prof: 'Entité publique', ex: '2026', amt: 13066000, st: 'En arbitrage' },
+    { code: 'BUD-2026-005', lib: 'PTBA 2026 — Projet Santé Communautaire', prof: 'Entité publique', ex: '2026', amt: 1340500000, st: 'En préparation' },
     { code: 'BUD-2026-006', lib: 'Budget Direction Financière 2026', prof: 'Entreprise', ex: '2026', amt: 298000000, st: 'Rejeté' },
     { code: 'BUD-2026-007', lib: 'Budget Ressources Humaines 2026', prof: 'Entreprise', ex: '2026', amt: 0, st: 'Brouillon' },
     { code: 'BUD-2025-001', lib: 'Budget général 2025', prof: 'Entreprise', ex: '2025', amt: 4420000000, st: 'Clôturé' }
@@ -14430,8 +14389,8 @@ var EXEC_REC = [
       rows.forEach(function (r) { tot[2] += r.c[2]; tot[3] += r.c[3]; tot[4] += r.c[4]; });
       return { cols: [['Ligne', 0], ['Budget révisé annuel', 1], ['Réalisé cumulé T1', 1], ['Réalisé cumulé T2', 1], ['Réalisé cumulé T3', 1]], rows: rows, tot: tot, chk: null };
     } },
-    { id: 'r4', n: 'Budget par projet ou programme', pr: ['Entité publique', 'Projet / Programme'], fl: [], pdf: false, build: function (f, ctx) {
-      if (ctx === 'Projet / Programme') {
+    { id: 'r4', n: 'Budget par projet ou programme', pr: ['Entité publique'], fl: [], pdf: false, build: function (f, ctx) {
+      if (ctx === 'Entité publique') {
         var v = refPT(), rows = [];
         PT_COMPS.forEach(function (c) {
           var acts = v.acts.filter(function (a) { return compOf(a) === c.id; });
@@ -14452,7 +14411,7 @@ var EXEC_REC = [
       var tot2 = ['Total', sumF(cl, 'cons'), ARB.length ? rows2.reduce(function (s, r) { return s + (typeof r.c[2] === 'number' ? r.c[2] : 0); }, 0) : '—', '', ''];
       return { cols: [['Programme', 0], ['Demandé consolidé', 1], ['Arbitré', 1], ['Plafond', 1], ['Statut', 0]], rows: rows2, tot: tot2, chk: { label: 'Total consolidé (Collecte et consolidation)', a: tot2[1], b: cl.reduce(function (s, l) { return s + l.cons; }, 0) } };
     } },
-    { id: 'r5', n: 'Budget par source de financement', pr: ['Projet / Programme'], fl: [], pdf: false, build: function () {
+    { id: 'r5', n: 'Budget par source de financement', pr: ['Entité publique'], fl: [], pdf: false, build: function () {
       var v = refPT();
       var rows = SRC.map(function (s) {
         var fin = v.acts.reduce(function (t, a) { return t + (a.src[s.n] || 0); }, 0);
@@ -14462,14 +14421,14 @@ var EXEC_REC = [
       tot[3] = tot[1] - tot[2];
       return { cols: [['Source', 0], ['Plafond', 1], ['Financé dans le PTBA', 1], ['Disponible', 1], ['Utilisation', 1]], rows: rows, tot: tot, chk: { label: 'Coût du PTBA de référence', a: tot[2], b: ptTotal(v) } };
     } },
-    { id: 'r6', n: 'État des contributions', pr: ['Entité publique', 'Projet / Programme'], fl: ['st'], pdf: true, build: function (f, ctx) {
-      var c = ctx === 'Projet / Programme' ? camps.filter(function (x) { return x.code === 'CAMP-2026-02'; })[0] : C1();
+    { id: 'r6', n: 'État des contributions', pr: ['Entité publique'], fl: ['st'], pdf: true, build: function (f, ctx) {
+      var c = ctx === 'Entité publique' ? camps.filter(function (x) { return x.code === 'CAMP-2026-02'; })[0] : C1();
       var list = c.perims.filter(function (p) { return f.st === 'Tous les statuts' || p.st === f.st; });
       var rows = list.map(function (p) { return { c: [p.p, p.who || '—', p.st, p.amt] }; });
       var tot = ['Total', '', '', sumF(list, 'amt')];
       return { cols: [['Périmètre', 0], ['Contributeur', 0], ['Statut', 0], ['Montant demandé', 1]], rows: rows, tot: tot, chk: { label: c.code + ' — suivi de la collecte', a: tot[3], b: sumF(c.perims.filter(function (p) { return f.st === 'Tous les statuts' || p.st === f.st; }), 'amt') } };
     } },
-    { id: 'r7', n: 'État des arbitrages', pr: ['Entité publique'], fl: [], pdf: true, build: function () {
+    { id: 'r7', n: 'État des arbitrages', pr: ['__pub__'], fl: [], pdf: true, build: function () {
       var rows = ARB.map(function (a) {
         var p = ARBSAVED[a.c] ? ARBSAVED[a.c].prop : a.prop;
         return { c: [a.c + ' — ' + a.l, a.dem, p, p - a.dem, p === a.dem ? 'Maintenu' : (p === 0 ? 'Supprimé' : (p < a.dem ? 'Réduit' : 'Augmenté')), a.prio] };
@@ -14502,7 +14461,7 @@ var EXEC_REC = [
       var rows = REVS.map(function (rv) { return { c: [rv.code, rv.type, rv.motif, rv.by, rv.on, rrNet(rv), rv.st] }; });
       return { cols: [['Code', 0], ['Type', 0], ['Motif', 0], ['Auteur', 0], ['Date', 0], ['Variation nette', 1], ['Statut', 0]], rows: rows, tot: null, chk: null };
     } },
-    { id: 'r11', n: 'État d’exécution du PTBA', pr: ['Projet / Programme'], fl: ['per'], pdf: true, build: function (f) {
+    { id: 'r11', n: 'État d’exécution du PTBA', pr: ['Entité publique'], fl: ['per'], pdf: true, build: function (f) {
       var v = refPT(), n = perMonths(f.per);
       var rows = v.acts.map(function (a) {
         var cum = a.mo.slice(0, n).reduce(function (s, x) { return s + x; }, 0), cost = costOf(a);
@@ -14512,7 +14471,7 @@ var EXEC_REC = [
       tot[4] = pctf(tot[2] ? tot[3] / tot[2] : 0);
       return { cols: [['Activité', 0], ['CAT', 0], ['Coût annuel', 1], ['Prévu cumulé à fin de période', 1], ['Part du coût', 1]], rows: rows, tot: tot, chk: { label: 'Coût du PTBA de référence (version ' + v.v + ')', a: tot[2], b: ptTotal(v) } };
     } },
-    { id: 'r12', n: 'État des indicateurs de résultats', pr: ['Projet / Programme'], fl: ['per'], pdf: true, build: function (f) {
+    { id: 'r12', n: 'État des indicateurs de résultats', pr: ['Entité publique'], fl: ['per'], pdf: true, build: function (f) {
       var v = refPT(), q = perQ(f.per);
       var rows = v.acts.map(function (a) {
         var r = a.ind.real[q];
@@ -14528,7 +14487,7 @@ var EXEC_REC = [
   function verCount(b) { return b && b.code === 'BUD-2025-001' ? 3 : 2; }
   function verOptionsFor(ctx, b) {
     if (ctx === 'Entreprise') { var n = verCount(b), a = []; for (var k = n; k >= 1; k--) a.push(['v' + k, 'Version ' + k + (k === 1 ? ' — Initiale' : ' — Révisée') + (k === n ? ' (dernière)' : '')]); return a; }
-    if (ctx === 'Projet / Programme') return PT.versions.slice().sort(function (x, y) { return y.v - x.v; }).map(function (v, i) { return [String(v.v), 'Version ' + v.v + ' — ' + v.st + (i === 0 ? ' (dernière)' : '')]; });
+    if (ctx === 'Entité publique') return PT.versions.slice().sort(function (x, y) { return y.v - x.v; }).map(function (v, i) { return [String(v.v), 'Version ' + v.v + ' — ' + v.st + (i === 0 ? ' (dernière)' : '')]; });
     return [['cons', 'Version consolidée (dernière)']];
   }
   function verOptions(ctx) { return verOptionsFor(ctx, baseBud(ctx)); }
@@ -14556,7 +14515,7 @@ var EXEC_REC = [
         var ini = r.ini * fct * j, rev = r.rev * fct * j;
         r.ini = Math.round(ini); r.rev = Math.round(ini + (rev - ini) * t);
       });
-    } else if (ctx === 'Projet / Programme') { rpVerPT = String(ver); }
+    } else if (ctx === 'Entité publique') { rpVerPT = String(ver); }
     return function () { if (ctx === 'Entreprise') EXEC.forEach(function (r, i) { r.ini = saved[i][0]; r.rev = saved[i][1]; }); rpVerPT = null; };
   }
   function scenarioApply(ctx) { return scenarioApplyFor(ctx, baseBud(ctx), rpFil.ver); }
@@ -14576,7 +14535,7 @@ var EXEC_REC = [
     }).join('');
     var h = '<div class="rpbud-title">Paramètres de l’édition — à renseigner avant de consulter l’état</div><div class="rpbud-grid">';
     h += fld('Budget comparé aux réalisations', 'rp-p-bud', bopts);
-    h += fld('Version du budget', 'rp-p-ver', verOptions(ctx).map(function (o) { return opt(o[0], o[1], String(o[0]) === String(rpFil.ver)); }).join(''), ctx === 'Entité publique' ? 'Une seule version consolidée pour ce profil.' : 'Par défaut : la dernière version.');
+    h += fld('Version du budget', 'rp-p-ver', verOptions(ctx).map(function (o) { return opt(o[0], o[1], String(o[0]) === String(rpFil.ver)); }).join(''), ctx === '__pub__' ? 'Une seule version consolidée pour ce profil.' : 'Par défaut : la dernière version.');
     if (rep.fl.indexOf('per') >= 0) h += fld('Période des réalisations', 'rp-p-per', Object.keys(PER).map(function (k) { return opt(k, k, k === rpFil.per); }).join(''));
     if (rep.fl.indexOf('ent') >= 0) h += fld('Entité', 'rp-p-ent', allEnts().map(function (k) { return opt(k, k, k === rpFil.ent); }).join(''));
     if (rep.fl.indexOf('st') >= 0) h += fld('Statut', 'rp-p-st', ['Tous les statuts', 'Non démarrée', 'Brouillon', 'Soumise', 'Acceptée', 'Retournée'].map(function (k) { return opt(k, k, k === rpFil.st); }).join(''));
@@ -15357,10 +15316,9 @@ var EXEC_REC = [
   (function () { var b = document.getElementById('crg-ddl'); if (b) b.addEventListener('click', function () { var t = document.getElementById('crg-dt').textContent; var html = '<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>' + sbXml(t) + '</title><style>body{font-family:Arial,sans-serif;margin:24px}table{border-collapse:collapse;width:100%}td{border-bottom:1px solid #ccc;padding:5px 8px}.card{border:1px solid #999;padding:14px 18px;max-width:760px;margin:0 auto}</style></head><body>' + document.getElementById('crg-db').innerHTML + '</body></html>'; sbDl(sbSlug(t) + '.html', 'text/html;charset=utf-8', html); }); })();
   /* ---------- Régime d'exécution et modules : le menu est calculé à partir de la configuration ---------- */
   var REGIMES = { importe: 'Suivi importé', projet: 'Circuit projet bailleur', 'public': 'Circuit public classique' };
-  var REG_NAMES = { ent: 'Entreprise', pub: 'Entité publique', prj: 'Projet / Programme' };
+  var REG_NAMES = { ent: 'Entreprise', prj: 'Entité publique' };
   var REG = {
     ent: { regime: 'importe', mods: { treso: true, cadm: false, pluri: true, multi: false, sync: true } },
-    pub: { regime: 'public', mods: { treso: true, cadm: true, pluri: true, multi: false, sync: true } },
     prj: { regime: 'projet', mods: { treso: true, cadm: true, pluri: true, multi: true, sync: true } }
   };
   window.__sbReg = REG;
@@ -17486,38 +17444,38 @@ var EXEC_REC = [
     return { cols: [[label, 0], ['Crédit révisé', 1], ['Engagements', 1], ['Liquidations', 1], ['Paiements', 1], ['Disponible', 1], ['Taux d’engagement', 1], ['Taux de réalisation', 1], ['Taux de paiement', 1]], rows: rows, tot: ['Total', T.c, T.e, T.l, T.p, T.c - T.e - T.r, pctf(rt0(T.e, T.c)), pctf(rt0(T.l, T.c)), pctf(rt0(T.p, T.c))], chk: null, note: bNote() };
   }
   REPORTS.push(
-    { id: 'b1', n: 'Reporting bailleur — exécution par composante', pr: ['Projet / Programme'], fl: [], pdf: true, build: function () { return bGroup('Composante', function (l) { return 'Composante ' + l.comp.slice(1) + ' — ' + CAD.comps[l.comp]; }); } },
-    { id: 'b2', n: 'Reporting bailleur — exécution par catégorie de dépenses', pr: ['Projet / Programme'], fl: [], pdf: true, build: function () { return bGroup('Catégorie de dépenses', function (l) { return l.cat; }); } },
-    { id: 'b3', n: 'Reporting bailleur — état par source de financement', pr: ['Projet / Programme'], fl: [], pdf: true, build: function () { return bGroup('Source de financement', function (l) { return l.srcLib + ' (' + l.src + ')'; }); } },
-    { id: 'b4', n: 'Reporting bailleur — consommation du financement', pr: ['Projet / Programme'], fl: [], pdf: true, build: function () {
+    { id: 'b1', n: 'Reporting bailleur — exécution par composante', pr: ['Entité publique'], fl: [], pdf: true, build: function () { return bGroup('Composante', function (l) { return 'Composante ' + l.comp.slice(1) + ' — ' + CAD.comps[l.comp]; }); } },
+    { id: 'b2', n: 'Reporting bailleur — exécution par catégorie de dépenses', pr: ['Entité publique'], fl: [], pdf: true, build: function () { return bGroup('Catégorie de dépenses', function (l) { return l.cat; }); } },
+    { id: 'b3', n: 'Reporting bailleur — état par source de financement', pr: ['Entité publique'], fl: [], pdf: true, build: function () { return bGroup('Source de financement', function (l) { return l.srcLib + ' (' + l.src + ')'; }); } },
+    { id: 'b4', n: 'Reporting bailleur — consommation du financement', pr: ['Entité publique'], fl: [], pdf: true, build: function () {
       var L = cadLines(2), T = { c: 0, p: 0, f: 0 };
       var rows = CAD.src.map(function (s) { var g = L.filter(function (l) { return l.src === s.code; }), c = sumK(g, 'cred'), p = sumK(g, 'pay'), f = CDF.items.filter(function (d) { return d.src === s.code && d.st === 'Payée'; }).reduce(function (a, d) { return a + d.mtAcc; }, 0); T.c += c; T.p += p; T.f += f; return { c: [s.lib + ' (' + s.code + ')', c, p, c - p, pctf(rt0(p, c)), f] }; });
       return { cols: [['Source', 0], ['Financement disponible', 1], ['Dépenses financées (payées)', 1], ['Financement restant', 1], ['Taux de consommation du financement', 1], ['Fonds reçus du bailleur', 1]], rows: rows, tot: ['Total', T.c, T.p, T.c - T.p, pctf(rt0(T.p, T.c)), T.f], chk: null, note: 'Taux de consommation = dépenses financées ÷ financement disponible. ' + bNote() };
     } },
-    { id: 'b5', n: 'Reporting bailleur — engagements non encore payés', pr: ['Projet / Programme'], fl: [], pdf: true, build: function () {
+    { id: 'b5', n: 'Reporting bailleur — engagements non encore payés', pr: ['Entité publique'], fl: [], pdf: true, build: function () {
       var L = cadLines(2), T = { e: 0, p: 0 };
       var rows = L.map(function (l) { return { v: l.eng - l.pay, c: [l.code + ' — ' + l.lib, l.srcLib, l.eng, l.pay, l.eng - l.pay] }; }).sort(function (a, b) { return b.v - a.v; }); rows.forEach(function (r) { T.e += r.c[2]; T.p += r.c[3]; });
       return { cols: [['Ligne', 0], ['Source', 0], ['Engagements', 1], ['Paiements', 1], ['Engagés non payés', 1]], rows: rows, tot: ['Total', '', T.e, T.p, T.e - T.p], chk: null, note: bNote() };
     } },
-    { id: 'b6', n: 'Reporting bailleur — décaissements prévisionnels et réalisés', pr: ['Projet / Programme'], fl: [], pdf: true, build: function () {
+    { id: 'b6', n: 'Reporting bailleur — décaissements prévisionnels et réalisés', pr: ['Entité publique'], fl: [], pdf: true, build: function () {
       var up = parseInt(CPD.par.arret.slice(5, 7), 10), o = pdcSums(function (l) { return l.srcLib + ' (' + l.src + ')'; }, up), T = { p: 0, r: 0 };
       var rows = Object.keys(o).map(function (k) { T.p += o[k].p; T.r += o[k].r; return { c: [k, o[k].p, o[k].r, o[k].r - o[k].p, pctf(rt0(o[k].r, o[k].p))] }; });
       return { cols: [['Source', 0], ['Décaissements prévus', 1], ['Décaissements réalisés', 1], ['Écart de décaissement', 1], ['Réalisé / prévu', 1]], rows: rows, tot: ['Total', T.p, T.r, T.r - T.p, pctf(rt0(T.r, T.p))], chk: null, note: 'Plan version ' + CPD.ver + ', arrêté au ' + isoToFr(CPD.par.arret) + '. Écart de décaissement = réalisés − prévus.' };
     } },
-    { id: 'b7', n: 'Reporting bailleur — état des DRF et DPD', pr: ['Projet / Programme'], fl: [], pdf: true, build: function () {
+    { id: 'b7', n: 'Reporting bailleur — état des DRF et DPD', pr: ['Entité publique'], fl: [], pdf: true, build: function () {
       var T = { d: 0, a: 0 }, rows = CDF.items.map(function (d) { T.d += d.mt; T.a += d.mtAcc; return { c: [d.id, d.type === 'DPD' ? 'Paiement direct' : 'Retrait de fonds', dfoSrc(d.src).lib, d.type === 'DPD' ? d.fourn : d.per, d.st, d.mt, d.mtAcc, d.dsoum ? isoToFr(d.dsoum) : '—'] }; });
       return { cols: [['N°', 0], ['Type', 0], ['Source', 0], ['Fournisseur ou période', 0], ['Statut', 0], ['Montant demandé', 1], ['Montant accepté', 1], ['Soumise le', 0]], rows: rows, tot: ['Total', '', '', '', '', T.d, T.a, ''], chk: null, note: 'Demandes préparées, soumises, acceptées, rejetées et payées.' };
     } },
-    { id: 'b8', n: 'Reporting bailleur — comparatif PTBA et réalisations', pr: ['Projet / Programme'], fl: [], pdf: true, build: function () {
+    { id: 'b8', n: 'Reporting bailleur — comparatif PTBA et réalisations', pr: ['Entité publique'], fl: [], pdf: true, build: function () {
       var L = cadLines(2), ini = {}; CAD.lines.forEach(function (l) { ini[l.code] = l.ini; }); var T = { i: 0, c: 0, q: 0 };
       var rows = L.map(function (l) { T.i += ini[l.code]; T.c += l.cred; T.q += l.liq; return { c: [l.code + ' — ' + l.lib, ini[l.code], l.cred, l.liq, l.liq - l.cred, pctf(rt0(l.liq, l.cred))] }; });
       return { cols: [['Ligne', 0], ['Budget initial', 1], ['Budget révisé (PTBA)', 1], ['Réalisations', 1], ['Écart budgétaire', 1], ['Taux de réalisation', 1]], rows: rows, tot: ['Total', T.i, T.c, T.q, T.q - T.c, pctf(rt0(T.q, T.c))], chk: null, note: 'Écart budgétaire = réalisations − budget prévisionnel. ' + bNote() };
     } },
-    { id: 'b9', n: 'Reporting bailleur — révisions budgétaires', pr: ['Projet / Programme'], fl: [], pdf: true, build: function () {
+    { id: 'b9', n: 'Reporting bailleur — révisions budgétaires', pr: ['Entité publique'], fl: [], pdf: true, build: function () {
       var rows = CAD.mov.map(function (x) { return { c: [x.id, x.type, x.date, (x.from ? x.from + ' → ' : '') + x.to, x.amt, x.auth, x.ano, x.st] }; });
       return { cols: [['N°', 0], ['Type', 0], ['Date', 0], ['Lignes', 0], ['Montant', 1], ['Autorité', 0], ['Non-objection', 0], ['Statut', 0]], rows: rows, tot: null, chk: null, note: 'Seules les révisions approuvées entrent dans le budget révisé.' };
     } },
-    { id: 'b10', n: 'Reporting bailleur — contributions nationales', pr: ['Projet / Programme'], fl: [], pdf: true, build: function () {
+    { id: 'b10', n: 'Reporting bailleur — contributions nationales', pr: ['Entité publique'], fl: [], pdf: true, build: function () {
       var L = cadLines(2).filter(function (l) { return cadSrcOf(l.code).dev === 'MGA'; }), T = { c: 0, e: 0, p: 0 };
       var rows = L.map(function (l) { T.c += l.cred; T.e += l.eng; T.p += l.pay; return { c: [l.code + ' — ' + l.lib, l.srcLib, l.cred, l.eng, l.pay, pctf(rt0(l.pay, l.cred))] }; });
       return { cols: [['Ligne', 0], ['Contribution', 0], ['Crédit révisé', 1], ['Engagements', 1], ['Paiements', 1], ['Taux de paiement', 1]], rows: rows, tot: ['Total', '', T.c, T.e, T.p, pctf(rt0(T.p, T.c))], chk: null, note: 'Contrepartie nationale, TVA et droits et taxes à l’importation.' };
@@ -17788,41 +17746,41 @@ var EXEC_REC = [
   /* ----- États d'exécution du profil Entité publique ----- */
   function pubRate(a, b) { return b ? a / b : 0; }
   REPORTS.push(
-    { id: 'p1', n: 'Situation des crédits (ouverts, engagés, disponibles)', pr: ['Entité publique'], fl: [], pdf: true, build: function () {
+    { id: 'p1', n: 'Situation des crédits (ouverts, engagés, disponibles)', pr: ['__pub__'], fl: [], pdf: true, build: function () {
       var L = pubCalc(), T = { i: 0, r: 0, o: 0, e: 0, x: 0, d: 0 };
       var rows = Object.keys(CPB.progs).map(function (p) { var g = L.filter(function (l) { return l.prog === p; }), v = { i: sumK(g, 'ouv0'), r: sumK(g, 'rect'), o: sumK(g, 'ouv'), e: sumK(g, 'e'), x: sumK(g, 'r'), d: sumK(g, 'dispo') }; Object.keys(v).forEach(function (k) { T[k] += v[k]; }); return { c: [p + ' — ' + CPB.progs[p], v.i, v.r, v.o, v.e, v.x, v.d, pctf(pubRate(v.e, v.o))] }; });
       return { cols: [['Programme', 0], ['Crédits initiaux', 1], ['Rectificatifs', 1], ['Crédits ouverts', 1], ['Engagés', 1], ['Réservés', 1], ['Disponibles', 1], ['Taux d’engagement', 1]], rows: rows, tot: ['Total', T.i, T.r, T.o, T.e, T.x, T.d, pctf(pubRate(T.e, T.o))], chk: null, note: 'Budget d’exécution : ' + CPB.label + '.' };
     } },
-    { id: 'p2', n: 'État d’exécution par nature économique', pr: ['Entité publique'], fl: [], pdf: true, build: function () {
+    { id: 'p2', n: 'État d’exécution par nature économique', pr: ['__pub__'], fl: [], pdf: true, build: function () {
       var L = pubCalc(), T = { o: 0, e: 0, l: 0, m: 0, p: 0 }, key = function (l) { return l.cpt + ' · ' + l.lib; };
       var rows = uniq(L.map(key)).map(function (k) { var g = L.filter(function (l) { return key(l) === k; }), v = { o: sumK(g, 'ouv'), e: sumK(g, 'e'), l: sumK(g, 'l'), m: sumK(g, 'o'), p: sumK(g, 'p') }; Object.keys(v).forEach(function (z) { T[z] += v[z]; }); return { c: [k, v.o, v.e, v.l, v.m, v.p, pctf(pubRate(v.e, v.o)), pctf(pubRate(v.p, v.o))] }; });
       return { cols: [['Compte et nature', 0], ['Crédits ouverts', 1], ['Engagés', 1], ['Liquidés', 1], ['Mandatés', 1], ['Payés', 1], ['Taux d’engagement', 1], ['Taux de paiement', 1]], rows: rows, tot: ['Total', T.o, T.e, T.l, T.m, T.p, pctf(pubRate(T.e, T.o)), pctf(pubRate(T.p, T.o))], chk: null, note: 'Budget d’exécution : ' + CPB.label + '.' };
     } },
-    { id: 'p3', n: 'État des liquidations', pr: ['Entité publique'], fl: [], pdf: true, build: function () {
+    { id: 'p3', n: 'État des liquidations', pr: ['__pub__'], fl: [], pdf: true, build: function () {
       var D = CPB.docs.filter(function (d) { return PUB_RANK[d.st] >= 3; }), rows = D.map(function (d) { return { c: [d.id, d.tiers, pubShort(pubLine(d.ligne)), d.fac, PUB_ST[d.st][0], d.mt] }; });
       return { cols: [['Engagement', 0], ['Tiers', 0], ['Imputation', 0], ['Facture', 0], ['Étape', 0], ['Montant liquidé', 1]], rows: rows, tot: ['Total', '', '', '', '', sumK(D, 'mt')], chk: null, note: 'Dossiers liquidés, ordonnancés ou payés du circuit.' };
     } },
-    { id: 'p4', n: 'État des ordonnancements', pr: ['Entité publique'], fl: [], pdf: true, build: function () {
+    { id: 'p4', n: 'État des ordonnancements', pr: ['__pub__'], fl: [], pdf: true, build: function () {
       var D = CPB.docs.filter(function (d) { return PUB_RANK[d.st] >= 4; }), rows = D.map(function (d) { return { c: [d.mandat, d.id, d.tiers, pubShort(pubLine(d.ligne)), PUB_ST[d.st][0], d.mt] }; });
       return { cols: [['Mandat', 0], ['Engagement', 0], ['Tiers', 0], ['Imputation', 0], ['Étape', 0], ['Montant mandaté', 1]], rows: rows, tot: ['Total', '', '', '', '', sumK(D, 'mt')], chk: null, note: 'Mandats émis, en attente de paiement ou payés.' };
     } },
-    { id: 'p5', n: 'État des paiements', pr: ['Entité publique'], fl: [], pdf: true, build: function () {
+    { id: 'p5', n: 'État des paiements', pr: ['__pub__'], fl: [], pdf: true, build: function () {
       var D = CPB.docs.filter(function (d) { return d.st === 'paye'; }), rows = D.map(function (d) { return { c: [d.lot, d.mandat, d.tiers, d.mode, d.mt] }; });
       return { cols: [['Lot Soft e-Payment', 0], ['Mandat', 0], ['Bénéficiaire', 0], ['Mode', 0], ['Montant payé', 1]], rows: rows, tot: ['Total', '', '', '', sumK(D, 'mt')], chk: null, note: '' };
     } },
-    { id: 'p6', n: 'État des recettes prévues et recouvrées', pr: ['Entité publique'], fl: [], pdf: true, build: function () {
+    { id: 'p6', n: 'État des recettes prévues et recouvrées', pr: ['__pub__'], fl: [], pdf: true, build: function () {
       var R = pubRec(), T = { p: 0, e: 0, r: 0 }, rows = R.map(function (x) { T.p += x[1]; T.e += x[2]; T.r += x[3]; return { c: [x[0], x[1], x[2], x[3], x[2] - x[3], pctf(pubRate(x[3], x[1]))] }; });
       return { cols: [['Source', 0], ['Prévisions', 1], ['Titres émis', 1], ['Recouvré', 1], ['Restes à recouvrer', 1], ['Taux de recouvrement', 1]], rows: rows, tot: ['Total', T.p, T.e, T.r, T.e - T.r, pctf(pubRate(T.r, T.p))], chk: null, note: 'Prévision, titre émis, prise en charge puis recouvrement.' };
     } },
-    { id: 'p7', n: 'État des virements et transferts de crédits', pr: ['Entité publique'], fl: [], pdf: true, build: function () {
+    { id: 'p7', n: 'État des virements et transferts de crédits', pr: ['__pub__'], fl: [], pdf: true, build: function () {
       var rows = CPB.rect.map(function (x) { return { c: [x.id, x.type, (x.from ? x.from : '—') + ' → ' + (x.to || '—'), x.acte + ' ' + x.ref, isoToFr(x.date), x.st, x.mt] }; });
       return { cols: [['N°', 0], ['Type', 0], ['Lignes', 0], ['Acte', 0], ['Date', 0], ['Statut', 0], ['Montant', 1]], rows: rows, tot: null, chk: null, note: 'Seules les opérations validées modifient les crédits disponibles.' };
     } },
-    { id: 'p8', n: 'État de consommation des crédits', pr: ['Entité publique'], fl: [], pdf: true, build: function () {
+    { id: 'p8', n: 'État de consommation des crédits', pr: ['__pub__'], fl: [], pdf: true, build: function () {
       var L = pubCalc(), T = { o: 0, e: 0, m: 0, p: 0 }, rows = L.map(function (l) { T.o += l.ouv; T.e += l.e; T.m += l.o; T.p += l.p; var tx = pubRate(l.e, l.ouv); return { c: [l.act + ' · ' + l.lib, l.ouv, l.e, l.o, l.p, pctf(tx), pctf(pubRate(l.o, l.ouv)), pctf(pubRate(l.p, l.ouv)), tx >= 0.9 ? 'Alerte ≥ 90 %' : 'Normal'] }; });
       return { cols: [['Activité', 0], ['Crédits ouverts', 1], ['Engagés', 1], ['Mandatés', 1], ['Payés', 1], ['Taux d’engagement', 1], ['Taux de mandatement', 1], ['Taux de paiement', 1], ['Signal', 0]], rows: rows, tot: ['Total', T.o, T.e, T.m, T.p, pctf(pubRate(T.e, T.o)), pctf(pubRate(T.m, T.o)), pctf(pubRate(T.p, T.o)), ''], chk: null, note: 'Alerte au-delà de 90 % de crédits engagés.' };
     } },
-    { id: 'p9', n: 'Plan d’engagement et engagements réalisés', pr: ['Entité publique'], fl: [], pdf: true, build: function () {
+    { id: 'p9', n: 'Plan d’engagement et engagements réalisés', pr: ['__pub__'], fl: [], pdf: true, build: function () {
       var up = parseInt(CPB.pepPar.arret.slice(5, 7), 10), L = pubCalc(), plan = pepPlan(), real = pepReal(), T = { p: 0, r: 0 };
       var rows = L.map(function (l) { var p = 0, r = 0; for (var m = 1; m <= up; m++) { p += plan[l.id][m]; r += real[l.id][m]; } T.p += p; T.r += r; return { c: [l.act + ' · ' + l.lib, p, r, r - p, pctf(pubRate(r, p)), p && r < 0.8 * p ? 'Retard' : (p && r > 1.2 * p ? 'Dépassement' : 'Conforme')] }; });
       return { cols: [['Activité', 0], ['Programmé', 1], ['Engagé', 1], ['Écart', 1], ['Engagé / programmé', 1], ['Signal', 0]], rows: rows, tot: ['Total', T.p, T.r, T.r - T.p, pctf(pubRate(T.r, T.p)), ''], chk: null, note: 'Arrêté au ' + isoToFr(CPB.pepPar.arret) + ' · plan version ' + (CPB.peadj.length + 1) + '.' };
@@ -18188,7 +18146,7 @@ var EXEC_REC = [
   });
   document.getElementById('pdf-sync-b').addEventListener('click', function () { if (!PED) return; var r = pfinSync(); pfinSyncMsg(r, true); pfinRender(); });
   document.getElementById('pad-exp').addEventListener('click', function () { cadExport('Plan de financement (PAD)', 'Excel (.xlsx)', CAD.padOut.fil, CAD.padOut.n, 'pad-msg', 'plan-de-financement-pad'); });
-  REPORTS.push({ id: 'pad1', n: 'Plan de financement (PAD)', pr: ['Projet / Programme'], fl: [], pdf: true, build: function () {
+  REPORTS.push({ id: 'pad1', n: 'Plan de financement (PAD)', pr: ['Entité publique'], fl: [], pdf: true, build: function () {
     var Y = CPAD.years, tY = Y.map(function () { return 0; }), rows = CPAD.comps.map(function (cp) { var r = padComp(cp.code); r.forEach(function (v, i) { tY[i] += v; }); return { c: ['Composante ' + cp.code.slice(1) + ' — ' + cp.lib].concat(r, [r.reduce(function (a, v) { return a + v; }, 0)]) }; });
     return { cols: [['Composante', 0]].concat(Y.map(function (y) { return [String(y), 1]; }), [['Total', 1]]), rows: rows, tot: ['Total du projet'].concat(tY, [tY.reduce(function (a, v) { return a + v; }, 0)]), chk: null, note: CPAD.code + ' · version ' + CPAD.ver + ' · approuvé le ' + CPAD.approuve + ' · référentiel non modifiable directement.' };
   } });
@@ -18457,7 +18415,7 @@ var EXEC_REC = [
 
   /* ---------- Comparaison de versions ---------- */
   var VC = { prof: 'Entreprise', bud: null, a: null, b: null, grp: 'ligne', gen: false, out: null };
-  var VC_GRP = { 'Entreprise': [['ligne', 'Par ligne'], ['rub', 'Par rubrique'], ['ent', 'Par entité']], 'Projet / Programme': [['act', 'Par activité'], ['comp', 'Par composante']], 'Entité publique': [] };
+  var VC_GRP = { 'Entreprise': [['ligne', 'Par ligne'], ['rub', 'Par rubrique'], ['ent', 'Par entité']], 'Entité publique': [['act', 'Par activité'], ['comp', 'Par composante']] };
   function vcBudgets(prof) { return (BUDGETS || []).filter(function (b) { return b.prof === prof; }); }
   function vcBud() { return budByCode(VC.bud) || refBud(VC.prof); }
   function vcPickDefaults() { var o = verOptionsFor(VC.prof, vcBud()); VC.b = o[0][0]; VC.a = (o[1] || o[0])[0]; }
@@ -18683,13 +18641,13 @@ var EXEC_REC = [
         else if (ratio >= t.w) out.push({ k: 'warn', b: 'Alerte seuil', m: g.label + ' à ' + pctf(ratio) + ' du budget révisé' });
       });
     }
-    if ((prof === 'Tous les profils' || prof === 'Entité publique') && ARB.length) {
+    if ((prof === 'Tous les profils' || prof === '__pub__') && ARB.length) {
       uniq(ARB.map(function (a) { return a.prog; })).forEach(function (g) {
         var tot = ARB.filter(function (a) { return a.prog === g; }).reduce(function (s, a) { return s + a.prop; }, 0);
         if (PLAFP[g] && tot > PLAFP[g]) out.push({ k: 'ko', b: 'Plafond', m: g + ' dépasse son plafond de ' + fmt(tot - PLAFP[g]) + ' MGA' });
       });
     }
-    if (prof === 'Tous les profils' || prof === 'Projet / Programme') {
+    if (prof === 'Tous les profils' || prof === 'Entité publique') {
       var r = ptChecks(ptCur());
       if (r.errs.length) out.push({ k: 'ko', b: 'PTBA', m: 'PTBA version ' + PT.sel + ' : ' + pl(r.errs.length, 'erreur') + ' de contrôle à corriger' });
     }
@@ -18713,7 +18671,7 @@ var EXEC_REC = [
     k.innerHTML = '';
     var T = { rev: 0, real: 0, avail: 0 };
     EXEC.forEach(function (r) { var m = metrics(r, fa); T.rev += r.rev; T.real += m.real; T.avail += m.avail; });
-    if (prof === 'Entité publique') {
+    if (prof === '__pub__') {
       if (!snap) buildSnap();
       var c1 = C1();
       var recv = c1.perims.filter(function (p) { return p.st === 'Soumise' || p.st === 'Acceptée'; }).length;
@@ -18723,7 +18681,7 @@ var EXEC_REC = [
       k.appendChild(kpiCard('Total consolidé', fmt(cons), 'MGA · contributions acceptées'));
       k.appendChild(kpiCard('Total arbitré', ARB.length ? fmt(arbT) : '—', ARB.length ? 'Enveloppe : ' + fmt(envelope()) : 'Arbitrage non démarré'));
       k.appendChild(kpiCard('Budget final', FINAL.ver ? 'Version ' + FINAL.ver : 'Non généré', FINAL.status || 'En attente d’arbitrage'));
-    } else if (prof === 'Projet / Programme') {
+    } else if (prof === 'Entité publique') {
       var v = refPT();
       var q = perQ(perKey);
       var att = v.acts.filter(function (a) { return a.ind.real[q] != null && a.ind.cible; }).map(function (a) { return a.ind.real[q] / a.ind.cible; });
@@ -18769,7 +18727,7 @@ var EXEC_REC = [
         row.appendChild(s1); row.appendChild(tk); row.appendChild(s2); bb.appendChild(row);
       });
     } else {
-      var h = document.createElement('div'); h.className = 'hint'; h.textContent = prof === 'Entité publique' ? 'Les plafonds par programme sont détaillés dans Arbitrage.' : 'Les indicateurs de résultats sont détaillés dans PTBA et dans les rapports du profil.';
+      var h = document.createElement('div'); h.className = 'hint'; h.textContent = prof === '__pub__' ? 'Les plafonds par programme sont détaillés dans Arbitrage.' : 'Les indicateurs de résultats sont détaillés dans PTBA et dans les rapports du profil.';
       bb.appendChild(h);
     }
     var ab = document.getElementById('db-alerts');
@@ -18785,8 +18743,8 @@ var EXEC_REC = [
     pend.forEach(function (b) { if (isPending(b)) tasks.push({ p: b.prof, t: 'Valider « ' + b.lib + ' »', s: stageText(b), go: 'valid' }); });
     camps.filter(function (c) { return c.st === 'En collecte'; }).forEach(function (c) { tasks.push({ p: c.prof, t: 'Clôturer la collecte — ' + c.lib, s: 'Échéance ' + c.close, go: 'camp' }); });
     REVS.filter(function (r) { return r.st === 'Brouillon' || r.st === 'En validation'; }).forEach(function (r) { tasks.push({ p: 'Entreprise', t: (r.st === 'Brouillon' ? 'Compléter' : 'Valider') + ' la révision ' + r.code, s: r.type, go: 'revis' }); });
-    PT.versions.filter(function (x) { return x.st === 'En préparation' || x.st === 'En approbation'; }).forEach(function (x) { tasks.push({ p: 'Projet / Programme', t: 'PTBA version ' + x.v + ' : ' + x.st.toLowerCase(), s: 'P178701', go: 'ptba' }); });
-    if (ARB.length && FINAL.status !== 'En validation') tasks.push({ p: 'Entité publique', t: 'Finaliser l’arbitrage et le budget final', s: 'BUD-2027-001', go: 'arb' });
+    PT.versions.filter(function (x) { return x.st === 'En préparation' || x.st === 'En approbation'; }).forEach(function (x) { tasks.push({ p: 'Entité publique', t: 'PTBA version ' + x.v + ' : ' + x.st.toLowerCase(), s: 'P178701', go: 'ptba' }); });
+    if (ARB.length && FINAL.status !== 'En validation') tasks.push({ p: '__pub__', t: 'Finaliser l’arbitrage et le budget final', s: 'BUD-2027-001', go: 'arb' });
     var tb = document.getElementById('db-tasks');
     tb.innerHTML = '';
     var mine = tasks.filter(function (x) { return allowed.indexOf(x.p) >= 0 && (prof === 'Tous les profils' || x.p === prof); });
@@ -18812,7 +18770,7 @@ var EXEC_REC = [
   renderDash();
 
   /* ---------- Droits, séparation des responsabilités et audit (SB-13) ---------- */
-  var PROFS3 = ['Entreprise', 'Entité publique', 'Projet / Programme'];
+  var PROFS3 = ['Entreprise', 'Entité publique'];
   var ACTIONS = ['Consultation', 'Création', 'Modification', 'Soumission', 'Validation', 'Approbation', 'Import', 'Export', 'Administration'];
   var ROLES2 = ['Lecteur', 'Préparateur', 'Contrôleur', 'Valideur', 'Administrateur'];
   var RM = {};
@@ -18825,10 +18783,10 @@ var EXEC_REC = [
   grant('Administrateur', ACTIONS.slice());
   var USERS = [
     { n: 'Super Administrateur', roles: ['Administrateur'], profs: PROFS3.slice(), ent: 'Toutes les entités', proj: 'Tous les projets', act: true },
-    { n: 'Hery Rasoanaivo', roles: ['Préparateur', 'Valideur'], profs: ['Entreprise', 'Entité publique'], ent: 'Toutes les entités', proj: 'Tous les projets', act: true },
-    { n: 'RANDIMBIARISON Maminirina', roles: ['Préparateur'], profs: ['Projet / Programme'], ent: 'Toutes les entités', proj: 'P178701', act: true },
+    { n: 'Hery Rasoanaivo', roles: ['Préparateur', 'Valideur'], profs: ['Entreprise'], ent: 'Toutes les entités', proj: 'Tous les projets', act: true },
+    { n: 'RANDIMBIARISON Maminirina', roles: ['Préparateur'], profs: ['Entité publique'], ent: 'Toutes les entités', proj: 'P178701', act: true },
     { n: 'RASOARIMALALA Voahangy Lalao', roles: ['Contrôleur'], profs: ['Entreprise'], ent: 'IT & Digital', proj: 'Tous les projets', act: true },
-    { n: 'RAKOTO Hanta', roles: ['Valideur'], profs: ['Entreprise', 'Entité publique'], ent: 'Toutes les entités', proj: 'Tous les projets', act: true },
+    { n: 'RAKOTO Hanta', roles: ['Valideur'], profs: ['Entreprise'], ent: 'Toutes les entités', proj: 'Tous les projets', act: true },
     { n: 'ANDRIA Tiana', roles: ['Valideur'], profs: PROFS3.slice(), ent: 'Toutes les entités', proj: 'Tous les projets', act: true },
     { n: 'RABE Solofo', roles: ['Lecteur'], profs: ['Entité publique'], ent: 'Toutes les entités', proj: 'Tous les projets', act: true }
   ];
@@ -18839,7 +18797,7 @@ var EXEC_REC = [
     { id: 'S4', t: 'Un même utilisateur ne peut pas cumuler les rôles Préparateur et Valideur', sev: 'Avertissement', act: true, enf: 'Détectée dans les conflits de droits' }
   ];
   var EXC = [];
-  /* Rôles du profil Projet / Programme : jeu de droits propre, échangé avec le jeu générique selon le profil actif */
+  /* Rôles du profil Entité publique : jeu de droits propre, échangé avec le jeu générique selon le profil actif */
   var PRJM = false, SEPACT = ['Validation', 'Approbation'], ADMACT = 'Administration', ACTDEF = 'Validation', PREPK = ['Création', 'Modification', 'Soumission'], VALK = ['Validation', 'Approbation'];
   var RIGHTS0 = { ROLES2: ROLES2, RM: RM, ACTIONS: ACTIONS, USERS: USERS, SEPR: SEPR };
   var PRJ_ACTIONS = ['Consulter', 'Préparer ou réviser les plans', 'Valider les plans', 'Soumettre au bailleur', 'Saisir ou synchroniser les écritures', 'Gérer les avances et justifications', 'Clôturer l’exercice', 'Gérer les taux et devises', 'Gérer le plan analytique', 'Voir tous les sites', 'Exporter', 'Administrer'];
@@ -18857,7 +18815,7 @@ var EXEC_REC = [
     g('Bailleur', ['Consulter']);
     g('Administrateur', PRJ_ACTIONS.slice());
   })();
-  function pjU(n, r, site, proj) { return { n: n, roles: r, profs: ['Projet / Programme'], ent: 'Toutes les entités', site: site || 'Tous les sites', proj: proj || 'P178701', act: true }; }
+  function pjU(n, r, site, proj) { return { n: n, roles: r, profs: ['Entité publique'], ent: 'Toutes les entités', site: site || 'Tous les sites', proj: proj || 'P178701', act: true }; }
   var PRJ_USERS = [pjU('Super Administrateur', ['Administrateur'], null, 'Tous les projets'), pjU('ANDRIA Tiana', ['Coordonnateur']), pjU('RANDIMBIARISON Maminirina', ['RAF']), pjU('RASOARIMALALA Voahangy Lalao', ['Comptable']), pjU('RAKOTO Hanta', ['Suivi-évaluation']), pjU('RABE Solofo', ['Passation des marchés']), pjU('RAKOTONDRAVAO Jean', ['Chef d’antenne'], 'TOL'), pjU('RASOLOFO Miora', ['Chef d’antenne'], 'FIA'), pjU('RAZAFY Lova', ['Contrôleur interne']), pjU('Représentant du bailleur', ['Bailleur'])];
   var PRJ_SEPR = [
     { id: 'S1', t: 'Celui qui prépare ou révise un plan ne peut pas le valider', sev: 'Bloquant', act: true, enf: 'Appliquée à la validation des plans et des révisions' },
@@ -18873,7 +18831,7 @@ var EXEC_REC = [
   }
   var AUDITX = [
     { on: '12/05/2026 10:00', by: 'RAKOTO Hanta', act: 'Validation', obj: 'Budget BUD-2026-001', det: 'Budget approuvé : version de référence', prof: 'Entreprise', fin: true, amt: 4850000000 },
-    { on: '20/05/2026 15:12', by: 'RANDIMBIARISON Maminirina', act: 'Création', obj: 'Budget BUD-2026-004', det: 'Budget créé (profil Projet / Programme)', prof: 'Projet / Programme', fin: false, amt: null },
+    { on: '20/05/2026 15:12', by: 'RANDIMBIARISON Maminirina', act: 'Création', obj: 'Budget BUD-2026-004', det: 'Budget créé (profil Entité publique)', prof: 'Entité publique', fin: false, amt: null },
     { on: '03/06/2026 09:40', by: 'ANDRIA Tiana', act: 'Rejet / retour', obj: 'Budget BUD-2026-006', det: 'Budget rejeté : dépassement de l’enveloppe de la direction', prof: 'Entreprise', fin: true, amt: 298000000 },
     { on: '18/09/2026 14:02', by: 'RABE Solofo', act: 'Tentative refusée', obj: 'Budget BUD-2026-002', det: 'Tentative de validation sans droit de validation (accès direct par adresse)', prof: 'Entreprise', fin: false, amt: null }
   ];
@@ -20167,18 +20125,18 @@ var EXEC_REC = [
   function repByName(n) { return REPORTS.filter(function (r) { return r.n === n; })[0]; }
   function collectEvents() {
     var ev = [];
-    function add(on, by, text, obj, prof, o) { ev.push({ ts: parseTs(on), on: on, by: by, act: actOf(text, o && o.def), obj: obj, det: text, prof: prof, fin: !!(o && o.fin), amt: o && o.amt != null ? o.amt : null }); }
+    function add(on, by, text, obj, prof, o) { if (prof === '__pub__') return; ev.push({ ts: parseTs(on), on: on, by: by, act: actOf(text, o && o.def), obj: obj, det: text, prof: prof, fin: !!(o && o.fin), amt: o && o.amt != null ? o.amt : null }); }
     REVS.forEach(function (rv) { rv.hist.forEach(function (h) { add(h.on, h.by, h.t, 'Révision ' + rv.code, 'Entreprise', { def: 'Révision', fin: true, amt: /appliqu/.test(h.t) ? rrNet(rv) : null }); }); });
     camps.forEach(function (c) { c.hist.forEach(function (h) { add(h.on, h.by, h.t, 'Campagne ' + c.code, c.prof, {}); }); });
-    Object.keys(CH).forEach(function (p) { CH[p].forEach(function (h) { add(h.on, h.by, h.t, 'Contribution — ' + p, 'Entité publique', {}); }); });
-    ARBH.forEach(function (h) { add(h.on, h.by, h.t, 'Arbitrage BUD-2027-001', 'Entité publique', { fin: true, amt: deltaOf(h.t) }); });
-    CONH.forEach(function (h) { add(h.on, h.by, h.t, 'Consolidation CAMP-2027-01', 'Entité publique', { fin: /Ajustement/.test(h.t), amt: deltaOf(h.t) }); });
-    FINAL.hist.forEach(function (h) { add(h.on, h.by, h.t, 'Budget BUD-2027-001', 'Entité publique', { fin: true }); });
-    PT.versions.forEach(function (v) { v.hist.forEach(function (h) { add(h.on, h.by, h.t, 'PTBA version ' + v.v, 'Projet / Programme', { fin: true }); }); });
+    Object.keys(CH).forEach(function (p) { CH[p].forEach(function (h) { add(h.on, h.by, h.t, 'Contribution — ' + p, '__pub__', {}); }); });
+    ARBH.forEach(function (h) { add(h.on, h.by, h.t, 'Arbitrage BUD-2027-001', '__pub__', { fin: true, amt: deltaOf(h.t) }); });
+    CONH.forEach(function (h) { add(h.on, h.by, h.t, 'Consolidation CAMP-2027-01', '__pub__', { fin: /Ajustement/.test(h.t), amt: deltaOf(h.t) }); });
+    FINAL.hist.forEach(function (h) { add(h.on, h.by, h.t, 'Budget BUD-2027-001', '__pub__', { fin: true }); });
+    PT.versions.forEach(function (v) { v.hist.forEach(function (h) { add(h.on, h.by, h.t, 'PTBA version ' + v.v, 'Entité publique', { fin: true }); }); });
     pend.forEach(function (b) { b.hist.forEach(function (h) { add(h.on, h.by, h.a + (h.m ? ' — « ' + h.m + ' »' : ''), 'Budget ' + b.code, b.prof, { fin: true, amt: b.amt }); }); });
     ENGH.forEach(function (h) { add(h.on, h.by, h.t + (h.m ? ' — « ' + h.m + ' »' : ''), 'Engagements', 'Entreprise', { fin: true }); });
     impHist.forEach(function (h) { add(h.on, h.by, 'Import ' + h.type.toLowerCase() + ' de réalisations : ' + h.ok + ' ligne(s) intégrée(s), ' + h.rej + ' rejetée(s) — ' + h.file, 'Réalisations', 'Entreprise', { fin: true }); });
-    IMPLOG.forEach(function (h) { add(h.on, h.by, 'Import de contributions : ' + h.ok + ' ligne(s) — ' + h.file, 'Contribution — ' + h.p, 'Entité publique', {}); });
+    IMPLOG.forEach(function (h) { add(h.on, h.by, 'Import de contributions : ' + h.ok + ' ligne(s) — ' + h.file, 'Contribution — ' + h.p, '__pub__', {}); });
     EXPLOG.forEach(function (e) { var r = repByName(e.rep); add(e.on, e.by, 'Export ' + e.fmt + ' — ' + e.fil, 'Rapport : ' + e.rep, r ? r.pr[0] : 'Entreprise', { def: 'Export' }); });
     corrHist.forEach(function (h) { add(h.on, h.by, h.t, 'Correspondances des comptes', 'Entreprise', { def: 'Configuration' }); });
     TREVH.forEach(function (h) { add(h.on, h.by, h.t, 'Types de révision', 'Entreprise', { def: 'Configuration' }); });
@@ -21079,14 +21037,14 @@ var EXEC_REC = [
       if (v.st === 'Remplacée') return;
       var st = v.st === 'Approuvée' || v.st === 'Rejetée' ? 'Terminée' : 'À faire';
       var pst = apprSteps(), pcur = v.st === 'En approbation' ? pst[v.step] : null, pext = !!(pcur && pcur.rt === 'Entité externe') && !v.bailleurOK;
-      add({ id: 'ptb-' + v.v, type: v.st === 'En approbation' ? 'Approbation' : 'PTBA', title: pext ? 'Enregistrer l’avis de ' + pcur.rv + ' sur le PTBA version ' + v.v : (v.st === 'En approbation' ? 'Clôturer le PTBA, version ' : (st === 'Terminée' ? 'PTBA version ' : 'Corriger et soumettre le PTBA version ')) + v.v, budget: 'BUD-2026-004 — PTBA 2026 — DECIM', prof: 'Projet / Programme', due: addDays(f2i(v.on), DL['PTBA'].days), st: st, need: v.st === 'En approbation' ? 'Approbation' : 'Modification', who: pext ? (pcur.corr || pcur.rv) : (v.st === 'En approbation' ? (pcur ? pcur.rv : 'Comité de pilotage') : 'RANDIMBIARISON Maminirina'), step: 'PTBA · ' + v.st.toLowerCase() + (pcur ? ' · ' + pcur.n : ''), dl: 'PTBA', open: function () { show('ptba'); renderPtba(); openPtab('pt-appr'); } });
+      add({ id: 'ptb-' + v.v, type: v.st === 'En approbation' ? 'Approbation' : 'PTBA', title: pext ? 'Enregistrer l’avis de ' + pcur.rv + ' sur le PTBA version ' + v.v : (v.st === 'En approbation' ? 'Clôturer le PTBA, version ' : (st === 'Terminée' ? 'PTBA version ' : 'Corriger et soumettre le PTBA version ')) + v.v, budget: 'BUD-2026-004 — PTBA 2026 — DECIM', prof: 'Entité publique', due: addDays(f2i(v.on), DL['PTBA'].days), st: st, need: v.st === 'En approbation' ? 'Approbation' : 'Modification', who: pext ? (pcur.corr || pcur.rv) : (v.st === 'En approbation' ? (pcur ? pcur.rv : 'Comité de pilotage') : 'RANDIMBIARISON Maminirina'), step: 'PTBA · ' + v.st.toLowerCase() + (pcur ? ' · ' + pcur.n : ''), dl: 'PTBA', open: function () { show('ptba'); renderPtba(); openPtab('pt-appr'); } });
     });
     CVAL.forEach(function (r) {
       var cc = cvCamp(r); if (!cc) return;
       var pend2 = r.st === 'En validation', bud2 = cc.code === 'CAMP-2027-01' ? 'BUD-2027-001 — Budget 2027 — Ministère de l’Éducation' : cc.code + ' — ' + cc.lib;
       add({ id: 'cv-' + r.id, type: 'Validation', title: 'Valider la campagne consolidée « ' + cc.lib + ' »', budget: bud2, prof: cc.prof, due: addDays(TODAY, 5), st: pend2 ? 'À faire' : 'Terminée', need: 'Validation', who: r.validator, step: 'Validation · ' + r.st.toLowerCase(), dl: 'Validation d’un budget', open: function () { show('taches'); cvOpenDecision(r.id); } });
     });
-    if (ARB.length) add({ id: 'arb', type: 'Arbitrage', title: 'Finaliser l’arbitrage et le budget final', budget: 'BUD-2027-001 — Budget 2027 — Ministère de l’Éducation', prof: 'Entité publique', due: '2026-11-10', st: FINAL.status === 'En validation' ? 'Terminée' : 'À faire', need: 'Modification', who: 'Comité d’arbitrage', step: 'Arbitrage', dl: 'Validation d’un budget', open: function () { show('arb'); renderArb(); renderFinal(); } });
+    if (ARB.length) add({ id: 'arb', type: 'Arbitrage', title: 'Finaliser l’arbitrage et le budget final', budget: 'BUD-2027-001 — Budget 2027 — Ministère de l’Éducation', prof: '__pub__', due: '2026-11-10', st: FINAL.status === 'En validation' ? 'Terminée' : 'À faire', need: 'Modification', who: 'Comité d’arbitrage', step: 'Arbitrage', dl: 'Validation d’un budget', open: function () { show('arb'); renderArb(); renderFinal(); } });
     groupsBy('ligne', 1).forEach(function (g) {
       var ratio = g.rev ? g.used / g.rev : 0;
       if (ratio > thr().o) add({ id: 'alr-' + g.label, type: 'Alerte', title: 'Traiter le dépassement de « ' + g.label + ' »', budget: 'BUD-2026-001 — Budget général 2026', prof: 'Entreprise', due: addDays(TODAY, -3), st: 'À faire', need: 'Modification', who: 'Responsable budgétaire', step: 'Consommation à ' + pctf(ratio), dl: 'Alerte de dépassement', open: function () { show('alertes'); } });
@@ -21360,9 +21318,9 @@ var EXEC_REC = [
     { id: 'PAR-004', lib: 'Budget Ressources Humaines', prof: 'Entreprise', ent: 'Ressources Humaines', from: 'BUD-2026-007' },
     { id: 'PAR-005', lib: 'Recettes propres', prof: 'Entreprise', ent: 'Direction Financière', from: 'BUD-2026-008' },
     { id: 'PAR-006', lib: 'Dépenses courantes — suivi trimestriel', prof: 'Entreprise', ent: 'Direction Financière', from: 'BUD-2026-021' },
-    { id: 'PAR-007', lib: 'Budget du Ministère de l’Éducation', prof: 'Entité publique', ent: 'Direction Générale', from: 'BUD-2027-001' },
-    { id: 'PAR-008', lib: 'Plan de travail — Projet Écoles et Santé', prof: 'Projet / Programme', ent: 'Direction Générale', from: 'BUD-2026-004' },
-    { id: 'PAR-009', lib: 'PTBA — Projet Santé Communautaire', prof: 'Projet / Programme', ent: 'Direction Générale', from: 'BUD-2026-005' }
+    { id: 'PAR-007', lib: 'Budget du Ministère de l’Éducation', prof: '__pub__', ent: 'Direction Générale', from: 'BUD-2027-001' },
+    { id: 'PAR-008', lib: 'Plan de travail — Projet Écoles et Santé', prof: 'Entité publique', ent: 'Direction Générale', from: 'BUD-2026-004' },
+    { id: 'PAR-009', lib: 'PTBA — Projet Santé Communautaire', prof: 'Entité publique', ent: 'Direction Générale', from: 'BUD-2026-005' }
   ];
   var BUDPAR = { 'BUD-2026-001': 'PAR-001', 'BUD-2025-001': 'PAR-001', 'BUD-2024-001': 'PAR-001', 'BUD-2026-002': 'PAR-002', 'BUD-2026-006': 'PAR-003', 'BUD-2026-007': 'PAR-004', 'BUD-2026-008': 'PAR-005', 'BUD-2026-021': 'PAR-006', 'BUD-2026-022': 'PAR-006', 'BUD-2027-001': 'PAR-007', 'BUD-2026-004': 'PAR-008', 'BUD-2026-005': 'PAR-009' };
   PARAMS.forEach(function (pa) {
@@ -21370,7 +21328,7 @@ var EXEC_REC = [
     pa.st = 'Actif'; pa.nature = src.nature; pa.devise = src.devise; pa.axes = JSON.parse(JSON.stringify(src.axes || [])); pa.parc = ''; pa.proj = '';
     pa.period = pa.id === 'PAR-006' ? 'Trimestrielle' : 'Annuelle';
     pa.vt = VT_SEED[pa.id] || 'Aucune';
-    pa.per = pa.prof === 'Projet / Programme' ? { t: 'exercice', ex: 'ex2026' } : null; pa.srcs = null;
+    pa.per = pa.prof === 'Entité publique' ? { t: 'exercice', ex: 'ex2026' } : null; pa.srcs = null;
     delete pa.from;
   });
   /* Circuits de validation : un circuit propre à chaque paramétrage Avancé, éventuellement avec une entité externe */
@@ -21521,7 +21479,7 @@ var EXEC_REC = [
   function renderParams() {
     var allowed = accProfiles(), adv = modes[activeCode()] === 'Avancé';
     var prj = activeCode() === 'prj';
-    var vis = PARAMS.filter(function (x) { return allowed.indexOf(x.prof) >= 0 && (!prj || (x.prof === 'Projet / Programme' && x.id !== 'PAR-009')); });
+    var vis = PARAMS.filter(function (x) { return allowed.indexOf(x.prof) >= 0 && (!prj || (x.prof === 'Entité publique' && x.id !== 'PAR-009')); });
     var h1 = document.querySelector('#v-list > .head h1'); if (h1) h1.textContent = prj ? 'Cadre budgétaire' : (activeCode() === 'ent' ? 'Règles du budget' : 'Paramétrage des budgets');
     var nbt = document.querySelector('#bl-actions [data-go="create"]'); if (nbt) nbt.textContent = prj ? '+ Nouveau cadre budgétaire' : '+ Créer un paramétrage';
     document.getElementById('bl-q').placeholder = prj ? 'Rechercher un cadre budgétaire…' : 'Rechercher un paramétrage…'; document.getElementById('bl-nat').hidden = prj;
@@ -21604,11 +21562,11 @@ var EXEC_REC = [
     var c = JSON.parse(JSON.stringify(x)); c.id = nextParCode(); c.lib = x.lib + ' (copie)'; c.st = 'Brouillon'; PARAMS.unshift(c);
     auditAdd('Création', 'Paramétrage ' + c.id, 'Paramétrage créé par duplication de ' + x.id, x.prof);
     parSel = c.id;
-    renderBudgets(); blMsg((x.prof === 'Projet / Programme' ? 'Configuration « ' : 'Paramétrage « ') + c.lib + ' » créée en brouillon.', 'ok');
+    renderBudgets(); blMsg((x.prof === 'Entité publique' ? 'Configuration « ' : 'Paramétrage « ') + c.lib + ' » créée en brouillon.', 'ok');
   });
   document.getElementById('bl-act').addEventListener('click', function () {
     var x = parSel ? parById(parSel) : null; if (!x) return;
-    x.st = 'Actif'; auditAdd('Modification', 'Paramétrage ' + x.id, 'Paramétrage activé', x.prof); renderBudgets(); blMsg((x.prof === 'Projet / Programme' ? 'Configuration « ' : 'Paramétrage « ') + x.lib + ' » activée.', 'ok');
+    x.st = 'Actif'; auditAdd('Modification', 'Paramétrage ' + x.id, 'Paramétrage activé', x.prof); renderBudgets(); blMsg((x.prof === 'Entité publique' ? 'Configuration « ' : 'Paramétrage « ') + x.lib + ' » activée.', 'ok');
   });
   document.getElementById('bl-del').addEventListener('click', function () {
     var x = parSel ? parById(parSel) : null; if (!x || saisiesOf(x).length) return;
@@ -22149,7 +22107,7 @@ var EXEC_REC = [
     { id: 'IF-001', c: 'Partenaire test', key: 'sb_test_••••0d13', rights: ['Lecture'], profs: ['Entreprise'], exp: '2026-09-30', st: 'Actif' },
     { id: 'IF-002', c: 'Dépôt de fichiers — comptabilité', key: 'sb_live_••••5b20', rights: ['Écriture'], profs: ['Entreprise'], exp: '2027-03-31', st: 'Actif' },
     { id: 'IF-003', c: 'SoftCompta — lecture du budget', key: 'sb_live_••••77c2', rights: ['Lecture'], profs: ['Entreprise'], exp: '2027-06-30', st: 'Actif' },
-    { id: 'IF-004', c: 'SoftAppli — service commun', key: 'sb_live_••••c3e8', rights: ['Lecture'], profs: ['Entreprise', 'Entité publique', 'Projet / Programme'], exp: '2027-12-31', st: 'Actif' }
+    { id: 'IF-004', c: 'SoftAppli — service commun', key: 'sb_live_••••c3e8', rights: ['Lecture'], profs: ['Entreprise', 'Entité publique'], exp: '2027-12-31', st: 'Actif' }
   ];
   var IERR = [
     { on: '24/10/2026 06:00', id: 'IF-001', t: 'Correspondance', m: 'Compte 625100 sans correspondance (ligne 6 du lot LOT-0412)', n: 1, st: 'Ouverte' },
@@ -22790,7 +22748,7 @@ var EXEC_REC = [
     return n.length > 2 ? n.slice(0, 2).join(', ') + ' + ' + (n.length - 2) : n.join(', ');
   }
   function prjOverlap(r, codes, selfId) {
-    var others = PARAMS.filter(function (y) { return y.prof === 'Projet / Programme' && y.id !== 'PAR-009' && y.id !== selfId && y.st === 'Actif'; });
+    var others = PARAMS.filter(function (y) { return y.prof === 'Entité publique' && y.id !== 'PAR-009' && y.id !== selfId && y.st === 'Actif'; });
     for (var i = 0; i < others.length; i++) {
       var y = others[i], ry = parRange(y), shared = parSrcCodes(y).filter(function (c) { return codes.indexOf(c) >= 0; });
       if (shared.length && r[0] <= ry[1] && ry[0] <= r[1]) {
@@ -22824,7 +22782,7 @@ var EXEC_REC = [
       if (!ref) return 'Le numéro du devis-programme est obligatoire.';
       if (!r[0] || !r[1]) return 'Les dates de début et de fin du devis-programme sont obligatoires.';
       if (r[1] <= r[0]) return 'La date de fin doit suivre la date de début.';
-      if (PARAMS.some(function (y) { return y.prof === 'Projet / Programme' && y.id !== editCode && parPer(y).t === 'dp' && (parPer(y).ref || '').toLowerCase() === ref.toLowerCase(); })) return 'Un devis-programme porte déjà le numéro ' + ref + '.';
+      if (PARAMS.some(function (y) { return y.prof === 'Entité publique' && y.id !== editCode && parPer(y).t === 'dp' && (parPer(y).ref || '').toLowerCase() === ref.toLowerCase(); })) return 'Un devis-programme porte déjà le numéro ' + ref + '.';
     } else if (!r[0]) return 'Choisissez un exercice.';
     if (!codes.length) return 'Choisissez au moins une source de financement.';
     for (var i = 0; i < codes.length; i++) {
