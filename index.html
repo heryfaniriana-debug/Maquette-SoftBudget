@@ -23972,7 +23972,7 @@ var EXEC_REC = [
   var DP_RENDER = { dpeng: dpEngRender, dpliq: dpLiqRender, dpord: dpOrdRender, dppay: dpPayRender };
   /* ----- Analyses du projet : écarts entre les plans et l'exécution, commentaires, décisions de glissement, alertes, pluriannuel et versions ----- */
   var ANA = { kind: 'fin', ex: null, com: {}, dec: [], ver: 0, rules: null, seq: 0 };
-  var ANA_F = { ok: false, ex: '', cmp: '', a: 0, b: null, p1: '', p2: '', site: '', perim: '', thr: '', sit: '' }, ANA_PERIM = '', ANA_SAVED = [], ANA_P = null, ANA_MARK = 'Aujourd’hui', ANA_PK = { fin: 1, rea: 1, dec: 1 }, ANA_FK = { fin: 1, eng: 1, rea: 1, dec: 1, phy: 1, fp: 1, sit: 1, plu: 1, ale: 1, ver: 1 }, ANA_VW = null, ANA_NOCMP = { ale: 1, ver: 1, sit: 0 };
+  var ANA_F = { ok: false, ex: '', cmp: '', a: 0, b: null, p1: '', p2: '', d1: '', d2: '', hz: '', site: '', perim: '', thr: '', sit: '' }, ANA_PERIM = '', ANA_SAVED = [], ANA_P = null, ANA_MARK = 'Aujourd’hui', ANA_PK = { fin: 1, rea: 1, dec: 1 }, ANA_FK = { fin: 1, eng: 1, rea: 1, dec: 1, phy: 1, fp: 1, sit: 1, plu: 1, ale: 1, ver: 1 }, ANA_VW = null, ANA_NOCMP = { ale: 1, ver: 1, sit: 0 };
   /* Chaque analyse propose plusieurs tableaux ou graphiques : le filtre choisit celui qui s'affiche, les autres ne sont pas construits à l'écran */
   var ANA_CUM = [['cum', 'Graphique : prévu et réalisé cumulés', /^Prévu et réalisé cumulés/]], ANA_GL = ['gl', 'Décisions de glissement', /^Décisions de glissement/];
   var ANA_VIEWS = {
@@ -24016,7 +24016,7 @@ var EXEC_REC = [
   function anaSnap(z) { if (!ANA.ver) return null; var v = bvVers(z.r)[ANA.ver - 1]; return v ? v.snap[z.perim + '|' + z.l.c] : null; }
   function anaCred(z) { var s = anaSnap(z); return s ? s.dem : (z.l.dem || 0); }
   function anaVol(z) { var w = z.l.wk; if (!w) return 0; var s = anaSnap(z); if (s && s.inds && s.inds.length === 1) return s.inds[0][1]; return w.vol || 0; }
-  function anaSx(kind, key, ex, upto) { sxSeed(); if (kind === 'eng') return (SX.items || []).filter(function (i) { return i.kind === 'eng' && (key == null || i.key === key); }).reduce(function (a, i) { return a + sxPart(i, ex); }, 0); return (SX.items || []).filter(function (i) { return i.kind === kind && (key == null || i.key === key) && i.date && i.date.slice(0, 4) === ex && (!upto || i.date <= upto) && (!ANA_P || !ANA_P.a || i.date >= anaLo(ex)) && (!ANA_SITE || (i.site || 'COO') === ANA_SITE); }).reduce(function (a, i) { return a + i.mt; }, 0); }
+  function anaSx(kind, key, ex, upto) { sxSeed(); if (kind === 'eng') return (SX.items || []).filter(function (i) { return i.kind === 'eng' && (key == null || i.key === key); }).reduce(function (a, i) { return a + sxPart(i, ex); }, 0); return (SX.items || []).filter(function (i) { return i.kind === kind && (key == null || i.key === key) && i.date && i.date.slice(0, 4) === ex && (!upto || i.date <= upto) && (!ANA_P || (!ANA_P.a && !ANA_P.d1) || i.date >= anaLo(ex)) && (!ANA_SITE || (i.site || 'COO') === ANA_SITE); }).reduce(function (a, i) { return a + i.mt; }, 0); }
   function anaRules() {
     if (!ANA.rules) { ANA.seq = 5; ANA.rules = [
       { id: 1, nom: 'Engagements en retard sur le PPM', real: 'eng', plan: 'ppm', seuil: 20, sens: 'sous', on: true },
@@ -24036,7 +24036,7 @@ var EXEC_REC = [
       ppmLotItems(r).forEach(function (x) { var d = x.d3 || x.d2 || x.d1; if (d && d.slice(0, 4) === ex) S.ppm[+d.slice(5, 7) - 1] += x.est; });
     });
     anaLines(ex).forEach(function (z) { var sp = bvSpread(Math.round(anaCred(z) * (ANA_SITE ? siteShare(z.l, ANA_SITE) : 1)), z.l, ex); for (m = 0; m < 12; m++) S.ptba[m] += sp[m]; });
-    (SX.items || []).forEach(function (i) { if (ANA_SITE && (i.site || 'COO') !== ANA_SITE) return; if (i.kind === 'eng') { var pt = sxPart(i, ex); if (pt) S.eng[i.date.slice(0, 4) === ex ? +i.date.slice(5, 7) - 1 : 0] += pt; return; } if (!i.date || i.date.slice(0, 4) !== ex) return; var k = i.kind === 'pay' && sxIsDpd(i) ? 'dpd' : i.kind; if (S[k] && k !== 'inf') S[k][+i.date.slice(5, 7) - 1] += i.mt; });
+    (SX.items || []).forEach(function (i) { if (ANA_SITE && (i.site || 'COO') !== ANA_SITE) return; if (i.kind === 'eng') { var pt = sxPart(i, ex); if (pt) S.eng[i.date.slice(0, 4) === ex ? +i.date.slice(5, 7) - 1 : 0] += pt; return; } if (!i.date || i.date.slice(0, 4) !== ex) return; if (ANA_P && ((ANA_P.d2 && i.date > ANA_P.d2) || (ANA_P.d1 && i.date < ANA_P.d1))) return; var k = i.kind === 'pay' && sxIsDpd(i) ? 'dpd' : i.kind; if (S[k] && k !== 'inf') S[k][+i.date.slice(5, 7) - 1] += i.mt; });
     return anaPeriod(S, ex);
   }
   /* Lignes de comparaison : une ligne par marché, par ligne du PTBA, par travail ou par mois */
@@ -24155,25 +24155,27 @@ var EXEC_REC = [
   /* Écran type : indicateurs, graphique, tableau d'écarts commentables, décisions */
   /* Projection à la fin de l'exercice : où sera-t-on au 31/12 si la situation d'aujourd'hui se poursuit ? Deux hypothèses, comparées au prévu de l'exercice (après les décisions de glissement) */
   function anaProj(kind, R, cm, adj, thr) {
-    if (cm < 0) return null;
-    var pc = anaCum(R.planM), rc = anaCum(R.realM), pe = adj || pc, base = rc[cm], uc = kind === 'eng' ? 'Engagements' : (kind === 'rea' ? 'Réalisations' : 'Décaissements');
-    var u = anaUpto(R.ex) || '', dim = new Date(+R.ex, cm + 1, 0).getDate(), f = Math.max(0, Math.min(1, 1 - (+u.slice(8, 10) || dim) / dim));
-    var pm = pe[cm] - (cm ? pe[cm - 1] : 0), planAt = (cm ? pe[cm - 1] : 0) + (1 - f) * pm, planEnd = pe[11];
-    if (!planEnd && !base) return null;
-    function J1(i) { return base + f * pm + (pe[i] - pe[cm]); }
-    var ratio = planAt ? base / planAt : null;
-    function J2(i) { return i === cm ? base : ratio * pe[i]; }
-    var s1 = [], s2 = [], i;
-    for (i = 0; i < 12; i++) { s1.push(i < cm ? null : (i === cm ? base : J1(i))); s2.push(ratio == null || i < cm ? null : J2(i)); }
-    var e1 = J1(11), e2 = ratio == null ? null : ratio * planEnd, ser = [];
-    if (cm < 11) { ser.push({ name: 'Projection : reste du plan', color: DPC.warn, dash: true, data: s1 }); if (e2 != null) ser.push({ name: 'Projection : rythme actuel', color: DPC.ko, dash: true, data: s2 }); }
-    var rows = [[['Reste du plan', 'On garde le réalisé à date et on y ajoute ce qui reste prévu jusqu’au 31/12'], e1]]; if (e2 != null) rows.push([['Rythme actuel', 'Le prévu restant est réalisé au même taux qu’à date (' + pctf(ratio) + ')'], e2]);
+    var ex = R.ex, u = anaUpto(ex) || '';
+    if (u.slice(0, 4) !== ex) return null;
+    var hz = ANA_P && ANA_P.hz ? ANA_P.hz : ex + '-12-31';
+    if (hz <= u) return null;
+    var cu = +u.slice(5, 7) - 1, hm = +hz.slice(5, 7) - 1, pc = anaCum(R.planM), rc = anaCum(R.realM), pe = adj || pc, base = rc[cu], uc = kind === 'eng' ? 'Engagements' : (kind === 'rea' ? 'Réalisations' : 'Décaissements');
+    function cpa(dt) { var m = +dt.slice(5, 7) - 1, dim = new Date(+ex, m + 1, 0).getDate(), fr = Math.min(1, (+dt.slice(8, 10) || dim) / dim), p0 = m ? pe[m - 1] : 0; return p0 + fr * (pe[m] - p0); }
+    function eom(m) { return ex + '-' + ('0' + (m + 1)).slice(-2) + '-' + ('0' + new Date(+ex, m + 1, 0).getDate()).slice(-2); }
+    var planAt = cpa(u), planEnd = cpa(hz); if (!planEnd && !base) return null;
+    var ratio = planAt ? base / planAt : null, s1 = [], s2 = [], i, d;
+    for (i = 0; i < 12; i++) {
+      if (i < cu || i > hm) { s1.push(null); s2.push(null); } else if (i === cu) { s1.push(base); s2.push(base); } else { d = i === hm ? hz : eom(i); s1.push(base + cpa(d) - planAt); s2.push(ratio == null ? null : ratio * cpa(d)); }
+    }
+    var e1 = base + planEnd - planAt, e2 = ratio == null ? null : ratio * planEnd, ser = [], dh = isoToFr(hz);
+    if (hm > cu) { ser.push({ name: 'Projection : reste du plan', color: DPC.warn, dash: true, data: s1 }); if (e2 != null) ser.push({ name: 'Projection : rythme actuel', color: DPC.ko, dash: true, data: s2 }); }
+    var rows = [[['Reste du plan', 'On garde le réalisé au ' + isoToFr(u) + ' et on y ajoute ce qui reste prévu jusqu’au ' + dh], e1]]; if (e2 != null) rows.push([['Rythme actuel', 'Le prévu restant est réalisé au même taux qu’au ' + isoToFr(u) + ' (' + pctf(ratio) + ')'], e2]);
     var trs = rows.map(function (q) {
       var st = anaState({ planTo: planEnd, real: q[1] }, thr), n = cvEl('div'); n.appendChild(cvEl('b', null, q[0][0])); n.appendChild(cvEl('div', 'hby', q[0][1]));
-      return [n, fmt(Math.round(q[1])) + ' MGA', fmt(planEnd) + ' MGA', anaSg(Math.round(q[1] - planEnd)) + ' MGA', anaPc(q[1], planEnd), badge(st[0], st[1])];
+      return [n, fmt(Math.round(q[1])) + ' MGA', fmt(Math.round(planEnd)) + ' MGA', anaSg(Math.round(q[1] - planEnd)) + ' MGA', anaPc(q[1], planEnd), badge(st[0], st[1])];
     });
-    var node = cvEl('div'); node.appendChild(dpMini(['Hypothèse', uc + ' projetés au 31/12', 'Prévu sur l’exercice' + (adj ? ' (après glissement)' : ''), 'Écart', 'Taux', 'Situation'], trs, [1, 2, 3, 4], ''));
-    var h = cvEl('div', 'hint', 'Projection indicative, calculée à partir de la situation à date : plus on est tôt dans l’exercice, moins elle est fiable. Elle tient compte des décisions de glissement prises.'); h.style.marginTop = '8px'; node.appendChild(h);
+    var node = cvEl('div'); node.appendChild(dpMini(['Hypothèse', uc + ' projetés au ' + dh, 'Prévu au ' + dh + (adj ? ' (après glissement)' : ''), 'Écart', 'Taux', 'Situation'], trs, [1, 2, 3, 4], ''));
+    var h = cvEl('div', 'hint', 'Projection indicative, calculée à partir de la situation au ' + isoToFr(u) + ' : plus la date de situation est proche du début de l’exercice, moins elle est fiable. Elle tient compte des décisions de glissement prises.'); h.style.marginTop = '8px'; node.appendChild(h);
     return { ser: ser, node: node };
   }
   function anaCompare(b, kind, ex) {
@@ -24324,7 +24326,7 @@ var EXEC_REC = [
     document.getElementById('ana-new').style.display = ANA.kind === 'ale' ? '' : 'none'; if (fk && ANA_F.ok && !SITE_CTX && (ANA.kind === 'rea' || ANA.kind === 'eng')) ANA.site = ANA_F.site || ''; ANA_PERIM = fk && ANA_F.ok && /^(fin|rea|phy|fp)$/.test(ANA.kind) ? (ANA_F.perim || '') : ''; ANA_SITE = (ANA.kind === 'rea' || ANA.kind === 'eng') ? (ANA.site || '') : ''; var asl = document.getElementById('ana-site'); asl.style.display = ANA.kind === 'rea' && !SITE_CTX ? '' : 'none'; if (ANA.kind === 'rea') { siteFill(asl, true); asl.value = ANA.site || ''; asl.onchange = function () { ANA.site = asl.value; ANA_F.site = asl.value; anaRender(); }; }
     if (fk && !ANA_F.ok) { var wt = cvEl('div', 'callout', 'Aucune donnée n’est affichée pour le moment : choisissez d’abord l’exercice et la période à analyser.'); wt.style.marginBottom = '12px'; b.appendChild(wt); var wb = cvEl('button', 'btn primary', 'Choisir l’exercice et la période'); wb.type = 'button'; wb.addEventListener('click', anaFilter); b.appendChild(wb); anaFilter(); return; }
     var vl = anaViews(ANA.kind, ANA_F.cmp), vv = vl.filter(function (x) { return x[0] === ANA_F.view; })[0] || vl[0]; ANA_VW = fk && vv ? vv[2] : null;
-    ANA_P = fk ? { a: pk ? ANA_F.a : 0, b: pk ? ANA_F.b : null } : null; ANA_MARK = pk && ANA_F.b !== anaCm0(ex) ? 'Fin de la période' : 'Aujourd’hui';
+    ANA_P = fk ? { a: pk ? ANA_F.a : 0, b: pk ? ANA_F.b : null, d1: pk && ANA_F.d1 && ANA_F.d1.slice(0, 4) === ex ? ANA_F.d1 : '', d2: pk && ANA_F.d2 && ANA_F.d2.slice(0, 4) === ex ? ANA_F.d2 : '', hz: ANA_F.hz && ANA_F.hz.slice(0, 4) === ex ? ANA_F.hz : '' } : null; ANA_MARK = pk && ANA_P.d2 && ANA_P.d2 < cadToday() ? 'Situation au ' + isoToFr(ANA_P.d2).slice(0, 5) : (pk && ANA_F.b !== anaCm0(ex) ? 'Fin de la période' : 'Aujourd’hui');
     try {
       b.appendChild(anaBar(fk));
       if (fk && ANA_F.cmp && ANA.kind !== 'plu' && !ANA_NOCMP[ANA.kind]) anaCmpBlock(b, ANA.kind, ex, ANA_F.cmp);
@@ -24352,8 +24354,8 @@ var EXEC_REC = [
   function anaChoices() { var o = anaExs().slice(); Object.keys(ANA_HIST).forEach(function (y) { if (o.indexOf(y) < 0) o.push(y); }); (CPAD.years || []).forEach(function (y) { y = String(y); if (o.indexOf(y) < 0) o.push(y); }); return o.sort(); }
   function anaFEx() { var l = anaChoices(); return ANA_F.ex && l.indexOf(ANA_F.ex) >= 0 ? ANA_F.ex : anaEx(); }
   function anaNat(ex) { var c = anaCm0(ex); return c < 0 ? 11 : c; }
-  function anaUpto(ex) { var t = cadToday(); if (!ANA_P || ANA_P.b == null) return t; var m = ANA_P.b, e = ex + '-' + ('0' + (m + 1)).slice(-2) + '-' + ('0' + new Date(+ex, m + 1, 0).getDate()).slice(-2); return e < t ? e : t; }
-  function anaLo(ex) { return ex + '-' + ('0' + (ANA_P.a + 1)).slice(-2) + '-01'; }
+  function anaUpto(ex) { var t = cadToday(); if (!ANA_P || ANA_P.b == null) return t; if (ANA_P.d2) return ANA_P.d2 < t ? ANA_P.d2 : t; var m = ANA_P.b, e = ex + '-' + ('0' + (m + 1)).slice(-2) + '-' + ('0' + new Date(+ex, m + 1, 0).getDate()).slice(-2); return e < t ? e : t; }
+  function anaLo(ex) { if (ANA_P.d1) return ANA_P.d1; return ex + '-' + ('0' + (ANA_P.a + 1)).slice(-2) + '-01'; }
   function anaPeriod(S, ex) {
     var ks = ['ptba', 'ppm', 'pdcCs', 'pdcDp', 'inf', 'eng', 'liq', 'pay', 'dpd', 'enc', 'pad'], h = ANA_HIST[ex];
     if (h && !anaLots(ex).length) [['ptba', 'ptba'], ['eng', 'eng'], ['liq', 'liq'], ['pay', 'pay'], ['enc', 'enc'], ['pdcCs', 'pay']].forEach(function (p) { for (var m = 0; m < 12; m++) S[p[0]][m] = Math.round(h[p[1]] / 12); });
@@ -24364,7 +24366,8 @@ var EXEC_REC = [
     var F = ANA_F, k = ANA.kind, t;
     if (k === 'plu') return F.p1 || F.p2 ? 'Exercices ' + (F.p1 || '…') + ' à ' + (F.p2 || '…') : 'Tous les exercices';
     t = 'Exercice ' + anaFEx();
-    if (ANA_PK[k]) t += ' · ' + (F.a === 0 && F.b === 11 ? 'exercice entier' : (F.a === F.b ? PDC_MOIS[F.a] : PDC_MOIS[F.a] + ' à ' + PDC_MOIS[F.b])); else t += ' · situation au ' + isoToFr(cadToday());
+    if (ANA_PK[k]) t += ' · ' + (F.d1 && F.d2 ? (/-01-01$/.test(F.d1) ? 'situation au ' + isoToFr(F.d2) : 'du ' + isoToFr(F.d1) + ' au ' + isoToFr(F.d2)) : (F.a === 0 && F.b === 11 ? 'exercice entier' : (F.a === F.b ? PDC_MOIS[F.a] : PDC_MOIS[F.a] + ' à ' + PDC_MOIS[F.b]))); else t += ' · situation au ' + isoToFr(cadToday());
+    if (F.hz && /^(eng|rea|dec)$/.test(k)) t += ' · projection jusqu’au ' + isoToFr(F.hz);
     if (F.cmp) t += ' · comparé à l’exercice ' + F.cmp;
     if (F.site && (k === 'rea' || k === 'eng')) t += ' · site ' + F.site;
     if (F.perim && /^(fin|rea|phy|fp)$/.test(k)) t += ' · ' + F.perim;
@@ -24378,7 +24381,7 @@ var EXEC_REC = [
     var sel = function (list, cur) { var s = cvEl('select', 'field'); list.forEach(function (o) { var p = cvEl('option', null, o[1]); p.value = o[0]; s.appendChild(p); }); s.value = cur; return s; };
     var exs = ch.map(function (y) { return [y, 'Exercice ' + y]; }), months = PDC_MOIS.map(function (m, i) { return [String(i), anaCap(m)]; });
     var hint = cvEl('div', 'hint', plu ? 'Choisissez les exercices à afficher dans le suivi pluriannuel.' : (pk ? 'Choisissez l’exercice et la période avant d’afficher les données. Vous pouvez aussi comparer avec un autre exercice sur la même période.' : 'Choisissez l’exercice à analyser. Vous pouvez aussi le comparer avec un autre exercice.')); hint.style.marginBottom = '12px'; w.appendChild(hint);
-    var sx, sc, sa, sb, sp1, sp2, scad = null, sview = null, exv = F.ex && ch.indexOf(F.ex) >= 0 ? F.ex : anaEx();
+    var sx, sc, sa, sb, shz = null, sp1, sp2, scad = null, sview = null, exv = F.ex && ch.indexOf(F.ex) >= 0 ? F.ex : anaEx();
     var cads = activeCode() === 'prj' ? gateCadres() : [];
     if (cads.length) { scad = sel(cads.map(function (x) { return [x.id, gateCadreLbl(x.id)]; }), F.par && cads.some(function (x) { return x.id === F.par; }) ? F.par : (GATE.par || PT.par || cads[0].id)); g.appendChild(guField('Cadre budgétaire', scad, true)); }
     if (plu) {
@@ -24388,13 +24391,19 @@ var EXEC_REC = [
       sx = sel(exs, exv); sc = cvEl('select', 'field');
       var fillC = function (cur) { sc.innerHTML = ''; [['', 'Aucune comparaison']].concat(exs.filter(function (o) { return o[0] !== sx.value; })).forEach(function (o) { var p = cvEl('option', null, o[1]); p.value = o[0]; sc.appendChild(p); }); sc.value = qa(sc, 'option').some(function (o) { return o.value === cur; }) ? cur : ''; };
       fillC(F.cmp); g.appendChild(guField('Exercice analysé', sx, true)); if (!ANA_NOCMP[kind]) g.appendChild(guField('Comparer avec', sc));
+      var dEom = function (y, m) { return y + '-' + ('0' + (m + 1)).slice(-2) + '-' + ('0' + new Date(+y, m + 1, 0).getDate()).slice(-2); }, dSom = function (y, m) { return y + '-' + ('0' + (m + 1)).slice(-2) + '-01'; };
+      var defD = function () { var y = sx.value; if (sa) sa.value = dSom(y, 0); if (sb) sb.value = y === cadToday().slice(0, 4) ? cadToday() : dEom(y, 11); };
+      var bnd = function () { var y = sx.value; [sa, sb, shz].forEach(function (x) { if (x) { x.min = y + '-01-01'; x.max = y + '-12-31'; } }); };
       if (pk) {
-        sa = sel(months, String(F.a || 0)); sb = sel(months, String(F.b != null ? F.b : anaNat(exv))); g.appendChild(guField('Du mois', sa, true)); g.appendChild(guField('Au mois', sb, true));
+        sa = cvEl('input', 'field'); sb = cvEl('input', 'field'); sa.type = sb.type = 'date'; g.appendChild(guField('Du (début de la période)', sa, true)); g.appendChild(guField('Au (situation à cette date)', sb, true));
         var chips = cvEl('div'); chips.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap';
-        [['À ce jour', null], ['Exercice entier', [0, 11]], ['T1', [0, 2]], ['T2', [3, 5]], ['T3', [6, 8]], ['T4', [9, 11]], ['S1', [0, 5]], ['S2', [6, 11]]].forEach(function (p) { var c = cvEl('button', 'btn small', p[0]); c.type = 'button'; c.addEventListener('click', function () { var r = p[1] || [0, anaNat(sx.value)]; sa.value = String(r[0]); sb.value = String(r[1]); }); chips.appendChild(c); });
+        [['À ce jour', null], ['Exercice entier', [0, 11]], ['T1', [0, 2]], ['T2', [3, 5]], ['T3', [6, 8]], ['T4', [9, 11]], ['S1', [0, 5]], ['S2', [6, 11]]].forEach(function (p) { var c = cvEl('button', 'btn small', p[0]); c.type = 'button'; c.addEventListener('click', function () { if (!p[1]) { defD(); return; } sa.value = dSom(sx.value, p[1][0]); sb.value = dEom(sx.value, p[1][1]); }); chips.appendChild(c); });
         var cf = guField('Période rapide', chips); cf.className = 'full'; g.appendChild(cf);
       }
-      sx.addEventListener('change', function () { fillC(sc.value); if (pk) { sa.value = '0'; sb.value = String(anaNat(sx.value)); } fillV(); });
+      if (/^(eng|rea|dec)$/.test(kind)) { shz = cvEl('input', 'field'); shz.type = 'date'; shz.value = F.hz && F.hz.slice(0, 4) === exv ? F.hz : ''; var hz = guField('Projeter jusqu’au', shz); hz.className = 'full'; g.appendChild(hz); hz.appendChild(cvEl('div', 'hint', 'Facultatif : date jusqu’à laquelle estimer la situation (vide : fin de l’exercice).')); }
+      if (pk) { if (F.d1 && F.d2 && F.d1.slice(0, 4) === exv && F.d2.slice(0, 4) === exv) { sa.value = F.d1; sb.value = F.d2; } else defD(); }
+      bnd();
+      sx.addEventListener('change', function () { fillC(sc.value); if (pk) defD(); if (shz) shz.value = ''; bnd(); fillV(); });
       sc.addEventListener('change', fillV);
     }
     sview = cvEl('select', 'field'); function fillV() { var cur = sview.value || F.view; sview.innerHTML = ''; anaViews(kind, sc ? sc.value : '').forEach(function (o) { var p = cvEl('option', null, o[1]); p.value = o[0]; sview.appendChild(p); }); sview.value = qa(sview, 'option').some(function (o) { return o.value === cur; }) ? cur : sview.options[0].value; } fillV();
@@ -24410,7 +24419,7 @@ var EXEC_REC = [
     }
     function collect() {
       var o = { view: sview.value }; if (scad) o.par = scad.value;
-      if (plu) { o.p1 = sp1.value; o.p2 = sp2.value; } else { o.ex = sx.value; o.cmp = sc.value; if (pk) { o.a = +sa.value; o.b = +sb.value; } o.site = ssite ? ssite.value : ''; o.perim = sper ? sper.value : ''; o.thr = sthr ? sthr.value.trim() : ''; o.sit = ssit ? ssit.value : ''; }
+      if (plu) { o.p1 = sp1.value; o.p2 = sp2.value; } else { o.ex = sx.value; o.cmp = sc.value; if (pk) { o.a = +sa.value.slice(5, 7) - 1; o.b = +sb.value.slice(5, 7) - 1; o.d1 = sa.value; o.d2 = sb.value; } if (shz) o.hz = shz.value; o.site = ssite ? ssite.value : ''; o.perim = sper ? sper.value : ''; o.thr = sthr ? sthr.value.trim() : ''; o.sit = ssit ? ssit.value : ''; }
       return o;
     }
     /* Vues enregistrées de cet écran */
@@ -24418,12 +24427,17 @@ var EXEC_REC = [
     if (mine.length) { var sv = sel([['', 'Choisir une vue enregistrée…']].concat(mine.map(function (q, i) { return [String(i), q.n]; })), ''), vw = guField('Vues enregistrées', sv); vw.className = 'full'; w.insertBefore(vw, w.firstChild.nextSibling); sv.addEventListener('change', function () { var q = mine[+sv.value]; if (!q) return; Object.keys(q.v).forEach(function (k) { F[k] = q.v[k]; }); if (q.v.par) { PT.par = q.v.par; GATE.par = q.v.par; } F.ok = true; guModalClose(); anaRender(); }); }
     w.appendChild(g); w.appendChild(err);
     var ft = cvEl('div', 'form-foot'), bc = cvEl('button', 'btn', 'Annuler'), bo = cvEl('button', 'btn primary', 'Afficher l’analyse'), br = cvEl('button', 'btn', 'Réinitialiser'), bs = cvEl('button', 'btn', 'Enregistrer cette vue'); bc.type = bo.type = br.type = bs.type = 'button'; br.style.marginRight = 'auto'; ft.appendChild(br); ft.appendChild(bs); ft.appendChild(bc); ft.appendChild(bo); w.appendChild(ft); bc.addEventListener('click', guModalClose);
-    br.addEventListener('click', function () { if (sc) sc.value = ''; if (pk && sa) { sa.value = '0'; sb.value = String(anaNat(sx.value)); } [ssite, sper, ssit].forEach(function (s) { if (s) s.value = ''; }); if (sthr) sthr.value = ''; err.textContent = ''; });
+    br.addEventListener('click', function () { if (sc) sc.value = ''; if (pk && sa) defD(); if (shz) shz.value = ''; [ssite, sper, ssit].forEach(function (s) { if (s) s.value = ''; }); if (sthr) sthr.value = ''; err.textContent = ''; });
     bs.addEventListener('click', function () { var o = collect(); if (sthr && o.thr !== '' && (isNaN(+o.thr) || +o.thr < 0 || +o.thr > 100)) { err.textContent = 'L’écart toléré doit être un pourcentage entre 0 et 100.'; return; } cvAsk({ title: 'Enregistrer cette vue', ok: 'Enregistrer', required: true, cLabel: 'Nom de la vue', placeholder: 'Ex. : Retards de l’antenne de Toliara' }, function (nm) { ANA_SAVED.push({ n: nm, kind: kind, v: o }); bkMsg('ana-msg', 'Vue « ' + nm + ' » enregistrée : retrouvez-la en haut de cette fenêtre de filtre.', 'ok'); }); });
     bo.addEventListener('click', function () {
       if (sthr && sthr.value.trim() !== '' && (isNaN(+sthr.value) || +sthr.value < 0 || +sthr.value > 100)) { err.textContent = 'L’écart toléré doit être un pourcentage entre 0 et 100.'; return; }
       if (plu) { if (sp1.value > sp2.value) { err.textContent = 'Le premier exercice doit précéder le dernier.'; return; } F.p1 = sp1.value; F.p2 = sp2.value; }
-      else { var a = pk ? +sa.value : 0, b2 = pk ? +sb.value : null; if (pk && a > b2) { err.textContent = 'Le mois de début doit précéder le mois de fin.'; return; } F.ex = sx.value; F.cmp = sc.value; F.a = a; F.b = b2; }
+      else {
+        var y0 = sx.value, a = 0, b2 = null;
+        if (pk) { if (!sa.value || !sb.value || sa.value.slice(0, 4) !== y0 || sb.value.slice(0, 4) !== y0) { err.textContent = 'Les dates doivent être comprises dans l’exercice ' + y0 + '.'; return; } if (sa.value > sb.value) { err.textContent = 'La date de début doit précéder la date de fin.'; return; } a = +sa.value.slice(5, 7) - 1; b2 = +sb.value.slice(5, 7) - 1; }
+        if (shz && shz.value) { var lim = pk ? sb.value : cadToday(); if (shz.value.slice(0, 4) !== y0 || shz.value <= lim) { err.textContent = 'La date de projection doit être postérieure à la situation (' + isoToFr(lim) + ') et comprise dans l’exercice ' + y0 + '.'; return; } }
+        F.ex = y0; F.cmp = sc.value; F.a = a; F.b = b2; F.d1 = pk ? sa.value : ''; F.d2 = pk ? sb.value : ''; F.hz = shz ? shz.value : '';
+      }
       F.view = sview.value; if (scad) { F.par = scad.value; PT.par = scad.value; GATE.par = scad.value; }
       if (!plu) { F.site = ssite ? ssite.value : ''; F.perim = sper ? sper.value : ''; F.thr = sthr ? sthr.value.trim() : ''; F.sit = ssit ? ssit.value : ''; }
       F.ok = true; guModalClose(); anaRender();
