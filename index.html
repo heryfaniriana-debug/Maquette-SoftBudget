@@ -12750,7 +12750,25 @@ function fmAxes() {
     var f = cvEl('div'); f.appendChild(cvEl('p', null, msg)); var ft = cvEl('div', 'form-foot'); ft.style.cssText = 'margin-top:14px;padding-top:12px'; var bc = cvEl('button', 'btn', 'Annuler'), bo = cvEl('button', 'btn primary', okLbl); bc.type = bo.type = 'button'; ft.appendChild(bc); ft.appendChild(bo); f.appendChild(ft);
     bc.addEventListener('click', guModalClose); bo.addEventListener('click', function () { guModalClose(); cb(); }); guModal(title, f, 460);
   }
+  /* Génère les tâches du PTA à partir des lignes du PTBA (libellé, dates de l'exercice, volume = quantité), à compléter ensuite */
+  function dirGenPta(r) {
+    var P = dirPerim(), ex = PLAN_EX, done = 0, todo = 0;
+    P.lines.forEach(function (L) {
+      L.wk = L.wk || {}; var w = L.wk, ch = false;
+      if (!w.task) { w.task = L.lib || L.l; ch = true; } if (!w.d1) { w.d1 = ex + '-01-01'; ch = true; } if (!w.d2) { w.d2 = ex + '-12-31'; ch = true; }
+      if (!(w.inds && w.inds.length) && L.q > 0) {
+        var iid = 'IF-D' + ((P.inds || []).length + 1); while ((P.inds || []).some(function (z) { return z.id === iid; })) iid += 'b';
+        (P.inds = P.inds || []).push({ id: iid, lib: L.lib || L.l, unit: L.unit || 'unité', base: 0, cible: L.q, fixed: true });
+        w.inds = [{ id: iid, contrib: L.q }]; w.vol = L.q; w.unit = L.unit || 'unité'; ch = true;
+      }
+      if (!w.real) w.real = [null, null, null, null]; if (w.spent === undefined) w.spent = null;
+      if (ch) done++; if (!(w.inds && w.inds.length)) todo++;
+    });
+    auditAdd('Création', 'PTA ' + ex, 'PTA généré à partir du PTBA : ' + done + ' tâche(s) créée(s) ou complétée(s)', 'Entité publique');
+    bvAfter(r, done ? 'PTA généré : ' + done + ' tâche(s) créée(s) ou complétée(s) à partir des lignes du PTBA' + (todo ? '. ' + todo + ' ligne(s) sans quantité n’ont pas d’indicateur : à compléter dans le PTA.' : '.') : 'Le PTA est déjà complet : aucune tâche à générer.' + (todo ? ' ' + todo + ' ligne(s) sans indicateur restent à compléter.' : ''));
+  }
   function dirLineOpen(r, ln) {
+
     var P = dirPerim(), isNew = !ln, ix = ln && ln.wk && ln.wk.inds && ln.wk.inds[0] ? ln.wk.inds[0] : null;
     var W = { act: '', lib: ln ? (ln.lib || ln.l) : '', nat: ln ? (ln.nat || '') : '', dem: ln && ln.dem != null ? String(ln.dem).replace('.', ',') : '', d1: ln && ln.wk ? (ln.wk.d1 || '') : '', d2: ln && ln.wk ? (ln.wk.d2 || '') : '', ind: ix ? ix.id : '', iLib: '', iUnit: '', vol: ix ? String(ix.contrib).replace('.', ',') : '', sites: ln && ln.sites ? JSON.parse(JSON.stringify(ln.sites)) : null, spread: ln && ln.spread ? ln.spread.slice() : null };
     var f = cvEl('div'), g = cvEl('div', 'fgrid');
@@ -12762,7 +12780,22 @@ function fmAxes() {
     sa.addEventListener('change', function () { var a = acts.filter(function (x) { return x.c === sa.value; })[0]; W.act = sa.value; if (a) { li.value = a.l; W.lib = a.l; if (!W.nat) { W.nat = a.nat || ''; ns.value = W.nat; } } });
     fld('Activité du plan analytique', sa, true); fld('Libellé de la ligne *', li, true);
     var ns = cvEl('select', 'field'); ns.style.width = '100%'; var on0 = cvEl('option', null, '— Nature de dépense —'); on0.value = ''; ns.appendChild(on0); Object.keys(NATL).forEach(function (k) { var o = cvEl('option', null, k + ' — ' + NATL[k]); o.value = k; ns.appendChild(o); }); ns.value = W.nat; ns.addEventListener('change', function () { W.nat = ns.value; }); fld('Nature de la dépense', ns);
-    var mi = cvEl('input', 'field'); mi.type = 'text'; mi.setAttribute('inputmode', 'decimal'); mi.value = W.dem; mi.style.width = '100%'; mi.placeholder = '0'; mi.addEventListener('input', function () { W.dem = mi.value; }); fld('Montant annuel (MGA) *', mi);
+    var mi = cvEl('input', 'field'); mi.type = 'text'; mi.setAttribute('inputmode', 'decimal'); mi.value = W.dem; mi.style.width = '100%'; mi.placeholder = '0'; mi.addEventListener('input', function () { W.dem = mi.value; }); /* Détail du montant : mêmes données que la collecte (quantité × coût unitaire, référence, justification) */
+    var X = { calc: ln ? (ln.q != null && ln.p != null) : true }, num = function (s) { var v = parseFloat(String(s).replace(/[\s\u00A0\u202F]/g, '').replace(',', '.')); return isNaN(v) ? 0 : v; };
+    var sgm = cvEl('div', 'segmented'), bq = cvEl('input', 'field'), bu = cvEl('input', 'field'), bp = cvEl('input', 'field'), mr = cvEl('input', 'field'), ta = cvEl('textarea', 'field');
+    [bq, bu, bp, mr, ta].forEach(function (e) { e.style.width = '100%'; if (e.tagName === 'INPUT') e.type = 'text'; }); bq.setAttribute('inputmode', 'decimal'); bp.setAttribute('inputmode', 'numeric'); mr.setAttribute('inputmode', 'numeric');
+    bq.value = ln && ln.q != null ? String(ln.q).replace('.', ',') : ''; bu.value = ln && ln.unit ? ln.unit : ''; bp.value = ln && ln.p != null ? fmt(ln.p) : ''; mr.value = ln && ln.ref ? fmt(ln.ref) : ''; ta.value = ln && ln.just ? ln.just : ''; ta.rows = 2; bu.placeholder = 'Ex. salles, enseignants'; bq.placeholder = 'Ex. 12'; bp.placeholder = 'Ex. 3 200 000';
+    var dq, du, dpp;
+    function syncM() {
+      sgm.querySelectorAll('button').forEach(function (b) { b.classList.toggle('active', (b.dataset.value === 'calc') === X.calc); });
+      dq.hidden = du.hidden = dpp.hidden = !X.calc; mi.readOnly = X.calc;
+      if (X.calc) { var tt = Math.round(num(bq.value) * num(bp.value)); mi.value = tt ? fmt(tt) : ''; W.dem = mi.value; }
+    }
+    [['calc', 'Quantité × coût unitaire'], ['direct', 'Montant direct']].forEach(function (o) { var b = cvEl('button', 'seg-btn', o[1]); b.type = 'button'; b.dataset.value = o[0]; b.addEventListener('click', function () { X.calc = o[0] === 'calc'; syncM(); }); sgm.appendChild(b); });
+    var dcalc = fld('Calcul du montant', sgm, true); dq = fld('Quantité', bq); du = fld('Unité', bu); dpp = fld('Coût unitaire (MGA)', bp);
+    [bq, bp].forEach(function (e) { e.addEventListener('input', syncM); });
+    fld('Montant annuel (MGA) *', mi); var dmr = fld('Montant de l’exercice précédent (MGA)', mr); g.insertBefore(dmr, dcalc); mr.placeholder = '0'; ta.style.minHeight = '56px'; ta.style.height = '56px'; fld('Justification', ta, true); syncM();
+
     var d1 = cvEl('input', 'field'); d1.type = 'date'; d1.value = W.d1; d1.style.width = '100%'; d1.addEventListener('change', function () { W.d1 = d1.value; }); fld('Début du travail', d1);
     var d2 = cvEl('input', 'field'); d2.type = 'date'; d2.value = W.d2; d2.style.width = '100%'; d2.addEventListener('change', function () { W.d2 = d2.value; }); fld('Fin du travail', d2);
     var bmo = cvEl('button', 'btn small', W.spread ? 'Répartition mensuelle définie' : 'Répartition mensuelle (par défaut : équitable sur la période)'); bmo.type = 'button';
@@ -12780,11 +12813,13 @@ function fmAxes() {
     bo.addEventListener('click', function () {
       var lib = W.lib.trim(), dem = parseFloat(String(W.dem).replace(/[\s ]/g, '').replace(',', '.')), vol = W.vol === '' ? 0 : parseFloat(String(W.vol).replace(/[\s ]/g, '').replace(',', '.'));
       if (!lib) { err.textContent = 'Le libellé est obligatoire.'; return; } if (isNaN(dem) || dem <= 0) { err.textContent = 'Indiquez un montant annuel supérieur à zéro.'; return; }
+      if (X.calc && (!(num(bq.value) > 0) || !(num(bp.value) > 0))) { err.textContent = 'Indiquez la quantité et le coût unitaire, ou passez en montant direct.'; return; }
       if (W.d1 && W.d2 && W.d2 < W.d1) { err.textContent = 'La fin du travail doit suivre son début.'; return; }
       if (W.ind === 'new' && (!W.iLib.trim() || !W.iUnit.trim())) { err.textContent = 'Indiquez le libellé et l’unité du nouvel indicateur.'; return; }
       if (W.ind && (isNaN(vol) || vol <= 0)) { err.textContent = 'Indiquez le volume prévu de l’indicateur.'; return; }
       var L = ln;
       if (isNew) { var code = W.act || 'D' + (P.lines.length + 1); while (P.lines.some(function (x) { return x.c === code; })) code += 'b'; L = { c: code, ref: 0, per: null }; }
+      L.just = ta.value.trim(); L.ref = Math.round(num(mr.value)); if (X.calc) { L.q = num(bq.value); L.p = num(bp.value); L.unit = bu.value.trim(); } else { delete L.q; delete L.p; delete L.unit; }
       L.l = lib; L.lib = lib; L.nat = W.nat || ''; L.dem = dem; if (W.spread) L.spread = W.spread; else delete L.spread; L.wk = L.wk || {}; L.wk.task = lib; L.wk.d1 = W.d1; L.wk.d2 = W.d2; if (W.sites) L.sites = W.sites;
       var iid = W.ind; if (iid === 'new') { iid = 'IF-D' + ((P.inds || []).length + 1); (P.inds = P.inds || []).push({ id: iid, lib: W.iLib.trim(), unit: W.iUnit.trim(), base: 0, cible: 0, fixed: true }); }
       L.wk.inds = iid ? [{ id: iid, contrib: vol }] : []; L.wk.vol = iid ? vol : 0;
@@ -13146,6 +13181,7 @@ function fmAxes() {
       var lb = cvEl('button', 'btn', lk ? '🔒 Déverrouiller' : '🔓 Verrouiller'); lb.type = 'button'; lb.disabled = locked; lb.title = lk ? 'Plan issu de l’élaboration, verrouillé par défaut : déverrouillez-le pour le modifier.' : 'Verrouiller de nouveau le plan.'; lb.addEventListener('click', function () { PLOCK[r.id] = !lk; bvAfter(r, lk ? 'Plan déverrouillé : vous pouvez ajouter, modifier ou supprimer des lignes.' : 'Plan verrouillé.'); }); bar.appendChild(lb);
       var ad = cvEl('button', 'btn primary', '+ Ajouter une ligne'); ad.type = 'button'; ad.disabled = lk; if (lk) ad.title = 'Plan verrouillé : déverrouillez-le pour ajouter une ligne.'; ad.addEventListener('click', function () { dirLineOpen(r, null); }); bar.appendChild(ad);
     }
+    if (directMode() && !isPta) { var gp = cvEl('button', 'btn', 'Générer le PTA'); gp.type = 'button'; gp.disabled = locked; gp.title = 'Crée les tâches du PTA à partir des lignes du PTBA'; gp.addEventListener('click', function () { dirGenPta(r); }); bar.appendChild(gp); }
     if (directMode()) { var add = cvEl('button', 'btn primary', '+ Ajouter une ligne'); add.type = 'button'; add.disabled = locked; add.addEventListener('click', function () { dirLineOpen(r, null); }); bar.appendChild(add); }
     document.querySelectorAll('#v-ptba > .sb-fp-head .bv-bar').forEach(function (x) { x.remove(); });
     root.appendChild(bar); bvBarMove();

@@ -171,7 +171,8 @@ Principe : une **campagne** invite des contributeurs à saisir leurs besoins ; o
 - **Boutons** :
   - **Filtrer** : rouvre la fenêtre cadre/exercice.
   - **🔒 Déverrouiller / 🔓 Verrouiller** : lève ou remet le verrou (grisé si le PTBA est clôturé).
-  - **+ Ajouter une ligne** (grisé si verrouillé) : fenêtre « Ajouter une ligne au PTBA » — activité du plan analytique ou activité libre, libellé*, nature de dépense, montant annuel* (> 0), début/fin du travail, répartition mensuelle (équitable par défaut, grille de 12 mois modifiable), indicateur servi (existant ou « + Nouvel indicateur… ») et volume prévu, répartition entre sites. Bouton **Ajouter la ligne**.
+  - **+ Ajouter une ligne** (grisé si verrouillé) : fenêtre « Ajouter une ligne au PTBA » — activité du plan analytique ou activité libre, libellé*, nature de dépense, **montant de l'exercice précédent**, **calcul du montant** (quantité × coût unitaire, avec l'unité, ou montant direct), montant annuel* (> 0, calculé automatiquement), **justification**, début/fin du travail, répartition mensuelle (équitable par défaut, grille de 12 mois modifiable), indicateur servi (existant ou « + Nouvel indicateur… ») et volume prévu, répartition entre sites. Bouton **Ajouter la ligne**. Ce sont les mêmes données que celles de la collecte budgétaire et de la validation.
+  - **Générer le PTA** (bouton à côté de « + Ajouter une ligne », mode Simple) : crée ou complète une tâche du PTA par ligne (libellé, dates de l'exercice, indicateur et volume = quantité de la ligne). Les lignes saisies en montant direct, sans quantité, n'ont pas d'indicateur : elles restent à compléter dans le PTA.
   - **Actions ▾** :
     - *Modifier la ligne …* (ligne sélectionnée, plan déverrouillé) : même fenêtre en modification.
     - *Supprimer la ligne …* : confirmation, puis retrait **du PTBA et du PTA**.
