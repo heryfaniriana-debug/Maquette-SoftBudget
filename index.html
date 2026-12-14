@@ -789,6 +789,12 @@
   .tf-bar .tf-exp { margin-left: auto; }
   .tf-bar .tf-exp ~ .tf-exp { margin-left: 0; }
   [data-blk-off] { display: none !important; }
+  /* Tableaux : en-tête coloré, lignes de regroupement et de total en dégradé, sous-lignes en retrait */
+  body.sb-prj .view:not(#v-dashboard) table thead tr:not(.tf-row) th { background: linear-gradient(180deg, #E9EEFA 0%, #D3DDF2 100%); color: #1F2F66; border-bottom: 2px solid #8FA3D6; }
+  body.sb-prj .view:not(#v-dashboard) table tbody tr.tr-grp > td { background: linear-gradient(90deg, #E3EAF8 0%, #F3F6FC 100%); font-weight: 700; border-top: 1px solid #C5D1EC; }
+  body.sb-prj .view:not(#v-dashboard) table tbody tr.tr-tot > td { background: linear-gradient(90deg, #C9D6F0 0%, #E3EAF8 100%); font-weight: 800; border-top: 2px solid #8FA3D6; }
+  body.sb-prj .view:not(#v-dashboard) table tbody tr.tr-sub > td { background: #fff; color: #44506E; }
+  body.sb-prj .view:not(#v-dashboard) table tbody tr.tr-sub > td:first-child { padding-left: 34px; box-shadow: inset 3px 0 0 #B7C5E6; }
   .fold-off, button[data-exp], button[data-fold] { display: none !important; }
   body:not(.sb-prj) .tf-bar, body:not(.sb-prj) .tf-row, body:not(.sb-prj) .tf-s, body:not(.sb-prj) .fold-menu { display: none !important; }
   body:not(.sb-prj) .fold-off, body:not(.sb-prj) button[data-exp], body:not(.sb-prj) button[data-fold] { display: revert !important; }
@@ -10989,6 +10995,16 @@ function fmAxes() {
       });
     });
   }
+  function prjRowStyle() {
+    document.querySelectorAll('.view.on:not(#v-dashboard) table').forEach(function (t) {
+      if (!t.tBodies[0] || t.offsetParent === null || t.closest('.gu-modal')) return;
+      var rows = Array.prototype.filter.call(t.tBodies[0].rows, function (r) { return r.cells.length > 1; }), info = rows.map(function (r) {
+        var c = r.cells[0], raw = c.textContent, tx = raw.trim(), f = c.firstElementChild, bold = !!f && /^(B|STRONG)$/.test(f.tagName) && f.textContent.trim() === tx;
+        return { r: r, bold: bold, tot: /^(TOTAL|Total)(\s|$)/.test(tx), sub: /^\s{2,}/.test(raw) };
+      }), mixed = info.some(function (x) { return !x.bold; }) && info.some(function (x) { return x.bold; });
+      info.forEach(function (x) { x.r.classList.toggle('tr-tot', x.tot && (x.bold || mixed)); x.r.classList.toggle('tr-grp', mixed && x.bold && !x.tot); x.r.classList.toggle('tr-sub', x.sub); });
+    });
+  }
   function tfScan() {
     if (tfBusy || !document.body.classList.contains('sb-prj')) return; tfBusy = true;
     try {
@@ -11000,7 +11016,7 @@ function fmAxes() {
       });
       var vOn = document.querySelector('.view.on'); if (vOn && GATE.blk[vOn.id] != null) gateBlocks(vOn);
       if (vOn && Array.prototype.some.call(vOn.querySelectorAll(':scope > .head > .actions, :scope > .sb-fp-head > .actions'), function (a) { return !a.__seen; })) prjUniform(vOn.id.replace(/^v-/, ''));
-      tfExports();
+      tfExports(); prjRowStyle();
     } finally { tfBusy = false; }
   }
   function prjTblWatch() { if (window.__tfObs) return; window.__tfObs = new MutationObserver(function () { clearTimeout(tfTimer); tfTimer = setTimeout(tfScan, 80); }); window.__tfObs.observe(document.body, { childList: true, subtree: true }); tfScan(); }
