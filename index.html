@@ -595,7 +595,7 @@
   .lic-sw { border: 0; background: none; padding: 0; color: var(--primary); font: inherit; text-decoration: underline; cursor: pointer; }
   .seg button.on, .seg-btn.active { background: #fff; color: var(--navy-700); box-shadow: var(--shadow-xs); }
   /* Fenêtre de filtre des analyses : blocs, boutons de choix et cartes d'affichage */
-  .af { display: grid; grid-template-columns: 1.2fr 1fr; gap: 8px 10px; align-items: start; }
+  .af { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; align-items: start; }
   .af > .err, .af > .form-foot, .af .af-blk.wide { grid-column: 1 / -1; }
   .af .af-blk { border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px 10px; }
   .af .af-t { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #5B606D; margin-bottom: 6px; }
@@ -605,9 +605,9 @@
   .af .seg { display: flex; width: 100%; padding: 2px; }
   .af .seg button { flex: 1 1 auto; white-space: nowrap; padding: 3px 8px; }
   .af .af-blk.wide .af-row > div { flex: 1 1 300px; }
-  .af .af-row > div { flex: 1 1 210px; min-width: 0; }
-  .af .af-row > div:has(input[type=date]) { flex: 1 1 150px; }
-  .af .af-row > div:has(> div > input[type=date]), .af .af-row > div:has(> div > div > input[type=date]) { flex: 2 1 320px; }
+  .af .af-row > div { flex: 1 1 170px; min-width: 0; }
+  .af .af-row > div:has(input[type=date]) { flex: 1 1 120px; }
+  .af .af-row > div:has(> div > input[type=date]), .af .af-row > div:has(> div > div > input[type=date]) { flex: 2 1 230px; }
   .af .af-row.af-2 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 16px; }
   .af-off { opacity: .38; pointer-events: none; }
   .af input.field[type=date], .af select.field { width: 100%; }
@@ -24123,19 +24123,19 @@ var EXEC_REC = [
   var ANA = { kind: 'fin', ex: null, com: {}, dec: [], ver: 0, rules: null, seq: 0 };
   var ANA_F = { ok: false, ex: '', cmp: '', a: 0, b: null, p1: '', p2: '', d1: '', d2: '', hz: '', site: '', perim: '', thr: '', sit: '', rep: '', niv: 'det' }, ANA_PERIM = '', ANA_SAVED = [], ANA_P = null, ANA_MARK = 'Aujourd’hui', ANA_PK = { fin: 1, rea: 1, dec: 1 }, ANA_FK = { fin: 1, eng: 1, rea: 1, dec: 1, phy: 1, fp: 1, sit: 1, plu: 1, ale: 1, ver: 1 }, ANA_VW = null, ANA_NOCMP = { ale: 1, ver: 1, sit: 0 };
   /* Chaque analyse propose plusieurs tableaux ou graphiques : le filtre choisit celui qui s'affiche, les autres ne sont pas construits à l'écran */
-  var ANA_CUM = [['cum', 'Graphique : prévu et réalisé cumulés', /^Prévu et réalisé cumulés/]], ANA_GL = ['gl', 'Décisions de glissement', /^Décisions de glissement/];
+  var ANA_CUM = [['cum', 'Graphique : prévu et réalisé cumulés', /^Prévu et réalisé cumulés/]], ANA_GL = ['gl', 'Tableau : décisions de glissement', /^Décisions de glissement/];
   var ANA_VIEWS = {
-    fin: ANA_CUM.concat([['tab', 'Tableau : du financement prévu aux encaissements', /^Du financement/], ['fx', 'Écarts de change et réévaluation', /^(Écarts de change|Réévaluation)/], ANA_GL]),
-    eng: ANA_CUM.concat([['proj', 'Projection : à la fin de l’exercice', /^Projection à la fin/], ['tab', 'Tableau : écarts à date', /^Écarts à date/], ['cheval', 'Engagements sur plusieurs exercices', /^Engagements à cheval/], ANA_GL]),
-    rea: ANA_CUM.concat([['proj', 'Projection : à la fin de l’exercice', /^Projection à la fin/], ['tab', 'Tableau : écarts à date', /^Écarts à date/], ANA_GL]), dec: ANA_CUM.concat([['proj', 'Projection : à la fin de l’exercice', /^Projection à la fin/], ['tab', 'Tableau : écarts à date', /^Écarts à date/], ANA_GL]),
+    fin: ANA_CUM.concat([['tab', 'Tableau : du financement prévu aux encaissements', /^Du financement/], ['fx', 'Tableau : écarts de change et réévaluation', /^(Écarts de change|Réévaluation)/], ANA_GL]),
+    eng: ANA_CUM.concat([['proj', 'Graphique : projection à la fin de l’exercice', /^Projection à la fin/], ['tab', 'Tableau : écarts à date', /^Écarts à date/], ['cheval', 'Tableau : engagements sur plusieurs exercices', /^Engagements à cheval/], ANA_GL]),
+    rea: ANA_CUM.concat([['proj', 'Graphique : projection à la fin de l’exercice', /^Projection à la fin/], ['tab', 'Tableau : écarts à date', /^Écarts à date/], ANA_GL]), dec: ANA_CUM.concat([['proj', 'Graphique : projection à la fin de l’exercice', /^Projection à la fin/], ['tab', 'Tableau : écarts à date', /^Écarts à date/], ANA_GL]),
     phy: [['cum', 'Graphique : réalisé par rapport à la cible', /^Réalisé par rapport à la cible/], ['tab', 'Tableau : écarts à date', /^Écarts à date/], ANA_GL],
     fp: [['cum', 'Graphique : dépenses et réalisation physique', /^Dépenses et réalisation physique/], ['tab', 'Tableau : écarts à date', /^Écarts à date/], ANA_GL],
     plu: [['b', 'Graphique : bouclage sur le financement total', /^Les PTBA bouclent/], ['d', 'Graphique : décaissé par rapport au financement prévu', /^Décaissé par rapport/], ['e', 'Tableau : exercice par exercice', /^Exercice par exercice/], ['c', 'Tableau : cumul depuis le début', /^Cumul depuis/]],
     sit: [['t', 'Tableau : comparaison entre sites', /^Comparaison entre sites/], ['g', 'Graphique : réalisation de chaque site', /^Réalisation de chaque site/]],
-    ale: [['r', 'Règles d’alerte', /^Règles d’alerte/], ['a', 'Alertes à ce jour', /^Alertes/]],
-    ver: [['p', 'Plans de référence', /^Plans de référence/], ['v', 'Versions du PTBA et du PTA', /^PTBA et PTA/], ['e', 'Écarts entre versions', /^Écarts entre/], ['m', 'PPM : modifications du mode de paiement', /^PPM :/]]
+    ale: [['r', 'Tableau : règles d’alerte', /^Règles d’alerte/], ['a', 'Tableau : alertes à ce jour', /^Alertes/]],
+    ver: [['p', 'Tableau : plans de référence', /^Plans de référence/], ['v', 'Tableau : versions du PTBA et du PTA', /^PTBA et PTA/], ['e', 'Tableau : écarts entre versions', /^Écarts entre/], ['m', 'Tableau : PPM, modifications du mode de paiement', /^PPM :/]]
   };
-  function anaViews(kind, cmp) { var l = (ANA_VIEWS[kind] || []).filter(function (x) { return x[0] !== 'gl' || ANA.dec.some(function (d) { return d.kind === kind; }); }); if (cmp && !ANA_NOCMP[kind] && kind !== 'plu') l.push(['cmpg', 'Comparaison : graphique', /^Comparaison \d{4} et \d{4} : .*cumulé/], ['cmpt', 'Comparaison : tableau des indicateurs', /^Comparaison \d{4} et \d{4} : indicateurs/]); return l; }
+  function anaViews(kind, cmp) { var l = (ANA_VIEWS[kind] || []).filter(function (x) { return x[0] !== 'gl' || ANA.dec.some(function (d) { return d.kind === kind; }); }); if (cmp && !ANA_NOCMP[kind] && kind !== 'plu') l.push(['cmpg', 'Graphique : comparaison des deux exercices', /^Comparaison \d{4} et \d{4} : .*cumulé/], ['cmpt', 'Tableau : comparaison des deux exercices, indicateurs', /^Comparaison \d{4} et \d{4} : indicateurs/]); return l; }
   var ANA_K = {
     fin: ['Financement et exécution', 'Du financement prévu aux encaissements : où en est l’exercice à la date du jour'],
     eng: ['Engagements et PPM', 'Les engagements comparés aux marchés planifiés au PPM'],
@@ -24618,8 +24618,8 @@ var EXEC_REC = [
     var BL = [['Que voulez-vous voir ?', /^(Affichage|Nature de l)/, 1], ['Période et comparaison', /^(Exercice analysé|Du\b|Au\b|Situation au \(|Premier exercice|Dernier exercice|Comparer avec|Projeter)/], ['Périmètre', /^(Cadre|Site|Périmètre)/], ['Lecture des résultats', /^(Écart|Situation à afficher|Répartition|Niveau)/, 1]], kids = Array.prototype.slice.call(g.children);
     BL.forEach(function (d) {
       var mine = kids.filter(function (k) { var l = k.querySelector('label'); return l && d[1].test(l.textContent.trim()); }); if (!mine.length) return;
-      var bx = cvEl('div', d[2] ? 'af-blk wide' : 'af-blk'), row = cvEl('div', 'af-row'); bx.appendChild(cvEl('div', 'af-t', d[0])); if (d[2] && d[0] !== 'Que voulez-vous voir ?') row.classList.add('af-2');
-      mine.forEach(function (k) { k.className = ''; if (d[0] === 'Que voulez-vous voir ?') k.style.flex = '1 1 100%'; row.appendChild(k); }); bx.appendChild(row); w.appendChild(bx);
+      var bx = cvEl('div', d[2] ? 'af-blk wide' : 'af-blk'), row = cvEl('div', 'af-row'); bx.appendChild(cvEl('div', 'af-t', d[0])); if (d[2]) row.classList.add('af-2');
+      mine.forEach(function (k) { k.className = ''; if (/^Cadre/.test(k.querySelector('label').textContent.trim())) k.style.flex = '1 1 100%'; row.appendChild(k); }); if (d[2]) row.style.gridTemplateColumns = 'repeat(' + Math.min(4, mine.length) + ', minmax(0, 1fr))'; bx.appendChild(row); w.appendChild(bx);
     });
     offDraw();
     var half = qa(w, ':scope > .af-blk:not(.wide)'); if (half.length === 1) half[0].classList.add('wide');
