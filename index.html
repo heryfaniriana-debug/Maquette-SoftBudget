@@ -1057,6 +1057,16 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
 #softappli-portal .pc-tab .n{ background:var(--gold-300); color:var(--navy-950); border-radius:10px; font-size:12px; padding:0 7px; font-weight:700; line-height:18px; }
 #softappli-portal .pc-tab .n:empty,#softappli-portal .pc-tab .n.z{ display:none; }
 #softappli-portal .pc-main{ width:100%; max-width:1180px; margin:0 auto; padding:24px; flex:1; }
+#softappli-portal .pcx-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; max-width:860px; margin-top:20px; }
+#softappli-portal .pcx-card{ text-align:left; display:flex; flex-direction:column; gap:8px; padding:24px; background:#fff; border:1px solid var(--n-200); border-radius:var(--r-lg); cursor:pointer; font:inherit; color:var(--n-800); }
+#softappli-portal .pcx-card:hover{ border-color:var(--navy-700); }
+#softappli-portal .pcx-card strong{ font:600 18px var(--font-heading); }
+#softappli-portal .pcx-card > span:not(.pcx-ic){ color:var(--n-600); font-size:14px; }
+#softappli-portal .pcx-ic{ width:44px; height:44px; border-radius:10px; background:var(--navy-100); display:grid; place-items:center; }
+#softappli-portal .pcx-ic svg{ width:22px; height:22px; fill:none; stroke:var(--navy-700); stroke-width:1.8; }
+#softappli-portal .pcx-chip{ align-self:flex-start; font-style:normal; font-size:12px; font-weight:600; padding:3px 10px; border-radius:20px; background:#FEF3C7; color:#92400E; margin-top:6px; }
+#softappli-portal .pcx-chip.ok{ background:#DCFCE7; color:#166534; }
+@media (max-width:640px){ #softappli-portal .pcx-grid{ grid-template-columns:1fr; } }
 #softappli-portal .pc-pane{ display:none; } #softappli-portal .pc-pane.on{ display:block; }
 #softappli-portal .pc-h{ font:600 22px/1.25 var(--font-heading) !important; margin:0; }
 #softappli-portal .pc-sub{ color:var(--n-600); font-size:14px; margin:4px 0 18px; }
@@ -1929,21 +1939,42 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
   </div>
 <footer class="ps-foot2"><div class="ps-foot2-in"><div class="ps-foot2-cols"><div><div class="ps-foot2-lg"><b>S</b><strong>Portail de services</strong></div><p>Un point d’entrée unique pour les fournisseurs, salariés, candidats, soumissionnaires et agents de collecte de Softwell Group.</p></div><div><h3>Espaces</h3><a href="#" onclick="accederEspacePortail('fournisseur');return false">Fournisseurs &amp; Tiers</a><a href="#" onclick="accederEspacePortail('salarie');return false">Salarié</a><a href="#" onclick="accederEspacePortail('candidat');return false">Candidat</a><a href="#" onclick="accederEspacePortail('soumissionnaire');return false">Soumissionnaire</a><a href="#" onclick="accederEspacePortail('collecte');return false">Collecte</a></div><div><h3>Aide</h3><a href="#" onclick="return false">Aide &amp; Contact</a><a href="#" onclick="return false">Confidentialité</a><a href="#" onclick="switchScreen('screen-portail-services','screen-login');return false">Retour à l’application</a></div></div><div class="ps-foot2-bt"><span>© 2026 Softwell Group — Portail de services</span><span>Édité par Softwell Group</span></div></div></footer>
 </section>
+<!-- ============ PORTAIL DE SERVICES — Partenaire technique : choix Indicateur / Budget ============ -->
+<section class="screen pc-page" id="screen-pc-choix" style="display:none;">
+  <header class="pc-top">
+    <div class="pc-top-in">
+      <div class="pc-brand"><b>S</b><span><strong>Partenaire technique</strong><small>Softwell Group</small></span></div>
+      <div class="pc-user">
+        <div class="pc-av" id="pcx-av">RH</div>
+        <div class="pc-user-txt"><strong id="pcx-nom">RAKOTO Hanta</strong><small>Partenaire technique</small></div>
+        <button class="pc-out" type="button" onclick="switchScreen('screen-pc-choix','screen-portail-services')">Déconnexion</button>
+      </div>
+    </div>
+  </header>
+  <main class="pc-main">
+    <div class="pc-hero"><h2 class="pc-h">Que souhaitez-vous renseigner ?</h2><p class="pc-sub">Choisissez le domaine dans lequel vous intervenez.</p></div>
+    <div class="pcx-grid">
+      <button type="button" class="pcx-card" onclick="pcOpenIndic()"><span class="pcx-ic"><svg viewBox="0 0 24 24"><path d="M3 20h18"/><path d="M6 16V9M11 16V5M16 16v-4M21 16V8"/></svg></span><strong>Indicateur</strong><span>Suivi des indicateurs et de l’avancement physique.</span><em class="pcx-chip">En attente de SoftMeal</em></button>
+      <button type="button" class="pcx-card" onclick="pcOpenBudget()"><span class="pcx-ic"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><strong>Budget</strong><span>Collecte budgétaire dans SoftBudget : à faire, collecte budgétaire et mes envois.</span><em class="pcx-chip ok">SoftBudget</em></button>
+    </div>
+  </main>
+  <footer class="pc-foot">© 2026 Softwell Group — Partenaire technique</footer>
+</section>
 <!-- ============ PORTAIL DE SERVICES — 5e espace : portail de collecte (contributeurs budgétaires + agents de terrain) ============ -->
 <section class="screen pc-page" id="screen-portail-collecte" style="display:none;">
   <header class="pc-top">
     <div class="pc-top-in">
-      <div class="pc-brand"><b>S</b><span><strong>Portail de collecte</strong><small>Softwell Group</small></span></div>
+      <div class="pc-brand"><b>S</b><span><strong>Partenaire technique · Budget</strong><small>Softwell Group</small></span></div>
       <div class="pc-user">
         <div class="pc-av" id="pc-av">RH</div>
         <div class="pc-user-txt"><strong id="pc-nom">RAKOTO Hanta</strong><small id="pc-roles">Contributeur budgétaire · Agent de terrain</small></div>
+        <button class="pc-out" type="button" onclick="pcBackChoix()">← Choix de l’espace</button>
         <button class="pc-out" type="button" onclick="pcLogout()">Déconnexion</button>
       </div>
     </div>
     <nav class="pc-tabs" aria-label="Sections du portail de collecte"><div class="pc-tabs-in" id="pc-tabs">
       <button type="button" class="pc-tab on" data-pc="home" onclick="pcTab('home')">À faire <span class="n" id="pc-n-home">0</span></button>
       <button type="button" class="pc-tab" data-pc="bud" onclick="pcTab('bud')">Collecte budgétaire</button>
-      <button type="button" class="pc-tab" data-pc="avt" onclick="pcTab('avt')">Avancement physique</button>
       <button type="button" class="pc-tab" data-pc="env" onclick="pcTab('env')">Mes envois</button>
     </div></nav>
   </header>
@@ -2016,7 +2047,7 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
       <div class="pc-card pc-scroll"><table class="pc-tbl pc-tbl-ro"><thead><tr><th>Envoyé le</th><th>Type</th><th>Objet</th><th>Rattachement</th><th>Statut</th></tr></thead><tbody id="pc-env-body"></tbody></table></div>
     </div>
   </main>
-  <footer class="pc-foot">© 2026 Softwell Group — Portail de collecte</footer>
+  <footer class="pc-foot">© 2026 Softwell Group — Partenaire technique · Budget</footer>
 </section>
 
 <div class="sb-toast" id="sbPortalToast" role="status" aria-live="polite"></div>
@@ -25875,15 +25906,15 @@ var ESPACES_PORTAIL_SERVICES = [
       { titre:'Réfection de la voirie — Lot 3', meta:'Ambanja · Travaux publics' },
       { titre:'Fourniture de matériel informatique', meta:'Antananarivo · Fournitures' }
     ] }
-  ,{ id:'collecte', nom:'Collecte', accent:'#0F766E', description:"Vous renseignez des données pour le compte de l'organisation.",
-    services:["Saisir mes budgets à collecter","Saisir l'avancement physique des réalisations","Suivre mes envois et les retours"],
-    guideDesc:"l'accès au portail de collecte : vos accès sont communiqués par votre responsable, la saisie des contributions budgétaires par périmètre, la saisie mensuelle de l'avancement physique des activités et le suivi de vos envois.",
-    champSpecifiqueLabel:"Identifiant de collecte",
+  ,{ id:'collecte', nom:'Partenaire technique', accent:'#0F766E', description:"Vous renseignez des données pour le compte de l'organisation.",
+    services:["Budget : saisir mes budgets à collecter et suivre mes envois","Indicateur : en attente de SoftMeal"],
+    guideDesc:"l'accès à l'espace Partenaire technique : vos accès sont communiqués par votre responsable, la saisie des contributions budgétaires par périmètre et le suivi de vos envois. Les indicateurs seront disponibles avec SoftMeal.",
+    champSpecifiqueLabel:"Identifiant de partenaire",
     accesDirect:false, validationRequise:true, badge:'Identifiants fournis',
     pasDeCreationCompte:true, shellCible:'screen-portail-collecte',
-    sousTitreGate:"Vos accès vous sont communiqués par votre responsable de collecte — aucune création de compte de votre part.",
-    aideConnexion:"Connectez-vous avec l'e-mail et le mot de passe communiqués par votre responsable de collecte.",
-    note:"Contributeurs budgétaires et agents de terrain : saisissez vos données directement en ligne." }
+    sousTitreGate:"Vos accès vous sont communiqués par votre responsable — aucune création de compte de votre part.",
+    aideConnexion:"Connectez-vous avec l'e-mail et le mot de passe communiqués par votre responsable.",
+    note:"Partenaires techniques : saisissez vos données budgétaires directement en ligne." }
 ];
 var espaceActuelPortail = null;
 var origineCreationCompte = 'gate';
@@ -26177,9 +26208,12 @@ function ouvrirPortailCollecte(){
   document.getElementById('pc-nom').textContent=PC.user.nom;
   document.getElementById('pc-prenom').textContent=PC.user.prenom;
   PC.cur=null; PC.actor='owner'; document.getElementById('screen-portail-collecte').classList.remove('pc-guest');
-  pcRenderAll(); pcTab('home');
-  switchScreen('screen-espace-detail','screen-portail-collecte');
+  document.getElementById('pcx-av').textContent=PC.user.init; document.getElementById('pcx-nom').textContent=PC.user.nom;
+  switchScreen('screen-espace-detail','screen-pc-choix');
 }
+function pcOpenIndic(){ sbPortalNotice('Indicateur : en attente de SoftMeal. Cet espace sera disponible dès que SoftMeal sera connecté.'); }
+function pcOpenBudget(){ pcRenderAll(); pcTab('home'); switchScreen('screen-pc-choix','screen-portail-collecte'); }
+function pcBackChoix(){ PC.actor='owner'; document.getElementById('screen-portail-collecte').classList.remove('pc-guest'); switchScreen('screen-portail-collecte','screen-pc-choix'); }
 function pcLogout(){ PC.actor='owner'; document.getElementById('screen-portail-collecte').classList.remove('pc-guest'); switchScreen('screen-portail-collecte','screen-portail-services'); }
 function pcTab(t){
   PC.tab=t;
@@ -26202,7 +26236,7 @@ function pcTasks(){
     t.push({ ic:'bud', titre:(p.retourne?'Corriger la contribution — ':'Compléter et soumettre — ')+p.nom, sub:PC.camp.lib+' · à soumettre avant le '+PC.camp.cloture, chip:p.retourne?'<span class="pc-chip ko">Retourné</span>':'<span class="pc-chip warn">Brouillon</span>', act:'pcOpenPerim(\''+p.id+'\')', lbl:p.retourne?'Corriger':'Ouvrir', ord:p.retourne?0:2 });
   });
   PC.perims.forEach(function(p){ if(p.inv && p.inv.st==='termine' && p.st==='Brouillon') t.push({ ic:'bud', titre:'Valider la saisie de '+p.inv.nom+' — '+p.nom, sub:'Saisie terminée : relisez puis validez ou retournez avant de soumettre', chip:'<span class="pc-chip ko">À valider</span>', act:'pcOpenPerim(\''+p.id+'\')', lbl:'Relire', ord:0 }); });
-  if(PC.avt.st==='Brouillon'){
+  if(false){
     var n=PC.avt.acts.filter(function(a){ return a.reel!==''; }).length;
     t.push({ ic:'avt', titre:'Saisir l’avancement physique — '+PC.avt.periode, sub:PC.avt.acts.length+' activités affectées · '+n+' renseignée'+(n>1?'s':'')+' · à envoyer avant le '+PC.avt.echeance, chip:'<span class="pc-chip warn">Dans 3 jours</span>', act:'pcTab(\'avt\')', lbl:'Saisir', ord:1 });
   }
@@ -26213,7 +26247,7 @@ function pcRenderHome(){
   var tasks=pcTasks();
   var aCompleter=PC.perims.filter(function(p){ return p.st==='Brouillon'; }).length;
   var ret=PC.perims.filter(function(p){ return p.retourne && p.st==='Brouillon'; }).length;
-  var k=[ [aCompleter,'Périmètres budgétaires à compléter'], [ret,'Contributions retournées'], [PC.avt.st==='Brouillon'?1:0,'Avancement physique à envoyer'], [PC.envois.length,'Envois dans l’historique'] ];
+  var k=[ [aCompleter,'Périmètres budgétaires à compléter'], [ret,'Contributions retournées'], [PC.envois.length,'Envois dans l’historique'] ];
   document.getElementById('pc-kpis').innerHTML=k.map(function(x){ return '<div class="pc-kpi"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'; }).join('');
   document.getElementById('pc-tasks').innerHTML = tasks.length ? tasks.map(function(x){
     return '<div class="pc-task"><span class="pc-task-ic">'+PC_IC[x.ic]+'</span><div class="pc-task-t"><strong>'+pcEsc(x.titre)+'</strong><span>'+pcEsc(x.sub)+'</span></div>'+x.chip+'<button type="button" class="pc-btn sm primary" onclick="'+x.act+'">'+x.lbl+'</button></div>';
