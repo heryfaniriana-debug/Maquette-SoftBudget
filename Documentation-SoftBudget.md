@@ -1,0 +1,449 @@
+# SoftBudget (profil « Entité publique ») — Guide du menu, bouton par bouton
+
+> Ce guide suit **le menu de gauche, dans l'ordre**. Pour chaque entrée : **à quoi elle sert**, **d'où viennent les informations affichées**, **ce qu'on voit à l'écran**, puis **chaque bouton** et ce qu'il fait ou vers où il redirige.
+> Les règles communes à tous les écrans (Filtrer, tri, export…) sont en fin de document (chapitre 11) ; chaque écran y renvoie quand c'est utile.
+> Les données de la maquette sont **simulées** et perdues au rechargement de la page. Le profil **Entreprise** n'est pas décrit ici.
+> Description du **mode Avancé** ; les différences avec le mode **Simple** sont au chapitre 12.
+
+**Schéma général des flux d'information** (pour comprendre d'où vient chaque donnée) :
+
+```
+Cadre du projet (bailleurs, sources, PAD, avance, taux, résultats, cadre budgétaire)
+        │  définit les règles et les enveloppes
+        ▼
+Élaboration (campagne → collecte → validation)
+        │  produit le budget validé
+        ▼
+Plans annuels : PTBA ─► PTA (indicateurs) ─► PPM (marchés) ─► Plan de décaissement
+        │  puis Révisions (nouvelles versions) et Report / clôture
+        ▼
+Compte administratif (engagement → liquidation → ordonnancement → paiement)
+        │  + Exécution (engagements, réalisations, décaissements, encaissements, avancement physique)
+        ▼
+Analyses et Tableau de bord  (comparent l'exécuté aux plans)
+```
+
+---
+
+## 0. Barre haute et pied de page (présentes sur tous les écrans)
+
+| Élément | Ce que c'est | Effet du clic |
+|---|---|---|
+| Sélecteur de profil « SoftBudget Entité publique / SoftWell Madagascar » | Profil et entité actifs. | Permet de changer de profil ; **tout le menu et les données changent** avec lui. |
+| Champ « Rechercher un budget, une campagne, un… » | Recherche transversale. | Saisir un mot ouvre une liste de résultats ; un résultat ouvre l'écran concerné. |
+| **SoftAppli** | Retour au portail des applications. | Quitte SoftBudget. |
+| **FR** | Langue. | Ouvre le choix de langue. |
+| Cloche | Notifications. | Ouvre la liste des notifications de l'utilisateur. |
+| Nom de l'utilisateur et bouton de sortie | Utilisateur connecté (« Super Administrateur »). | La flèche déconnecte. |
+| **Fil d'Ariane** (sous la barre) | Chemin de l'écran, ex. `Plans annuels › Révisions › Révision REV-2026-01`. | Chaque élément ramène à l'écran correspondant. |
+| **Replier la barre latérale** (bas du menu) | — | Réduit le menu à ses icônes. |
+| Pied : « Recette », « Contacter le support » | Version de l'environnement, accès au support. | — |
+
+Un clic sur le titre d'un groupe du menu l'ouvre ou le referme. L'entrée active est surlignée.
+
+---
+
+## 1. Tableau de bord
+
+**À quoi ça sert.** Donner en un coup d'œil la situation de l'exercice : combien est budgété, engagé, payé, ce qu'il reste sur le compte spécial, et ce qui demande l'attention.
+
+**D'où viennent les informations.**
+- *Budget validé (PTBA)* : total du PTBA de l'exercice (écran Plans annuels › PTBA).
+- *Engagé / Payé* : engagements et paiements saisis ou récupérés dans Exécution et Compte administratif.
+- *Solde du compte spécial* : avance reçue (Cadre du projet › Avance et paiement direct) moins les paiements faits sur ce compte.
+- *Alertes* : règles définies dans Analyses › Alertes et Paramètres › Alertes et dépassements.
+- *Tâches et échéances* : écran Tâches.
+Les chiffres sont calculés avec les mêmes données que les écrans de détail : ils concordent.
+
+**Ce qu'on voit.** Quatre chiffres clés (Budget validé · Engagé avec % · Payé avec % · Solde du compte spécial) ; graphique « Réalisation et prévision de l'exercice » ; « Axes d'amélioration » ; « Chaîne de la dépense » (nombre de dossiers à chaque étape) ; « Engagement par ligne du PTBA » ; « Alertes » ; « Tâches et échéances ».
+
+**Boutons.**
+- **Liste en haut** : choix de l'exercice affiché ; tous les chiffres se recalculent.
+- **Voir les révisions des plans** → ouvre *Plans annuels › Révisions*.
+- **Ouvrir** (sur une alerte ou une tâche) → ouvre l'écran concerné.
+
+---
+
+## 2. Tâches
+
+**À quoi ça sert.** Chaque utilisateur y voit ce qu'il doit faire (saisir, viser, valider, corriger), ce qui lui a été notifié et ce qui est en retard — selon son **rôle et ses droits**.
+
+**D'où viennent les informations.** Des règles de *Paramètres › Notifications* et *Échéances*, des droits de *Groupes de rôles* et *Utilisateurs et droits*, et de l'état réel des dossiers (campagnes à valider, engagements à viser…).
+
+**Boutons (quatre onglets).**
+- **Mes tâches** : les actions attendues de moi ; un bouton sur chaque ligne ouvre le dossier concerné.
+- **Notifications** : messages reçus.
+- **Retards et escalades** : ce qui a dépassé son délai et vers qui cela remonte.
+- **Droit requis** : explique pourquoi une action n'est pas accessible (droit manquant).
+- C'est ici que le validateur **prend sa décision de validation** d'une campagne (l'écran Élaboration › Validation ne fait que l'historique).
+
+---
+
+## 3. Cadre du projet
+
+Ce groupe contient les **référentiels** : ils ne changent presque jamais en cours d'année et alimentent tout le reste. Tous suivent le même principe : un tableau, un bouton principal « + Nouveau… » en haut à droite, et **Modifier / Supprimer** qui agissent sur **la ligne sélectionnée** (cliquer une ligne la sélectionne).
+
+### 3.1 Bailleurs
+- **Sert à** : lister les organismes qui financent le projet (bailleurs de fonds, État).
+- **Alimente** : les sources de financement (chaque source se rattache à un bailleur), le dossier envoyé au bailleur pour approbation (PTBA, révisions).
+- **Affiché** : Code · Bailleur · Type · Sources · Actions.
+- **Boutons** : **+ Nouveau bailleur** (fenêtre de création) · **Modifier** · **Supprimer** (confirmation ; refusé si des sources y sont rattachées).
+
+### 3.2 Sources de financement
+- **Sert à** : enregistrer les accords de financement (prêts, dons), la contrepartie de l'État et les taxes.
+- **D'où viennent les infos** : saisies ici ; le bailleur vient de 3.1, la devise du taux de change (3.3).
+- **Alimente** : le Plan de financement (PAD), les encaissements et le Tableau de bord (financement prévu).
+- **Affiché** : Code · Source · Bailleur · Type · Plan financier (niv. 1) · N° d'accord · Montant de l'accord · Signature → clôture · Actions.
+- **Boutons** : **+ Nouvelle source** · **Modifier** · **Supprimer** · *Filtrer les colonnes* · tri des colonnes.
+
+### 3.3 Taux de change
+- **Sert à** : convertir les montants en devises des accords vers l'ariary (MGA).
+- **Alimente** : tous les montants affichés en MGA qui proviennent d'un accord en devise.
+- **Affiché** : Devise · Date d'effet · MGA pour 1 unité · Statut.
+- **Boutons** : **+ Nouveau taux** (devise, date d'effet, valeur) · **Convertir un montant** (calculette : on saisit un montant et une devise, l'écran affiche la valeur en MGA au taux en vigueur).
+
+### 3.4 Plan de financement (PAD)
+- **Sert à** : garder le référentiel financier approuvé à la conception du projet : composantes, enveloppes par exercice, répartition par source.
+- **Alimente** : le Plan de décaissement (enveloppes par composante), les Analyses pluriannuelles (cumul depuis le début du projet).
+- **Affiché** : Composante · 2025 · 2026 · 2027 · 2028 · Total · Part.
+- **Boutons** : **Exporter** · **Historique des versions** (liste des versions antérieures du PAD) · **Nouvelle version (avenant)** (crée une nouvelle version après un avenant ; l'ancienne reste consultable).
+
+### 3.5 Avance et paiement direct
+- **Sert à** : fixer les conditions de décaissement négociées avec le bailleur : avance initiale, plafond du compte spécial, délai, seuil du paiement direct.
+- **Alimente** : le Plan de décaissement (demandes de réapprovisionnement), le solde du compte spécial du Tableau de bord, le choix « compte spécial / paiement direct » sur les marchés.
+- **Affiché** : une fiche de paramètres.
+- **Bouton** : **Modifier les conditions** (fenêtre d'édition).
+
+### 3.6 Cadre de résultats
+- **Sert à** : définir l'objectif général du projet et les indicateurs d'objectif de développement.
+- **Alimente** : les indicateurs choisis dans le PTA (« Indicateur servi ») et l'écran Analyses › Physique et PTA.
+- **Affiché** : Code · Indicateur · Unité · Valeur de départ · Cible de fin de projet · Actions.
+- **Boutons** : **+ Nouvel indicateur** · **Modifier** · **Supprimer** · **Modifier l'objectif général** (dans la fiche en haut).
+
+### 3.7 Cadre budgétaire
+- **Sert à** : définir **la structure d'un budget** : nature, devise, périodicité, ventilation, sources couvertes, périmètre de collecte. C'est le « modèle » sur lequel on lance une campagne.
+- **Alimente** : le choix **« Cadre budgétaire »** de toutes les fenêtres de filtre, le paramétrage des campagnes (Élaboration), les lignes des plans.
+- **Affiché** : Cadre budgétaire · Périodicité · Ventilation · Sources couvertes · Périmètre de collecte.
+- **Boutons** : **+ Nouveau cadre budgétaire** · **Actions ▾** : *Consulter*, *Modifier*, *Dupliquer*, *Supprimer* (grisés tant qu'aucune ligne n'est sélectionnée).
+
+---
+
+## 4. Élaboration (mode Avancé uniquement)
+
+Principe : une **campagne** invite des contributeurs à saisir leurs besoins ; on **suit** la collecte, on la **consolide**, puis elle est **validée** ; le résultat devient le **PTBA**.
+
+### 4.1 Campagnes
+- **Sert à** : lancer et suivre les campagnes d'élaboration budgétaire.
+- **D'où viennent les infos** : le paramétrage vient du Cadre budgétaire (3.7) ; l'avancement vient de la Collecte (4.2) et de la Validation (4.3).
+- **À l'entrée** : fenêtre de filtre (cadre, exercice).
+- **Affiché** : Code · Libellé · Paramétrage · Exercice · Parcours · Collecte · Statut · Avancement · Actions.
+- **Boutons** :
+  - **Filtrer** : rouvre la fenêtre cadre/exercice.
+  - **+ Lancer une campagne** : fenêtre de création (paramétrage, exercice, parcours, périmètres). Pour chaque périmètre, le champ **Contributeur** propose uniquement les **partenaires techniques validés** (Paramètres › Partenaires techniques, 9.2 bis) ; le détail de la campagne permet de le changer. Le partenaire rattaché reçoit ensuite une tâche et retrouve le périmètre dans le portail.
+  - **Actions ▾** (sur la campagne sélectionnée) : *Consulter* (détail), *Prolonger* (repousse la date de clôture), *Annuler*.
+
+### 4.2 Collecte (« Suivi de la collecte et contrôle »)
+- **Sert à** : suivre les contributions reçues, les contrôler et les consolider. Les contributeurs saisissent depuis leurs **Tâches** (ou le portail Partenaire technique, chapitre 10).
+- **D'où viennent les infos** : les saisies des contributeurs (partenaires techniques validés), par périmètre.
+- **Boutons** :
+  - **Filtrer** · **liste de la campagne** (choix de la campagne suivie).
+  - **Actions ▾** : *Détails* (contributions d'un périmètre) · *Relancer* (rappel aux contributeurs en retard) · *Vérifier* (contrôle de cohérence : enveloppe min/max, pièces) · *Clôturer* (arrête la collecte) · *Retourner* (renvoie une contribution à son auteur pour correction).
+  - **Consolider** : rassemble les contributions en un budget unique et l'envoie à la validation.
+
+### 4.3 Validation
+- **Sert à** : conserver l'historique des validations et le détail des campagnes consolidées. **La décision se prend depuis Tâches.**
+- **D'où viennent les infos** : budgets consolidés en 4.2.
+- **Affiché** : Cadre budgétaire · Campagne consolidée · Montant consolidé · Étape · Validateur · Statut · Dernière action · Actions.
+- **Boutons** : **Consulter** (détail de la campagne) · **Relancer** (rappelle le validateur).
+- **Après validation** : le budget validé devient le **PTBA** (chapitre 5.1).
+
+---
+
+## 5. Plans annuels
+
+### 5.1 PTBA (Plan de travail et budget annuel)
+- **Sert à** : disposer du budget annuel validé, ligne par ligne, avec sa répartition mensuelle ; c'est la **référence** de tout le suivi.
+- **D'où viennent les infos** : de la campagne validée (Élaboration), du cadre budgétaire choisi, des composantes et sources du Cadre du projet. En mode Simple, saisie directe.
+- **À l'entrée** : fenêtre de filtre (cadre, exercice) avec un résumé (« PTBA 2026 : 4 lignes · 1 030 000 000 MGA au total »). Puis la page s'ouvre directement sur le plan.
+- **Affiché** : titre « PTBA 2026 — DECIM » + badge de statut (Généré, Envoyé au bailleur, Clôturé…) ; quatre chiffres (configuration, exercice·version, montant validé, statut) ; tableau Périmètre de collecte · Ligne · Période · Site · Financier · Géographique · Montant annuel · Janvier à Décembre · Total ; en dessous : comparaison de versions, « Versions du budget », « Suivi du PTBA » (historique des actions).
+- **Sélection** : cliquer une ligne la sélectionne (un second clic désélectionne).
+- **Verrouillage** : un plan issu de l'élaboration est **verrouillé par défaut** (bandeau d'information). Si la configuration ne contient **aucune donnée**, il démarre déverrouillé.
+- **Boutons** :
+  - **Filtrer** : rouvre la fenêtre cadre/exercice.
+  - **🔒 Déverrouiller / 🔓 Verrouiller** : lève ou remet le verrou (grisé si le PTBA est clôturé).
+  - **+ Ajouter une ligne** (grisé si verrouillé) : fenêtre « Ajouter une ligne au PTBA » — activité du plan analytique ou activité libre, libellé*, nature de dépense, montant annuel* (> 0), début/fin du travail, répartition mensuelle (équitable par défaut, grille de 12 mois modifiable), indicateur servi (existant ou « + Nouvel indicateur… ») et volume prévu, répartition entre sites. Bouton **Ajouter la ligne**.
+  - **Actions ▾** :
+    - *Modifier la ligne …* (ligne sélectionnée, plan déverrouillé) : même fenêtre en modification.
+    - *Supprimer la ligne …* : confirmation, puis retrait **du PTBA et du PTA**.
+    - *Rattacher aux autres plans* : ouvre le panneau qui rattache chaque ligne aux plans de la configuration (obligatoire avant envoi).
+    - *Marquer envoyé au bailleur* : demande un commentaire (mode d'envoi, référence du courrier) → statut « Envoyé au bailleur ». Bloqué s'il reste des lignes à rattacher ou des activités sans indicateur.
+    - *Notifier le retour du bailleur* : décision « Approuvé » ou « Correction demandée » (avis obligatoire dans ce cas).
+    - *Clôturer le PTBA* : possible après un retour « approuvé » ; verrouille définitivement le PTBA, qui devient la version de référence et alimente le suivi.
+  - **Filtrer les colonnes · Exporter ▾** (barre au-dessus du tableau) : voir 11.
+
+### 5.2 PTA (Plan de travail annuel)
+- **Sert à** : suivre **ce qui doit être réalisé physiquement** : indicateurs, cibles annuelles et mensuelles.
+- **D'où viennent les infos** : les mêmes lignes que le PTBA (c'est la **même page**, vue « indicateurs »), reliées aux indicateurs du Cadre de résultats.
+- **Affiché** : Périmètre de collecte · Indicateur / travail · Site · Unité · Cible annuelle · Janvier à Décembre · Total.
+- **Boutons** : identiques au PTBA (Filtrer, Déverrouiller, Ajouter une ligne, Actions ▾, Exporter). Ajouter ou supprimer une ligne agit sur les deux plans.
+- **Alimente** : Analyses › Physique et PTA, Exécution › Avancement physique (comparaison réalisé / cible).
+
+### 5.3 PPM — Besoins identifiés
+- **Sert à** : transformer les besoins du PTBA en marchés à passer. Le système **propose** ce qu'il faut acquérir et la méthode de passation.
+- **D'où viennent les infos** : lignes du PTBA validé.
+- **À l'entrée** : fenêtre de filtre avec résumé (« PPM 2026 : 3 marchés · 770 000 000 MGA estimés »).
+- **Affiché** : Ligne du PTBA · Besoin · Coût au PTBA · Programmé · Reste · Couverture (part du coût déjà couverte par des marchés).
+- **Boutons** : **Filtrer** · **Détail de la collecte** (d'où vient le besoin) · **Ajouter un marché** (fenêtre de création) · **Planifier** (transforme le besoin sélectionné en marché du plan).
+
+### 5.4 PPM — Marchés du plan
+- **Sert à** : suivre les marchés retenus, leurs dates de lancement, d'attribution et de signature, et leur mode de paiement.
+- **D'où viennent les infos** : besoins planifiés en 5.3.
+- **Affiché** : Référence · Désignation · Catégorie · méthode · Estimatif · Paiement · Lancement · attribution · signature.
+- **Boutons** : **Filtrer** · **Changer le mode de paiement** (compte spécial ↔ paiement direct du bailleur, sur le marché sélectionné) · **Retirer du plan**.
+- **Alimente** : le Plan de décaissement (5.5), Analyses › Engagements et PPM.
+
+### 5.5 Plan de décaissement
+- **Sert à** : prévoir les demandes de réapprovisionnement au bailleur, trimestre par trimestre.
+- **D'où viennent les infos** : avance initiale (3.5), PTBA (5.1), marchés du PPM (5.4) et leur mode de paiement.
+- **À l'entrée** : fenêtre de filtre avec résumé, **et** six choix supplémentaires : *Affichage* (tableau, graphique des cumuls, liste des marchés, liste hors marché, solde du compte spécial, détail mensuel), *Regrouper par* (composante, catégorie, nature), *Présentation* (regroupement puis marché/hors marché, ou l'inverse), *Type de dépense*, *Mode de paiement*, *Période* (trimestre ou mois). Aucun onglet : tout se règle dans le filtre.
+- **Affiché** (tableau par défaut) : groupes en gras (composante…) avec deux sous-lignes « Passation de marché » / « Hors passation de marché » ; colonnes T1 à T4 et Total ; en bas : totaux, cumul, « dont payé par le projet », « dont directement par le bailleur ».
+- **Boutons** : **Filtrer** (rouvre la fenêtre pour changer l'affichage) · **Exporter ▾ → Excel / PDF** (exporte le tableau **tel qu'affiché**, avec ses lignes en gras et ses totaux) · *Filtrer les colonnes*.
+- **Alimente** : Analyses › Décaissements et plan.
+
+### 5.6 Révisions
+- **Sert à** : modifier le PTBA, le PTA et le PPM **en cours d'exercice** de façon contrôlée : brouillon → validation → approbation du bailleur → nouvelle version.
+- **D'où viennent les infos** : les plans actuels (versions en vigueur) et les modifications saisies dans la révision.
+- **Affiché** : tableau des révisions (N° · Exercice · Motif · Modifications · Écart sur le PTBA · Statut · Depuis) ; tableau « Versions » (Version · Date · Auteur · Motif et modification · PTBA · Écart avec la précédente ; la dernière porte le badge « Référence »).
+- **Boutons de la liste** :
+  - **Filtrer** (cadre, exercice).
+  - **+ Nouvelle révision** : fenêtre demandant le **motif** (obligatoire) ; **Créer le brouillon** ouvre aussitôt le détail.
+  - **Consulter** (sur une révision) : ouvre le détail.
+  - *Retour* / fil d'Ariane : retour à la liste.
+- **Détail d'une révision** : ligne unique en haut (statut · Exercice · Créée par · Motif · ANO du bailleur), puis **5 étapes numérotées** cliquables :
+
+| Étape | Ce qu'on y fait | Boutons |
+|---|---|---|
+| 1. Modifications | Lister les changements : Élément · Actuel · Révisé · Écart · Cible ou date. | **Modifier une ligne ou un marché**, **+ Créer une nouvelle ligne** ; par ligne **Modifier** et **Retirer** |
+| 2. Impact | Lire les conséquences calculées (budget libéré, dépassements, marchés non couverts) | **Corriger** (quand une correction est proposée), **Augmenter une ligne / Créer une nouvelle ligne** pour réaffecter un montant libéré |
+| 3. Répartition | Ajuster la répartition mensuelle du nouveau montant et les marchés du PPM rattachés | Cases mensuelles modifiables, **Ajuster décembre**, **Répartir au prorata** |
+| 4. Versions des plans | Comparer version officielle / version projetée | **PTBA** (par défaut) · **PTA** · **PPM** · **Plan de décaissement** : un seul plan affiché à la fois |
+| 5. Historique | Voir les événements | — |
+
+  Les étapes 2 et 3 n'existent que tant que la révision n'est pas approuvée ou rejetée.
+- **Navigation** : **← Précédent** (grisé à l'étape 1) · « Étape X sur 5 » · **Suivant →**. À la **dernière étape**, « Suivant » est **remplacé par « Soumettre »** (grisé s'il n'y a aucune modification ou si l'impact bloque).
+- **Boutons du pied selon le statut** : *Brouillon* → Fermer, Supprimer le brouillon · *Soumise* → Fermer, Rejeter, **Valider** (observation facultative) · *Validée* → Fermer, Rejeter, **Préparer le dossier du bailleur** · *Envoyée au bailleur* → Fermer, Rejeter, Dossier du bailleur, Correction demandée, **Enregistrer l'approbation du bailleur** (référence ANO, document, date) · *Approuvée* → Fermer : la révision crée une **nouvelle version (V2, V3…)**, devenue la référence du suivi.
+
+### 5.7 Report et clôture
+- **Sert à** : en fin d'exercice, décider du sort de ce qui n'est pas réalisé : **reporter** sur l'exercice suivant, **réviser** ou **abandonner**.
+- **D'où viennent les infos** : PTBA, PPM et engagements de l'exercice comparés au réalisé (Exécution, Compte administratif).
+- **Affiché** : trois tableaux — lignes du PTBA (PTBA · Réalisé · Reste · Cible physique restante · Décision · Reporté), marchés (Estimatif · Engagé · Reste · Décision · Reporté), engagements (Reste à réaliser · Prévu · Réalisé · Reporté sur 2027).
+- **Boutons** : **Filtrer** · **Décider** (sur la ligne sélectionnée : reporter / réviser / abandonner et montant reporté) · **Clôturer l'exercice 2026** (vérifie les conditions, reporte les engagements ouverts sur l'exercice suivant).
+
+---
+
+## 6. Compte administratif (mode Avancé)
+
+Cette partie est le **circuit de la dépense**. Elle alimente l'Exécution, les Analyses et le Tableau de bord. Pas de fenêtre de filtre à l'entrée. Chaîne : **Engagement → (visa) → Liquidation → Ordonnancement (mandat) → Paiement** ; chaque étape ne travaille que sur les éléments validés à l'étape précédente. Les rôles (visa, ordonnateur, comptable…) viennent de *Paramètres › Groupes de rôles*.
+
+### 6.1 Engagements
+- **Sert à** : réserver du crédit sur une ligne du PTBA validé, enregistrer l'engagement juridique et obtenir le visa du Contrôle financier.
+- **D'où viennent les infos** : lignes et crédits du PTBA, marchés du PPM.
+- **Onglets** : *En attente de visa* · *Suivi des engagements* · *Avances sur mission*.
+- **Affiché** : N° · Tiers · objet · Ligne du PTBA · Acte · Montant · Statut · Site.
+- **Boutons** : **Nouvel engagement** (fenêtre de saisie ; refusé si le crédit de la ligne est insuffisant) · **Viser (Contrôle financier)** (sur l'engagement sélectionné).
+
+### 6.2 Liquidations
+- **Sert à** : constater le **service fait** et arrêter le montant dû, pour chaque engagement visé.
+- **D'où viennent les infos** : engagements visés (6.1).
+- **Boutons** : **Liquider** (engagement sélectionné) · **Liquider l'avance** (cas des avances sur mission).
+
+### 6.3 Ordonnancement
+- **Sert à** : émettre et imprimer les **mandats de paiement** des liquidations.
+- **D'où viennent les infos** : liquidations (6.2) ; cases à cocher en première colonne pour choisir celles à ordonnancer.
+- **Boutons** : **Émettre les mandats** (sur les liquidations cochées) · **Imprimer les mandats**.
+
+### 6.4 Paiements
+- **Sert à** : la prise en charge des mandats par le comptable, les contrôles et le paiement.
+- **D'où viennent les infos** : mandats émis (6.3).
+- **Bouton** : **Ouvrir le mandat** (fiche du mandat sélectionné : contrôles puis paiement).
+
+### 6.5 Tableau de restitution
+- **Sert à** : voir, ligne par ligne du PTBA, où en est l'exécution : crédit, engagé, liquidé, mandaté, payé, disponible.
+- **D'où viennent les infos** : PTBA + toutes les opérations 6.1 à 6.4.
+- **Affiché** : Ligne du PTBA · Composante · Crédit ouvert · Engagé · Payé · Disponible · Taux d'engagement · Taux de paiement · Alerte.
+- **Boutons** : **Ouvrir la ligne** (détail des opérations de la ligne) · *Filtrer les colonnes* · **Exporter ▾**.
+
+### 6.6 Clôture
+- **Sert à** : clôturer l'exercice du compte administratif : validation par le RAF, adoption par le Directeur de projet, **verrouillage** de l'exercice.
+- **Affiché** : la liste des étapes de clôture, à dérouler dans l'ordre. Bouton d'en-tête : « Sélectionnez une étape ».
+- **Effet** : un exercice clôturé passe en **lecture seule** (taux, saisies bloqués).
+
+### 6.7 Fichiers d'interface
+- **Sert à** : produire les fichiers d'échange : écritures d'engagement et de prise en charge des factures pour la comptabilité, fichier des marchés pour le système d'information des marchés publics.
+- **D'où viennent les infos** : opérations du compte administratif et marchés du PPM.
+
+---
+
+## 7. Exécution
+
+**À quoi ça sert.** Suivre ce qui est **réellement** engagé, réalisé, décaissé, encaissé et mesuré sur le terrain, pour le comparer aux plans.
+
+**D'où viennent les informations (commun aux cinq écrans).** Trois origines, indiquées dans la colonne **Source** : *récupéré de la comptabilité*, *importé d'un fichier*, ou *saisi directement*. L'avancement physique peut aussi venir de **SoftSE**. Pas de fenêtre de filtre à l'entrée.
+
+**Boutons communs aux cinq écrans.**
+- **Liste « site »** : limite l'affichage à un site (coordination, antenne).
+- **Actions ▾** : *Consulter* (ligne sélectionnée) · *Importer un fichier* (rapprochement d'un fichier de la comptabilité) · *Synchroniser* (récupère les écritures de la comptabilité).
+- **Bouton principal « + Saisir… »** : fenêtre de saisie directe.
+- *Filtrer les colonnes* · tri.
+
+| Écran | Rôle | Bouton principal | Colonnes | Alimente |
+|---|---|---|---|---|
+| **Engagements** | Engagements récupérés de la comptabilité, importés ou saisis, **rapprochés** de ceux du compte administratif. | + Saisir un engagement | Date · Référence · Bénéficiaire · Ligne du PTBA · Site · Période · Montant · Réalisé · Reste à réaliser · Statut · Source | Analyses › Engagements et PPM ; Dashboard (Engagé) |
+| **Réalisations** | Service fait / factures. | + Saisir une réalisation | Date · Référence · Fournisseur · Ligne du PTBA · Site · Engagement · Montant · Source | Analyses › Réalisations et PTBA |
+| **Décaissements** | Paiements effectués. | + Saisir un décaissement | Date · Référence · Bénéficiaire · Ligne · Site · Engagement · Montant · Source | Analyses › Décaissements ; Dashboard (Payé, compte spécial) |
+| **Encaissements** | Fonds reçus du bailleur et autres recettes. | + Saisir un encaissement | Date · Référence · Origine · Compte · Site · Montant · Source | Analyses › Vue d'ensemble |
+| **Avancement physique** | Quantités réalisées sur chaque travail prévu au PTBA. | + Saisir une mesure | Date · Référence · Travail mesuré · Ligne du PTBA · Site · Quantité réalisée · Source | Analyses › Physique et PTA |
+
+---
+
+## 8. Analyses
+
+**À quoi ça sert.** Comparer ce qui a été fait (Exécution) à ce qui était prévu (plans) et repérer les écarts. **Lecture seule.**
+
+**D'où viennent les informations.** PTBA, PTA, PPM, Plan de décaissement d'un côté ; Exécution et Compte administratif de l'autre. Les chiffres sont recalculés à chaque ouverture.
+
+**Filtre (commun).** Le bouton **Filtrer** ouvre une fenêtre : **Cadre budgétaire**, **Exercice**, **Comparer avec** (un autre exercice ; absent pour Alertes), **Affichage** (le tableau ou graphique à montrer). L'écran **n'affiche qu'un seul bloc à la fois**, choisi dans le filtre, pour éviter un chargement lent.
+
+| Entrée | Question à laquelle l'écran répond | Compare |
+|---|---|---|
+| Vue d'ensemble | Du financement prévu aux encaissements, où en est l'exercice ? | Financement, PTBA, encaissements, engagements, paiements |
+| Engagements et PPM | Les engagements suivent-ils les marchés planifiés ? | Engagements ↔ PPM |
+| Réalisations et PTBA | Les réalisations ligne par ligne par rapport au PTBA (liste « site » en plus) | Réalisations ↔ PTBA |
+| Décaissements et plan | Décaissements et paiements directs par rapport au plan de décaissement | Décaissements ↔ plan de décaissement |
+| Physique et PTA | Quantités réalisées par rapport aux cibles | Avancement physique ↔ PTA |
+| Finances et physique | Ce qui est dépensé comparé à ce qui est réalisé sur le terrain | Dépenses ↔ avancement physique |
+| Par site | Prévu et réalisé de la coordination et de chaque antenne | Sites entre eux |
+| Pluriannuel | Cumul depuis le début du projet, exercice par exercice (l'état se choisit dans le filtre) | Exercices entre eux ; PAD |
+| Alertes | Règles de surveillance : quoi, par rapport à quel plan, à partir de quel écart | Seuils ↔ écarts constatés |
+
+**Bouton propre à Alertes** : **+ Nouvelle règle** (choisir l'élément surveillé, le plan de référence et le seuil d'écart). Les alertes déclenchées remontent au Tableau de bord et aux Tâches.
+
+---
+
+## 9. Paramètres
+
+### 9.1 Général
+- **Sert à** : choisir le **mode de gestion** du projet (**Simple** ou **Avancé**) et les modules activés. Ce choix **modifie le menu** (chapitre 12).
+- **Boutons** : **Simple / Avancé** (sélection) · **Enregistrer** · **Annuler**. Le choix du profil lui-même se fait avec le sélecteur en haut de l'écran.
+
+### 9.2 Sites
+- **Sert à** : définir les centres de saisie du projet (coordination, antennes). Chaque écriture porte le site qui l'a saisie.
+- **Alimente** : la colonne « Site » des plans et de l'exécution, les filtres par site, Analyses › Par site.
+- **Onglets** : *Sites* (Site · Responsable · Part du PTBA 2026 · Écritures · Statut) et *Répartition du PTBA par site*.
+- **Boutons** : **+ Nouveau site** · **Modifier** · **Désactiver** (le site n'est plus proposé mais son historique reste).
+
+### 9.2 bis Partenaires techniques
+- **Sert à** : valider les comptes que les partenaires techniques créent eux-mêmes depuis le portail de services (espace « Partenaire technique »), puis les proposer comme **contributeurs** des périmètres d'une campagne.
+- **D'où viennent les infos** : la demande de compte faite par le partenaire dans le portail (nom, organisation, e-mail, téléphone). Le menu affiche le nombre de demandes en attente : « Partenaires techniques (3) ».
+- **Alimente** : la liste « Contributeur » de chaque périmètre dans Élaboration › Campagnes (création et détail) ; seuls les partenaires **validés** y apparaissent. Elle conditionne aussi la connexion au portail : un compte en attente, rejeté ou suspendu ne peut pas se connecter.
+- **Affiché** : onglets Tous · En attente · Validés · Rejetés · Suspendus (avec les effectifs) ; tableau Nom · Organisation · E-mail · Téléphone · Demande du · Statut · Périmètres rattachés · Traité par. Cliquer une ligne la sélectionne.
+- **Boutons** (sur la ligne sélectionnée ; grisés sinon) : **Valider** (principal, comptes en attente ; observation facultative) · **Actions ▾** : *Consulter* (fiche : coordonnées, périmètres de campagne rattachés, historique) · *Rejeter* (motif obligatoire, comptes en attente) · *Suspendre* (motif obligatoire ; indique combien de périmètres devront être réaffectés) · *Réactiver* (comptes suspendus).
+
+### 9.3 Groupes de rôles
+- **Sert à** : fixer ce que peut faire chaque groupe (préparamétré), y compris son **rôle dans le circuit du compte administratif** (visa, ordonnancement, paiement).
+- **Alimente** : les droits visibles dans Utilisateurs et droits, les boutons actifs ou grisés dans tous les écrans, les tâches proposées.
+- **Affiché** : Groupe de rôles · Utilisateurs · Actions du projet · Rôle du circuit.
+- **Bouton** : **Configurer** (sur le groupe sélectionné).
+
+### 9.4 Utilisateurs et droits
+- **Sert à** : gérer les comptes et leurs droits.
+- **Onglets** : *Utilisateurs* (Nom · Utilisateur · Groupe · Site · E-mail · Statut) · *Permissions* · *Privilèges*.
+- **Boutons** : **+ Nouveau** · **Modifier** · **Retirer**.
+
+### 9.5 Notifications
+- **Sert à** : créer les règles « quand un événement se produit, qui est prévenu, pour faire quoi, par quel canal ».
+- **Alimente** : l'écran Tâches (onglet Notifications) et la cloche.
+- **Affiché** : Quand · Qui est prévenu · Action attendue · Canal · Active. Deux listes en haut (compte, service) filtrent les règles.
+- **Boutons** : **Modifier** · **Supprimer** (sur la règle sélectionnée).
+
+### 9.6 Échéances
+- **Sert à** : fixer les délais standard, les rappels avant échéance et les escalades en cas de retard.
+- **Alimente** : « Retards et escalades » de l'écran Tâches.
+- **Affiché** : Type d'échéance · Délai standard · Rappel avant échéance · Escalade après retard · Escalade vers · Actif.
+
+### 9.7 Alertes et dépassements
+- **Sert à** : décider de la réaction quand un seuil est dépassé : informer, notifier, escalader ou **bloquer**.
+- **Alimente** : le comportement des écrans de saisie (blocage d'un engagement dépassant le crédit) et les alertes du Tableau de bord.
+- **Affiché** : Situation · Seuil · Réaction · Destinataires · Active.
+- **Bouton** : **Destinataires** (choisir qui est prévenu).
+
+---
+
+## 10. Portail de services — espace « Partenaire technique »
+
+**À quoi ça sert.** Permettre aux partenaires techniques (hors équipe du projet) de renseigner leurs données **sans accéder à la console**. Le portail de services (accessible depuis SoftAppli) propose plusieurs espaces ; celui-ci se nomme **Partenaire technique**.
+
+**Parcours.**
+1. Portail de services → carte **Partenaire technique** → **Accéder à l'espace**.
+2. Écran « Bienvenue dans l'espace Partenaire technique » : le partenaire **crée son compte** (nom, e-mail, téléphone, organisation) ; la demande passe **« En attente de validation »** jusqu'à sa validation dans Paramètres › Partenaires techniques (9.2 bis). Une fois validé, il se connecte avec son e-mail et son mot de passe. Un compte en attente, rejeté ou suspendu reçoit un message explicite à la connexion. Le lien **Télécharger le guide** est sur la carte.
+3. Écran **« Que souhaitez-vous renseigner ? »** avec deux blocs centrés :
+   - **Indicateur** : au clic, un message indique **« en attente de SoftMeal »** (l'espace sera ouvert quand SoftMeal sera connecté).
+   - **Budget** : ouvre SoftBudget avec **3 onglets**.
+4. Dans Budget :
+
+| Onglet | Contenu | D'où viennent les infos | Boutons |
+|---|---|---|---|
+| **À faire** (avec compteur) | Chiffres clés (périmètres à compléter, contributions retournées, envois) et liste des tâches | Campagne en cours et périmètres affectés au partenaire | **Ouvrir / Corriger / Relire** : ouvre la saisie du périmètre |
+| **Collecte budgétaire** | Un bloc par périmètre affecté : montant saisi, enveloppe attendue (min–max), nombre de lignes, statut | Campagne (Élaboration › Campagnes) | **Saisir / Corriger / Consulter** : ouvre la saisie du périmètre (lignes, pièces) ; la soumission renvoie la contribution à la Collecte (4.2) |
+| **Mes envois** | Historique des contributions envoyées et retours du responsable | Soumissions faites | — |
+
+   Boutons de l'en-tête : **← Choix de l'espace** (retour aux deux blocs) · **Déconnexion** (retour au portail de services).
+
+---
+
+## 11. Règles communes à tous les écrans
+
+1. **Un seul bouton principal** (couleur pleine, tout à droite de l'en-tête, ex. « + Nouveau bailleur »). Les autres actions sont rangées dans **« Actions ▾ »** ; si un écran n'a que deux boutons, ils restent visibles.
+2. **Fenêtre de filtre « Choisir les données à afficher »** : s'ouvre à l'entrée de Campagnes, Collecte, Validation, PTBA, PTA, PPM (2 écrans), Plan de décaissement, Révisions, Report et clôture. Pas pour Exécution ni Compte administratif. Champs : **1. Cadre budgétaire**, **2. Exercice** (le dernier exercice du cadre est proposé quand on change de cadre) + un **petit résumé** du contenu choisi. Boutons **Annuler** (retour à l'écran précédent) et **Afficher**. Le bouton **Filtrer** de l'en-tête rouvre la fenêtre (infobulle : cadre et exercice en cours). Le Plan de décaissement y ajoute six choix (5.5).
+3. **Barre au-dessus des tableaux** : **Filtrer les colonnes** (affiche un champ sous chaque en-tête ; taper garde les lignes qui contiennent le texte ; second clic = masque) et **Exporter ▾** à droite (Excel ou PDF ; le PDF passe par l'impression du navigateur).
+4. **Tri** : clic sur un en-tête (⇅), second clic pour inverser (▲/▼) ; les nombres sont triés comme des nombres ; les totaux restent en bas. Filtre et tri ne s'activent que pour les tableaux d'au moins 3 colonnes et 4 lignes.
+5. **Mise en forme** : en-têtes bleu clair ; lignes de regroupement en gras ; lignes de total plus soutenues ; sous-lignes en retrait.
+6. **Fenêtres** : pied identique partout — **Annuler** à gauche, action à droite ; Échap ou un clic à côté la ferme.
+7. **Sélection avant action** : les boutons « Modifier / Supprimer / Consulter… » sont **grisés tant qu'aucune ligne n'est sélectionnée**.
+
+---
+
+## 12. Mode Simple et mode Avancé
+
+Le mode se choisit dans **Paramètres › Général**.
+
+| Sujet | Mode Simple | Mode Avancé |
+|---|---|---|
+| Menu « Élaboration » | **Absent** | Campagnes · Collecte · Validation |
+| Menu « Compte administratif » | **Absent** | 7 écrans |
+| Rattachement des contributeurs | Sans objet (pas de campagne) | Partenaires techniques validés, choisis par périmètre |
+| Origine du PTBA / PTA | **Saisie directe** (pas de campagne ni de collecte) | Généré depuis la campagne validée |
+| Ajout de lignes | **+ Ajouter une ligne** actif ; import CSV possible ; modification/suppression par ligne sélectionnée | Plan **verrouillé par défaut** ; bouton Déverrouiller ; ajout actif d'emblée si le plan est vide |
+| Verrouillage du budget | « En saisie » puis « Verrouillé » (aucune validation) | Circuit de validation et approbation du bailleur |
+| Révision | Verrouillage direct de la révision | Soumission au circuit de validation |
+
+En mode Simple, un exercice sans donnée affiche : « Pas de collecte. Ajoutez directement les lignes du plan avec « + Ajouter une ligne », puis cliquez sur une ligne pour la modifier ou la supprimer. » Les exercices proposés vont de 2024 à 2030.
+
+---
+
+## 13. Parcours types
+
+**Produire un plan annuel (Avancé).** Cadre budgétaire (3.7) → Partenaires techniques : *Valider* les comptes demandés (9.2 bis) → Campagnes : *+ Lancer une campagne* et rattacher un partenaire à chaque périmètre (4.1) → les contributeurs saisissent (Tâches ou portail) → Collecte : *Relancer, Vérifier, Consolider* (4.2) → décision dans *Tâches* → PTBA généré et verrouillé (5.1) → *Rattacher aux autres plans*, *Marquer envoyé au bailleur*, *Notifier le retour*, *Clôturer le PTBA* → PPM (5.3, 5.4) → Plan de décaissement (5.5).
+
+**Modifier un plan en cours d'année.** Révisions → *+ Nouvelle révision* (motif) → étapes 1 à 4 (modifications, impact, répartition, versions) → *Soumettre* à l'étape 5 → direction : *Valider* → *Préparer le dossier du bailleur* → *Enregistrer l'approbation du bailleur* → nouvelle version de référence.
+
+**Suivre la dépense.** Compte administratif : Engagement → Liquidation → Ordonnancement → Paiement → Tableau de restitution ; Exécution pour consulter ou importer ; Analyses pour comparer ; Report et clôture puis Compte administratif › Clôture en fin d'exercice.
+
+---
+
+## 14. Limites connues et réserves
+
+- Données simulées ; modifications perdues au rechargement.
+- Les groupes « États financiers prévisionnels » et « Trésorerie » n'ont pas d'entrées détaillées dans ce profil.
+- Le verrouillage des plans s'applique au PTBA et au PTA ; PPM et plan de décaissement n'ont pas de verrou.
+- **Fiabilité de ce guide.** Ont été vérifiés dans la maquette : le menu, les titres, sous-titres, colonnes et boutons de chaque écran ; le détail du PTBA/PTA, des révisions, des filtres, du portail Partenaire technique. Les rubriques **« D'où viennent les informations »** et **« Alimente »** décrivent la logique de la maquette telle que ses écrans et leurs sous-titres l'indiquent ; certains liens (par exemple *Taux de change → montants des accords*, *Alertes → Tableau de bord*) sont **déduits de la logique des écrans** et n'ont pas été rejoués un à un. De même, l'effet précis de certains boutons secondaires (Relancer, Retourner, Décider, Synchroniser, Ouvrir…) est déduit de leur libellé.
