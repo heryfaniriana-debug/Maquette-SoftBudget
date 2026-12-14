@@ -591,6 +591,26 @@
   .seg button, .seg-btn { border: 0 !important; background: transparent; height: auto; min-height: 36px; padding: 6px 16px; border-radius: 6px; font: 600 14px var(--font-sans); color: var(--neutral-700); }
   .seg button + button { border-left: 0; }
   .seg button.on, .seg-btn.active { background: #fff; color: var(--navy-700); box-shadow: var(--shadow-xs); }
+  /* Fenêtre de filtre des analyses : blocs, boutons de choix et cartes d'affichage */
+  .af { display: grid; grid-template-columns: 1.2fr 1fr; gap: 8px 10px; align-items: start; }
+  .af > .err, .af > .form-foot, .af .af-blk.wide { grid-column: 1 / -1; }
+  .af .af-blk { border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px 10px; }
+  .af .af-t { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #5B606D; margin-bottom: 6px; }
+  .af .af-row { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: flex-end; }
+  .af label { display: block; font-size: 12.5px; font-weight: 500; color: #474C58; margin-bottom: 5px; }
+  .af label em { color: #BE123C; font-style: normal; }
+  .af .seg { flex-wrap: wrap; padding: 2px; }
+  .af .seg button { min-height: 28px; padding: 3px 12px; font-size: 13px; }
+  .af label { margin-bottom: 3px !important; }
+  .af input.field[type=date] { width: 146px; }
+  .af select.field { min-width: 230px; }
+  .af input.field[type=date] { height: 34px; }
+  .af-cards { display: flex; flex-wrap: wrap; gap: 8px; }
+  .af-cards button { border: 1px solid var(--border); background: #fff; border-radius: 8px; padding: 5px 12px; text-align: left; cursor: pointer; min-width: 150px; font-family: inherit; }
+  .af-cards button b { display: block; font-size: 13.5px; color: #1F2430; }
+  .af-cards button span { display: block; font-size: 12px; color: #5B606D; margin-top: 1px; }
+  .af-cards button.on { border-color: var(--navy-700, #2E427B); background: var(--navy-50, #F4F7FE); box-shadow: 0 0 0 1px var(--navy-700, #2E427B) inset; }
+  .af-cards button.on b { color: var(--navy-700, #2E427B); }
   .switch { width: 40px; height: 24px; }
   .switch .sl { background: var(--neutral-300); border-radius: 12px; }
   .switch .sl::after { top: 3px; left: 3px; width: 18px; height: 18px; }
@@ -24403,7 +24423,7 @@ var EXEC_REC = [
   }
   /* Fenêtre de filtre : exercice, comparaison, période, avant tout affichage de données */
   function anaFilter() {
-    var F = ANA_F, kind = ANA.kind, ch = anaChoices(), pk = !!ANA_PK[kind], plu = kind === 'plu', w = cvEl('div'), g = cvEl('div', 'fgrid'), err = cvEl('div', 'err');
+    var F = ANA_F, kind = ANA.kind, ch = anaChoices(), pk = !!ANA_PK[kind], plu = kind === 'plu', w = cvEl('div', 'af'), g = cvEl('div', 'fgrid'), err = cvEl('div', 'err');
     var sel = function (list, cur) { var s = cvEl('select', 'field'); list.forEach(function (o) { var p = cvEl('option', null, o[1]); p.value = o[0]; s.appendChild(p); }); s.value = cur; return s; };
     var exs = ch.map(function (y) { return [y, 'Exercice ' + y]; }), months = PDC_MOIS.map(function (m, i) { return [String(i), anaCap(m)]; });
     var hint = cvEl('div', 'hint', plu ? 'Choisissez les exercices à afficher dans le suivi pluriannuel.' : (pk ? 'Choisissez l’exercice et la période avant d’afficher les données. Vous pouvez aussi comparer avec un autre exercice sur la même période.' : 'Choisissez l’exercice à analyser. Vous pouvez aussi le comparer avec un autre exercice.')); hint.style.marginBottom = '12px';
@@ -24421,9 +24441,9 @@ var EXEC_REC = [
       var defD = function () { var y = sx.value; if (sa) sa.value = dSom(y, 0); if (sb) sb.value = y === cadToday().slice(0, 4) ? cadToday() : dEom(y, 11); };
       var bnd = function () { var y = sx.value; [sa, sb, shz].forEach(function (x) { if (x) { x.min = y + '-01-01'; x.max = y + '-12-31'; } }); };
       if (pk) {
-        sa = cvEl('input', 'field'); sb = cvEl('input', 'field'); sa.type = sb.type = 'date'; var wdu = cvEl('div'); wdu.style.cssText = 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;grid-column:span 2'; wdu.appendChild(guField('Du (début de la période)', sa, true)); wdu.appendChild(guField('Au (situation à cette date)', sb, true)); g.appendChild(wdu);
+        sa = cvEl('input', 'field'); sb = cvEl('input', 'field'); sa.type = sb.type = 'date'; var wdu = cvEl('div'); wdu.style.cssText = 'display:flex;gap:14px'; wdu.appendChild(guField('Du (début de la période)', sa, true)); wdu.appendChild(guField('Au (situation à cette date)', sb, true)); g.appendChild(wdu);
       }
-      if (!pk && /^(eng|phy|fp)$/.test(kind)) { sb = cvEl('input', 'field'); sb.type = 'date'; wsb = cvEl('div'); wsb.style.cssText = 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;grid-column:span 2'; wsb.appendChild(guField('Situation au (date)', sb, true)); g.appendChild(wsb); }
+      if (!pk && /^(eng|phy|fp)$/.test(kind)) { sb = cvEl('input', 'field'); sb.type = 'date'; wsb = cvEl('div'); wsb.style.cssText = 'display:flex;gap:14px'; wsb.appendChild(guField('Situation au (date)', sb, true)); g.appendChild(wsb); }
       if (/^(eng|rea|dec)$/.test(kind)) { shz = cvEl('input', 'field'); shz.type = 'date'; shz.value = F.hz && F.hz.slice(0, 4) === exv ? F.hz : ''; var hz = guField('Projeter jusqu’au', shz); if (wsb) wsb.appendChild(hz); else g.appendChild(hz); shz.title = 'Facultatif : date jusqu’à laquelle estimer la situation (vide : fin de l’exercice)'; }
       if (pk) { if (F.d1 && F.d2 && F.d1.slice(0, 4) === exv && F.d2.slice(0, 4) === exv) { sa.value = F.d1; sb.value = F.d2; } else defD(); } else if (sb) { if (F.d2 && F.d2.slice(0, 4) === exv) sb.value = F.d2; else defD(); }
       bnd();
@@ -24437,14 +24457,38 @@ var EXEC_REC = [
     if (!plu) {
       if ((kind === 'rea' || kind === 'eng') && !SITE_CTX) { ssite = sel([['', 'Tous les sites']].concat(SITES.filter(function (s) { return s.on; }).map(function (s) { return [s.code, s.nom]; })), F.site || ''); g.appendChild(guField('Site', ssite)); }
       if (/^(fin|rea|phy|fp)$/.test(kind)) { var per = []; dpLines().forEach(function (z) { if (per.indexOf(z.perim) < 0) per.push(z.perim); }); sper = sel([['', 'Tous les périmètres']].concat(per.map(function (p) { return [p, p]; })), per.indexOf(F.perim) >= 0 ? F.perim : ''); g.appendChild(guField('Périmètre (composante)', sper)); }
-      if (/^(eng|rea|dec|phy)$/.test(kind)) { sthr = cvEl('input', 'field'); sthr.type = 'text'; sthr.setAttribute('inputmode', 'numeric'); sthr.placeholder = 'Règle d’alerte en vigueur'; sthr.value = F.thr; g.appendChild(guField('Écart toléré (%)', sthr)); }
+      if (/^(eng|rea|dec|phy)$/.test(kind)) { sthr = sel([['', 'Règle d’alerte'], ['5', '5 %'], ['10', '10 %'], ['15', '15 %'], ['20', '20 %'], ['30', '30 %']], ''); if (F.thr !== '' && !qa(sthr, 'option').some(function (o) { return o.value === F.thr; })) { var ox = cvEl('option', null, F.thr + ' %'); ox.value = F.thr; sthr.appendChild(ox); } sthr.value = F.thr; g.appendChild(guField('Écart toléré', sthr)); }
       if (/^(eng|rea|dec)$/.test(kind)) { ssit = sel([['', 'Toutes les situations'], ['retard', 'En retard ou léger retard'], ['conf', 'Conformes'], ['dessus', 'Au-dessus du prévu']], F.sit || ''); g.appendChild(guField('Situation à afficher', ssit)); }
       if (kind === 'rea') { srep = sel([['', 'Ligne par ligne'], ['comp', 'Par composante'], ['cat', 'Par catégorie de dépense']], F.rep || ''); sniv = sel([['det', 'Détail (lignes)'], ['syn', 'Synthèse (totaux seuls)'], ['grp', 'Groupé (totaux et lignes)']], F.niv || 'det'); g.appendChild(guField('Répartition', srep)); g.appendChild(guField('Niveau', sniv)); }
     }
-    (function () { var kids = Array.prototype.slice.call(g.children), by = function (re) { return kids.filter(function (k) { var l = k.querySelector('label'); return l && re.test(l.textContent); })[0]; }, af = by(/^Affichage/), aft = by(/^Comparer avec/) || by(/^Dernier exercice/) || by(/^Exercice analysé/); if (af && aft) { af.className = ''; aft.parentNode.insertBefore(af, aft.nextSibling); } })();
-    w.appendChild(g); w.appendChild(err);
+    /* Les listes déroulantes sont doublées de boutons : un clic règle la liste (masquée), qui reste la source de la valeur */
+    var MIR = [];
+    function mirror(s, cards) {
+      var box = cvEl('div', cards ? 'af-cards' : 'seg'), rf = function () {
+        box.innerHTML = '';
+        Array.prototype.forEach.call(s.options, function (o) {
+          var b = cvEl('button'); b.type = 'button'; b.className = o.value === s.value ? 'on' : '';
+          if (cards) { var tx = o.textContent, i = tx.indexOf(' : '); b.appendChild(cvEl('b', null, i > 0 ? tx.slice(0, i) : tx)); if (i > 0) b.appendChild(cvEl('span', null, anaCap(tx.slice(i + 3)))); }
+          else b.textContent = o.textContent.replace(/^Exercice (\d)/, '$1').replace(/^Aucune comparaison$/, 'Aucune').replace(/^Tous les (sites|périmètres)$/, 'Tous').replace(/ — Antananarivo$/, '').replace(/^Antenne de /, '').replace(/^Composante \d — /, '').replace(/^Toutes les situations$/, 'Toutes').replace(/^En retard ou léger retard$/, 'En retard').replace(/ \((lignes|totaux seuls|totaux et lignes)\)$/, '');
+          b.addEventListener('click', function () { s.value = o.value; s.dispatchEvent(new Event('change')); MIR.forEach(function (m) { m(); }); });
+          box.appendChild(b);
+        });
+      };
+      s.style.display = 'none'; s.parentNode.appendChild(box); MIR.push(rf); rf();
+    }
+    [sx, sc, sp1, sp2, ssite, sper, sthr, ssit, srep, sniv].forEach(function (s) { if (s && s.parentNode) mirror(s, false); });
+    if (sview) mirror(sview, true);
+    /* Quatre blocs : ce qu'on veut voir, la période, le périmètre, la lecture des résultats */
+    var BL = [['Que voulez-vous voir ?', /^Affichage/, 1], ['Période et comparaison', /^(Exercice analysé|Du |Situation au \(|Premier exercice|Dernier exercice|Comparer avec|Projeter)/], ['Périmètre', /^(Cadre|Site|Périmètre)/], ['Lecture des résultats', /^(Écart|Situation à afficher|Répartition|Niveau)/, 1]], kids = Array.prototype.slice.call(g.children);
+    BL.forEach(function (d) {
+      var mine = kids.filter(function (k) { var l = k.querySelector('label'); return l && d[1].test(l.textContent.trim()); }); if (!mine.length) return;
+      var bx = cvEl('div', d[2] ? 'af-blk wide' : 'af-blk'), row = cvEl('div', 'af-row'); bx.appendChild(cvEl('div', 'af-t', d[0]));
+      mine.forEach(function (k) { k.className = ''; row.appendChild(k); }); bx.appendChild(row); w.appendChild(bx);
+    });
+    var half = qa(w, ':scope > .af-blk:not(.wide)'); if (half.length === 1) half[0].classList.add('wide');
+    w.appendChild(err);
     var ft = cvEl('div', 'form-foot'), bc = cvEl('button', 'btn', 'Annuler'), bo = cvEl('button', 'btn primary', 'Afficher l’analyse'), br = cvEl('button', 'btn', 'Réinitialiser'); bc.type = bo.type = br.type = 'button'; br.style.marginRight = 'auto'; ft.appendChild(br); ft.appendChild(bc); ft.appendChild(bo); w.appendChild(ft); bc.addEventListener('click', guModalClose);
-    br.addEventListener('click', function () { if (sc) sc.value = ''; if (sb) defD(); if (shz) shz.value = ''; [ssite, sper, ssit, srep].forEach(function (s) { if (s) s.value = ''; }); if (sniv) sniv.value = 'det'; if (sthr) sthr.value = ''; err.textContent = ''; });
+    br.addEventListener('click', function () { if (sc) sc.value = ''; if (sb) defD(); if (shz) shz.value = ''; [ssite, sper, ssit, srep].forEach(function (s) { if (s) s.value = ''; }); if (sniv) sniv.value = 'det'; if (sthr) sthr.value = ''; err.textContent = ''; MIR.forEach(function (m) { m(); }); });
     bo.addEventListener('click', function () {
       if (sthr && sthr.value.trim() !== '' && (isNaN(+sthr.value) || +sthr.value < 0 || +sthr.value > 100)) { err.textContent = 'L’écart toléré doit être un pourcentage entre 0 et 100.'; return; }
       if (plu) { if (sp1.value > sp2.value) { err.textContent = 'Le premier exercice doit précéder le dernier.'; return; } F.p1 = sp1.value; F.p2 = sp2.value; }
@@ -24459,7 +24503,7 @@ var EXEC_REC = [
       if (!plu) { F.site = ssite ? ssite.value : ''; F.perim = sper ? sper.value : ''; F.thr = sthr ? sthr.value.trim() : ''; F.sit = ssit ? ssit.value : ''; F.rep = srep ? srep.value : ''; F.niv = sniv ? sniv.value : 'det'; }
       F.ok = true; guModalClose(); anaRender();
     });
-    g.style.gridTemplateColumns = 'repeat(3, minmax(0, 1fr))'; guModal('Filtre de l’analyse — ' + ANA_K[kind][0], w, 900);
+    guModal('Filtre de l’analyse — ' + ANA_K[kind][0], w, 1040);
   }
   function anaBar(fk) {
     var bar = cvEl('div', 'card ana-bar'), s = cvEl('div', 'sum'); s.appendChild(cvEl('b', null, fk ? anaFSum() : 'Données de l’écran'));
