@@ -10830,9 +10830,9 @@ function fmAxes() {
   }
   var prjObs = null;
   function prjUniform(vn) {
-    var on = typeof activeCode === 'function' && activeCode() === 'prj'; document.body.classList.toggle('sb-prj', on); if (!on) return;
+    var on = typeof activeCode === 'function' && activeCode() === 'prj'; document.body.classList.toggle("sb-prj", on); if (!on) return; prjFootWatch();
     var v = document.getElementById('v-' + vn); if (!v) return; var ac = v.querySelector(':scope > .head > .actions'); if (!ac) return;
-    prjNormActions(ac);
+    prjNormActions(ac); prjFootWatch();
     if (!prjObs) prjObs = new MutationObserver(function (ml) { var seen = []; ml.forEach(function (m) { var a = m.target.closest ? m.target.closest('.view > .head > .actions') : null; if (a && seen.indexOf(a) < 0) seen.push(a); }); seen.forEach(function (a) { if (!a.__norm) { prjObs.disconnect(); prjNormActions(a); prjObsAttach(); } }); });
     prjObsAttach();
   }
@@ -10866,6 +10866,30 @@ function fmAxes() {
     var v = document.getElementById('v-' + vn), ac = v && v.querySelector(':scope > .head > .actions'); if (!ac) return; var old = ac.querySelector('.gate-chip'); if (old) old.remove();
     if (!GATE_K[name] || GATE.ok !== name) return; var k = GATE_K[name], txt = 'Exercice ' + GATE.ex + (k === 'ex' && GATE.site ? ' · ' + siteLbl(GATE.site) : ''), b = cvEl('button', 'btn gate-chip', txt); b.type = 'button'; b.title = 'Changer l’exercice'; b.addEventListener('click', function () { prjGate(name, null, name); }); ac.insertBefore(b, ac.firstChild);
   }
+  /* ----- Entité publique : pieds de fenêtres et de formulaires identiques (Annuler à gauche, action à droite, même taille et mêmes couleurs) ----- */
+  var footBusy = false, footTimer = 0;
+  function prjFootNorm() {
+    if (footBusy || !document.body.classList.contains('sb-prj')) return; footBusy = true;
+    try {
+      var done = [];
+      Array.prototype.forEach.call(document.querySelectorAll('button'), function (b) {
+        var t = b.textContent.trim(); if (!/^(Annuler|Fermer|Annuler les modifications|Fermer sans enregistrer)$/.test(t)) return;
+        var p = b.parentNode; if (!p || done.indexOf(p) >= 0 || p.closest('.view > .head, table, #crumbs')) return;
+        var kids = Array.prototype.slice.call(p.children); if (!kids.length || !kids.every(function (c) { return c.tagName === 'BUTTON'; })) return; done.push(p);
+        var isCancel = function (c) { return /^(Annuler|Fermer|Annuler les modifications|Fermer sans enregistrer)$/.test(c.textContent.trim()); };
+        var acts = kids.filter(function (c) { return !isCancel(c) && c.classList.contains('primary'); });
+        kids.forEach(function (c) {
+          var tx = c.textContent.trim(); c.classList.remove('small');
+          if (isCancel(c)) { c.classList.remove('primary', 'danger'); c.classList.add('btn'); if (tx !== 'Fermer' || acts.length) { if (tx !== 'Annuler') c.textContent = 'Annuler'; } }
+          else if (/^(Supprimer|Retirer|Rejeter|Confirmer le rejet)/.test(tx) && c.classList.contains('primary')) { c.classList.remove('primary'); c.classList.add('danger'); }
+        });
+        p.style.display = 'flex'; p.style.justifyContent = 'flex-end'; p.style.gap = '10px'; p.style.flexWrap = 'wrap'; p.style.alignItems = 'center';
+        var ordered = kids.filter(isCancel).concat(kids.filter(function (c) { return !isCancel(c) && !c.classList.contains('primary') && !c.classList.contains('danger'); }), kids.filter(function (c) { return !isCancel(c) && (c.classList.contains('primary') || c.classList.contains('danger')); }));
+        if (ordered.some(function (c, i) { return c !== p.children[i]; })) ordered.forEach(function (c) { p.appendChild(c); });
+      });
+    } finally { footBusy = false; }
+  }
+  function prjFootWatch() { if (window.__footObs) return; window.__footObs = new MutationObserver(function () { clearTimeout(footTimer); footTimer = setTimeout(prjFootNorm, 30); }); window.__footObs.observe(document.body, { childList: true, subtree: true }); prjFootNorm(); }
   function prjCampHide() { var pj = activeCode() === 'prj'; if (pj) ['cm-tpl'].forEach(function (id) { document.getElementById(id).parentNode.hidden = true; }); document.getElementById('cm-pj-w').hidden = !(pj || activeCode() === 'ent') || cmStep !== 1; var sw = document.getElementById('cm-sites-w'); sw.hidden = !pj || cmStep !== 1; if (pj) { var sb = document.getElementById('cm-sites'), old = {}; sb.querySelectorAll('input').forEach(function (i) { old[i.value] = i.checked; }); sb.innerHTML = ''; sitesList().filter(function (x) { return x.on; }).forEach(function (x) { var l = mkChk(old[x.code] !== false, x.nom, function () { }); l.querySelector('input').value = x.code; sb.appendChild(l); l.querySelector('input').addEventListener('change', cmSitesUpd); }); cmSitesUpd(); } }
   function prjCampSync(pa) {
     var prj = activeCode() === 'prj';
