@@ -10913,6 +10913,20 @@ function fmAxes() {
     var hit = bl.filter(function (x) { return gateTitle(x) === want; })[0] || bl[0];
     bl.forEach(function (x) { if (x === hit) x.removeAttribute('data-blk-off'); else if (!x.hasAttribute('data-blk-off')) x.setAttribute('data-blk-off', '1'); }); return bl;
   }
+  function gateSum(name, par, ex) {
+    try {
+      var lots = directMode() ? [directLot(ex).cv] : CVAL.filter(function (r) { var c = r.st === 'Validée' && cvCamp(r); return c && String(c.ex) === String(ex) && (!par || (c.par || (CAMPPAR[c.code] || [])[0]) === par); });
+      var nl = 0, tot = 0, nin = 0, nm = 0, tm = 0;
+      lots.forEach(function (r) { var d = bvData(r); nl += d.lines.length; d.lines.forEach(function (x) { tot += x.l.dem || 0; }); d.c.perims.forEach(function (p) { nin += (p.inds || []).length; }); ppmLotItems(r).forEach(function (x) { nm++; tm += x.est || 0; }); });
+      var none = 'Aucune donnée pour ce cadre budgétaire et cet exercice' + (name === 'ptba' || name === 'pta' ? ' : vous pourrez ajouter les lignes directement.' : '.');
+      if (name === 'ptba') return nl ? 'PTBA ' + ex + ' : ' + pl(nl, 'ligne') + ' · ' + fmt(tot) + ' MGA au total.' : none;
+      if (name === 'pta') return nl ? 'PTA ' + ex + ' : ' + pl(nl, 'ligne') + ' · ' + pl(nin, 'indicateur') + ' suivi' + (nin > 1 ? 's' : '') + '.' : none;
+      if (name === 'ppm' || name === 'ppmk') return nm ? 'PPM ' + ex + ' : ' + pl(nm, 'marché') + ' · ' + fmt(tm) + ' MGA estimés.' : none;
+      if (name === 'pdec') return nm ? 'Plan de décaissement ' + ex + ' : ' + pl(nm, 'marché') + ' du PPM · ' + pl(nl, 'ligne') + ' du PTBA (' + fmt(tot) + ' MGA).' : none;
+      if (name === 'revpl') { var rv = (typeof REV !== 'undefined' && REV.items ? REV.items : []).filter(function (x) { return String(x.ex) === String(ex); }); return rv.length ? pl(rv.length, 'révision') + ' en ' + ex + ' · ' + pl(rv.filter(function (x) { return x.st === 'Brouillon'; }).length, 'brouillon') + '.' : 'Aucune révision en ' + ex + '.'; }
+    } catch (e) { }
+    return '';
+  }
   function prjGate(name, label, prev) {
     var k = GATE_K[name], v = document.getElementById('v-' + (VIEWALIAS[name] || name)); gateClose(); if (v) v.classList.add('gate-wait');
     var yrs = gateYears(k), cur = GATE.ex && yrs.indexOf(GATE.ex) >= 0 ? GATE.ex : (yrs.indexOf(PLAN_EX) >= 0 ? PLAN_EX : yrs[yrs.length - 1]);
@@ -10926,8 +10940,10 @@ function fmAxes() {
     var d1 = cvEl('div'); d1.appendChild(cvEl('label', null, '2. Exercice')); d1.appendChild(sx); g.appendChild(d1);
     var ss = null; if (k === 'ex' && !SITE_CTX) { ss = cvEl('select', 'field'); ss.setAttribute('aria-label', 'Site'); siteFill(ss, true); ss.value = GATE.site || ''; var d2 = cvEl('div'); d2.appendChild(cvEl('label', null, 'Site')); d2.appendChild(ss); g.appendChild(d2); }
     var px = null; if (name === 'pdec') { px = {}; [['view', 'Affichage', [['tab', 'Tableau du plan'], ['cum', 'Graphique des cumuls'], ['mk', 'Liste des marchés du PPM'], ['nm', 'Liste des dépenses hors passation de marché'], ['cs', 'Solde du compte spécial (graphique)'], ['csd', 'Compte spécial : détail mensuel']]], ['grp', 'Regrouper par', [['comp', 'Composante'], ['cat', 'Catégorie de dépense'], ['nat', 'Nature de dépense']]], ['pres', 'Présentation du tableau', [['grp', 'Regroupement, puis marché / hors marché'], ['typ', 'Marché / hors marché, puis regroupement']]], ['type', 'Type de dépense', [['all', 'Tous les types'], ['mk', 'Passation de marché'], ['nm', 'Hors passation de marché']]], ['pay', 'Mode de paiement', [['all', 'Tous les modes'], ['cs', 'Compte spécial (payé par le projet)'], ['dpd', 'Paiement direct du bailleur']]], ['per', 'Période', [['trim', 'Par trimestre'], ['mois', 'Par mois']]]].forEach(function (f) { var sl = cvEl('select', 'field'); sl.setAttribute('aria-label', f[1]); f[2].forEach(function (o) { var op = cvEl('option', null, o[1]); op.value = o[0]; if (o[0] === PDCT[f[0]]) op.selected = true; sl.appendChild(op); }); px[f[0]] = sl; var dd = cvEl('div'); dd.appendChild(cvEl('label', null, f[1])); dd.appendChild(sl); g.appendChild(dd); }); }
-    var sb2 = null; function addBlk() { var bls = name === 'pdec' || k !== 'plan' || sb2 ? [] : gateBlocks(v); if (bls.length >= 2) { sb2 = cvEl('select', 'field'); sb2.setAttribute('aria-label', 'Affichage'); bls.forEach(function (x) { var t = gateTitle(x), o = cvEl('option', null, t); o.value = t; if (t === GATE.blk[v.id]) o.selected = true; sb2.appendChild(o); }); var d3 = cvEl('div'); d3.appendChild(cvEl('label', null, 'Affichage')); d3.appendChild(sb2); g.appendChild(d3); } } addBlk(); setTimeout(addBlk, 40);
-    body.appendChild(g); box.appendChild(body);
+    var sb2 = null;
+    /* Petit résumé du plan choisi (cadre budgétaire et exercice) */
+    var sm = cvEl('div', 'callout'); sm.style.cssText = 'margin-top:14px;display:block'; function upSum() { var t = gateSum(name, sp.value, sx.value); sm.hidden = !t; sm.textContent = t; } sp.addEventListener('change', upSum); sx.addEventListener('change', upSum); sp.addEventListener('change', function () { setTimeout(upSum, 0); }); upSum();
+    body.appendChild(g); body.appendChild(sm); box.appendChild(body);
     var ft = cvEl('div', 'gu-modal-f'); ft.style.cssText = 'display:flex;justify-content:flex-end;gap:10px;padding:12px 20px'; var cb = cvEl('button', 'btn', 'Annuler'), ok = cvEl('button', 'btn primary', 'Afficher'); cb.type = ok.type = 'button'; ft.appendChild(cb); ft.appendChild(ok); box.appendChild(ft); ov.appendChild(box); document.body.appendChild(ov);
     function cancel() { gateClose(); if (v) v.classList.remove('gate-wait'); GATE.skip = true; try { show(prev && prev !== name ? prev : 'dashboard'); } finally { GATE.skip = false; } }
     cb.addEventListener('click', cancel); ov.addEventListener('click', function (e) { if (e.target === ov) cancel(); }); ov.addEventListener('keydown', function (e) { if (e.key === 'Escape') cancel(); });
