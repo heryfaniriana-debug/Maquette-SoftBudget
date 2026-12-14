@@ -24381,7 +24381,34 @@ var EXEC_REC = [
       if (kind === 'dec') return [x.label, fmt(x.plan), fmt(x.real), anaSg(x.real - x.plan), fmt(x.plan2), fmt(x.real2), anaSg(x.real2 - x.plan2)].concat(anaSit(kind, x, sb));
       return [anaLabel(x), fmt(x.plan) + (u ? ' ' + u : ''), fmt(x.planTo) + (u ? ' ' + u : ''), fmt(x.real) + (u ? ' ' + u : ''), anaSg(x.ecart, u), anaPc(x.real, x.planTo)].concat(anaSit(kind, x, sb));
     });
-    anaBlock(b, kind === 'fin' ? 'Du financement prévu aux encaissements' : 'Écarts à date', dpMini(head, trs, num, 'Aucune donnée pour cet exercice.')); if (kind === 'fin') anaFxBlock(b, ex);
+    /* Comparaison : une colonne de plus, par exercice comparé, à côté de chaque colonne chiffrée */
+    var cmpL = ANA_F.ok && !ANA_NOCMP[kind] && /^(eng|rea|dec|phy)$/.test(kind) ? (ANA_F.cmps && ANA_F.cmps.length ? ANA_F.cmps : (ANA_F.cmp ? [ANA_F.cmp] : [])) : [];
+    if (cmpL.length) {
+      var OR = {}, OT = {}, cmCur = cm;
+      cmpL.forEach(function (y) {
+        var sv = ANA_P, m2 = {}, o = null; ANA_P = { a: sv ? sv.a : 0, b: cmCur };
+        try { o = anaRows(kind, y); o.rows.forEach(function (z) { m2[z.id] = z; }); } catch (e) { o = { rows: [] }; } finally { ANA_P = sv; }
+        var hh = ANA_HIST[y], tt = null;
+        if (o.rows.length) { tt = { plan: 0, planTo: 0, real: 0, plan2: 0, real2: 0 }; o.rows.forEach(function (z) { tt.plan += z.plan; tt.planTo += z.planTo; tt.real += z.real; tt.plan2 += z.plan2 || 0; tt.real2 += z.real2 || 0; }); }
+        else if (hh) tt = kind === 'rea' ? { plan: hh.ptba, planTo: hh.ptba, real: hh.liq } : (kind === 'eng' ? { plan: null, planTo: null, real: hh.eng } : (kind === 'dec' ? { plan: null, planTo: null, real: hh.pay, plan2: null, real2: null } : null));
+        OR[y] = m2; OT[y] = tt;
+      });
+      var cvals = function (o) {
+        var u = o.unit ? ' ' + o.unit : '', f = function (v) { return v == null ? '—' : fmt(v) + u; };
+        if (kind === 'dec') return [f(o.plan), f(o.real), o.plan == null ? '—' : anaSg(o.real - o.plan), f(o.plan2), f(o.real2), o.plan2 == null ? '—' : anaSg(o.real2 - o.plan2)];
+        return [f(o.plan), f(o.planTo), f(o.real), o.planTo == null ? '—' : anaSg(o.real - o.planTo, o.unit), o.planTo == null ? '—' : anaPc(o.real, o.planTo)];
+      };
+      var nh = [], nn = [];
+      head.forEach(function (hd, i) { if (num.indexOf(i) >= 0) { nn.push(nh.length); nh.push(hd + ' ' + ex); cmpL.forEach(function (y) { nn.push(nh.length); nh.push(hd + ' ' + y); }); } else nh.push(hd); });
+      trs = trs.map(function (r, ri) { var x = trows[ri], out = []; r.forEach(function (c, i) { out.push(c); if (num.indexOf(i) >= 0) cmpL.forEach(function (y) { var yr = x && x.id != null ? OR[y][x.id] : null; out.push(yr ? cvals(yr)[i - 1] : '—'); }); }); return out; });
+      if (kind !== 'phy' && trows.length > 1 && !(kind === 'rea' && ANA_F.ok && ANA_F.rep && ANA_F.niv !== 'det')) {
+        var cur = cvals(T), tr = []; head.forEach(function (hd, i) { if (i === 0) tr.push(bn('Total')); else if (num.indexOf(i) >= 0) { tr.push(bn(cur[i - 1])); cmpL.forEach(function (y) { tr.push(OT[y] ? bn(cvals(OT[y])[i - 1]) : '—'); }); } else tr.push(''); });
+        trs.push(tr);
+      }
+      head = nh; num = nn;
+    }
+    anaBlock(b, kind === 'fin' ? 'Du financement prévu aux encaissements' : 'Écarts à date', dpMini(head, trs, num, 'Aucune donnée pour cet exercice.'));
+ if (kind === 'fin') anaFxBlock(b, ex);
     /* Décisions de glissement */
     if (kind === 'eng') anaEngReport(b, ex); var ds = ANA.dec.filter(function (d) { return d.kind === kind; });
     if (ds.length) anaBlock(b, 'Décisions de glissement', dpMini(['Écart', 'Montant', 'Décision', 'Motif', 'Prise le', ''], ds.map(function (d) { var bt = cvEl('button', 'btn small', 'Annuler la décision'); bt.type = 'button'; bt.addEventListener('click', function () { ANA.dec = ANA.dec.filter(function (q) { return q !== d; }); anaRender(); }); return [d.label, fmt(d.amt) + ' ' + d.unit, badge(d.opt, 'b-info'), d.motif, d.by + ' · ' + d.on, bt]; }), [1], ''));
@@ -24491,7 +24518,7 @@ var EXEC_REC = [
     ANA_P = fk ? { a: pk ? ANA_F.a : 0, b: pk ? ANA_F.b : null, d1: pk && ANA_F.d1 && ANA_F.d1.slice(0, 4) === ex ? ANA_F.d1 : '', d2: (pk || /^(eng|phy|fp)$/.test(ANA.kind)) && ANA_F.d2 && ANA_F.d2.slice(0, 4) === ex ? ANA_F.d2 : '', hz: ANA_F.hz && ANA_F.hz.slice(0, 4) === ex ? ANA_F.hz : '' } : null; ANA_MARK = pk && ANA_P.d2 && ANA_P.d2 < cadToday() ? 'Situation au ' + isoToFr(ANA_P.d2).slice(0, 5) : (pk && ANA_F.b !== anaCm0(ex) ? 'Fin de la période' : 'Aujourd’hui');
     try {
       b.appendChild(anaBar(fk));
-      if (fk && ANA_F.cmp && ANA.kind !== 'plu' && !ANA_NOCMP[ANA.kind]) anaCmpBlock(b, ANA.kind, ex, ANA_F.cmp);
+      if (fk && ANA_F.cmp && ANA.kind !== 'plu' && !ANA_NOCMP[ANA.kind]) (ANA_F.cmps && ANA_F.cmps.length ? ANA_F.cmps : [ANA_F.cmp]).forEach(function (y2) { anaCmpBlock(b, ANA.kind, ex, y2); });
       if (ANA.kind === 'ale') anaAle(b, ex); else if (ANA.kind === 'sit') anaSite(b, ex); else if (ANA.kind === 'plu') anaPlu(b); else if (ANA.kind === 'ver') anaVer(b, ex); else anaCompare(b, ANA.kind, ex);
     } finally { ANA_P = null; ANA_VW = null; ANA_PERIM = ''; ANA_MARK = 'Aujourd’hui'; }
     expAuto();
@@ -24530,7 +24557,7 @@ var EXEC_REC = [
     t = 'Exercice ' + anaFEx();
     if (ANA_PK[k]) t += ' · ' + (F.d1 && F.d2 ? (/-01-01$/.test(F.d1) ? 'situation au ' + isoToFr(F.d2) : 'du ' + isoToFr(F.d1) + ' au ' + isoToFr(F.d2)) : (F.a === 0 && F.b === 11 ? 'exercice entier' : (F.a === F.b ? PDC_MOIS[F.a] : PDC_MOIS[F.a] + ' à ' + PDC_MOIS[F.b]))); else t += ' · situation au ' + isoToFr(F.d2 && F.d2.slice(0, 4) === anaFEx() && /^(eng|phy|fp)$/.test(k) ? F.d2 : cadToday());
     if (F.hz && /^(eng|rea|dec)$/.test(k)) t += ' · projection jusqu’au ' + isoToFr(F.hz);
-    if (F.cmp) t += ' · comparé à l’exercice ' + F.cmp;
+    if (F.cmp) { var cl = F.cmps && F.cmps.length ? F.cmps : [F.cmp]; t += ' · comparé ' + (cl.length > 1 ? 'aux exercices ' : 'à l’exercice ') + cl.join(', '); }
     if (F.site && (k === 'rea' || k === 'eng')) t += ' · site ' + F.site;
     if (F.perim && /^(fin|rea|phy|fp)$/.test(k)) t += ' · ' + F.perim;
     if (F.thr !== '' && !isNaN(+F.thr)) t += ' · écart toléré ' + F.thr + ' %';
@@ -24544,7 +24571,7 @@ var EXEC_REC = [
     var sel = function (list, cur) { var s = cvEl('select', 'field'); list.forEach(function (o) { var p = cvEl('option', null, o[1]); p.value = o[0]; s.appendChild(p); }); s.value = cur; return s; };
     var exs = ch.map(function (y) { return [y, 'Exercice ' + y]; }), months = PDC_MOIS.map(function (m, i) { return [String(i), anaCap(m)]; });
     var hint = cvEl('div', 'hint', plu ? 'Choisissez les exercices à afficher dans le suivi pluriannuel.' : (pk ? 'Choisissez l’exercice et la période avant d’afficher les données. Vous pouvez aussi comparer avec un autre exercice sur la même période.' : 'Choisissez l’exercice à analyser. Vous pouvez aussi le comparer avec un autre exercice.')); hint.style.marginBottom = '12px';
-    var sx, sc, sa, sb, shz = null, sp1, sp2, scad = null, sview = null, exv = F.ex && ch.indexOf(F.ex) >= 0 ? F.ex : anaEx();
+    var CM = (F.cmps && F.cmps.length ? F.cmps : (F.cmp ? [F.cmp] : [])).slice(), drawCg = null, sx, sc, sa, sb, shz = null, sp1, sp2, scad = null, sview = null, exv = F.ex && ch.indexOf(F.ex) >= 0 ? F.ex : anaEx();
     var cads = activeCode() === 'prj' ? gateCadres() : [];
     if (cads.length) { scad = sel(cads.map(function (x) { return [x.id, gateCadreLbl(x.id)]; }), F.par && cads.some(function (x) { return x.id === F.par; }) ? F.par : (GATE.par || PT.par || cads[0].id)); g.appendChild(guField('Cadre budgétaire', scad, true)); }
     if (plu) {
@@ -24553,7 +24580,16 @@ var EXEC_REC = [
     } else {
       sx = sel(exs, exv); sc = cvEl('select', 'field');
       var fillC = function (cur) { sc.innerHTML = ''; [['', 'Aucune comparaison']].concat(exs.filter(function (o) { return o[0] !== sx.value; })).forEach(function (o) { var p = cvEl('option', null, o[1]); p.value = o[0]; sc.appendChild(p); }); sc.value = qa(sc, 'option').some(function (o) { return o.value === cur; }) ? cur : ''; };
-      fillC(F.cmp); g.appendChild(guField('Exercice analysé', sx, true)); if (!ANA_NOCMP[kind]) g.appendChild(guField('Comparer avec', sc));
+      fillC(F.cmp); g.appendChild(guField('Exercice analysé', sx, true)); if (!ANA_NOCMP[kind]) {
+        var cg = cvEl('div'); cg.style.cssText = 'display:flex;gap:6px 16px;flex-wrap:wrap;align-items:center;min-height:44px';
+        drawCg = function () {
+          CM = CM.filter(function (y) { return y !== sx.value; }); cg.innerHTML = '';
+          exs.filter(function (o) { return o[0] !== sx.value; }).forEach(function (o) { var lb = cvEl('label', 'chk'), ck = cvEl('input'); ck.type = 'checkbox'; ck.checked = CM.indexOf(o[0]) >= 0; lb.appendChild(ck); lb.appendChild(document.createTextNode(' ' + o[0])); ck.addEventListener('change', function () { CM = exs.map(function (q) { return q[0]; }).filter(function (y) { return y === o[0] ? ck.checked : CM.indexOf(y) >= 0; }); sc.value = CM[0] || ''; sc.dispatchEvent(new Event('change')); }); cg.appendChild(lb); });
+          sc.value = CM[0] || '';
+        };
+        g.appendChild(guField('Comparer avec', cg)); drawCg();
+      }
+
       var dEom = function (y, m) { return y + '-' + ('0' + (m + 1)).slice(-2) + '-' + ('0' + new Date(+y, m + 1, 0).getDate()).slice(-2); }, dSom = function (y, m) { return y + '-' + ('0' + (m + 1)).slice(-2) + '-01'; };
       var defD = function () { var y = sx.value; if (sa) sa.value = dSom(y, 0); if (sb) sb.value = y === cadToday().slice(0, 4) ? cadToday() : dEom(y, 11); };
       var bnd = function () { var y = sx.value; [sa, sb, shz].forEach(function (x) { if (x) { x.min = y + '-01-01'; x.max = y + '-12-31'; } }); };
@@ -24564,7 +24600,7 @@ var EXEC_REC = [
       if (/^(eng|rea|dec)$/.test(kind)) { shz = cvEl('input', 'field'); shz.type = 'date'; shz.value = F.hz && F.hz.slice(0, 4) === exv ? F.hz : ''; var hz = guField('Projeter jusqu’au', shz); if (wsb) wsb.appendChild(hz); else g.appendChild(hz); shz.title = 'Facultatif : date jusqu’à laquelle estimer la situation (vide : fin de l’exercice)'; }
       if (pk) { if (F.d1 && F.d2 && F.d1.slice(0, 4) === exv && F.d2.slice(0, 4) === exv) { sa.value = F.d1; sb.value = F.d2; } else defD(); } else if (sb) { if (F.d2 && F.d2.slice(0, 4) === exv) sb.value = F.d2; else defD(); }
       bnd();
-      sx.addEventListener('change', function () { fillC(sc.value); if (sb) defD(); if (shz) shz.value = ''; bnd(); fillV(); });
+      sx.addEventListener('change', function () { if (drawCg) drawCg(); fillC(sc.value); if (sb) defD(); if (shz) shz.value = ''; bnd(); fillV(); });
       sc.addEventListener('change', fillV);
     }
     sview = cvEl('select', 'field'); function fillV() { var cur = sview.value || F.view; sview.innerHTML = ''; anaViews(kind, sc ? sc.value : '').forEach(function (o) { var p = cvEl('option', null, o[1]); p.value = o[0]; sview.appendChild(p); }); sview.value = qa(sview, 'option').some(function (o) { return o.value === cur; }) ? cur : sview.options[0].value; } fillV();
@@ -24625,7 +24661,7 @@ var EXEC_REC = [
     var half = qa(w, ':scope > .af-blk:not(.wide)'); if (half.length === 1) half[0].classList.add('wide');
     w.appendChild(err);
     var ft = cvEl('div', 'form-foot'), bc = cvEl('button', 'btn', 'Annuler'), bo = cvEl('button', 'btn primary', 'Afficher l’analyse'), br = cvEl('button', 'btn', 'Réinitialiser'); bc.type = bo.type = br.type = 'button'; br.style.marginRight = 'auto'; ft.appendChild(br); ft.appendChild(bc); ft.appendChild(bo); w.appendChild(ft); bc.addEventListener('click', guModalClose);
-    br.addEventListener('click', function () { if (sc) sc.value = ''; if (sb) defD(); if (shz) shz.value = ''; [ssite, sper, ssit, srep].forEach(function (s) { if (s) s.value = ''; }); if (sniv) sniv.value = 'det'; if (sthr) sthr.value = ''; err.textContent = ''; MIR.forEach(function (m) { m(); }); });
+    br.addEventListener('click', function () { CM = []; if (drawCg) drawCg(); if (sc) sc.value = ''; if (sb) defD(); if (shz) shz.value = ''; [ssite, sper, ssit, srep].forEach(function (s) { if (s) s.value = ''; }); if (sniv) sniv.value = 'det'; if (sthr) sthr.value = ''; err.textContent = ''; MIR.forEach(function (m) { m(); }); });
     bo.addEventListener('click', function () {
       if (sthr && sthr.value.trim() !== '' && (isNaN(+sthr.value) || +sthr.value < 0 || +sthr.value > 100)) { err.textContent = 'L’écart toléré doit être un pourcentage entre 0 et 100.'; return; }
       if (plu) { if (sp1.value > sp2.value) { err.textContent = 'Le premier exercice doit précéder le dernier.'; return; } F.p1 = sp1.value; F.p2 = sp2.value; }
@@ -24634,7 +24670,7 @@ var EXEC_REC = [
         if (pk) { if (!sa.value || !sb.value || sa.value.slice(0, 4) !== y0 || sb.value.slice(0, 4) !== y0) { err.textContent = 'Les dates doivent être comprises dans l’exercice ' + y0 + '.'; return; } if (sa.value > sb.value) { err.textContent = 'La date de début doit précéder la date de fin.'; return; } a = +sa.value.slice(5, 7) - 1; b2 = +sb.value.slice(5, 7) - 1; }
         if (!pk && sb && (!sb.value || sb.value.slice(0, 4) !== y0)) { err.textContent = 'La date de situation doit être comprise dans l’exercice ' + y0 + '.'; return; }
         if (shz && shz.value) { var lim = sb ? sb.value : cadToday(); if (shz.value.slice(0, 4) !== y0 || shz.value <= lim) { err.textContent = 'La date de projection doit être postérieure à la situation (' + isoToFr(lim) + ') et comprise dans l’exercice ' + y0 + '.'; return; } }
-        F.ex = y0; F.cmp = sc.value; F.a = a; F.b = b2; F.d1 = pk ? sa.value : ''; F.d2 = sb ? sb.value : ''; F.hz = shz ? shz.value : '';
+        F.ex = y0; F.cmps = CM.slice(); F.cmp = CM[0] || ''; F.a = a; F.b = b2; F.d1 = pk ? sa.value : ''; F.d2 = sb ? sb.value : ''; F.hz = shz ? shz.value : '';
       }
       F.view = sview.value; if (scad) { F.par = scad.value; PT.par = scad.value; GATE.par = scad.value; }
       if (!plu) { F.site = ssite ? ssite.value : ''; F.perim = sper ? sper.value : ''; F.thr = sthr ? sthr.value.trim() : ''; F.sit = ssit ? ssit.value : ''; F.rep = srep ? srep.value : ''; F.niv = sniv ? sniv.value : 'det'; }
