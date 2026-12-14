@@ -785,6 +785,8 @@
   .rev-step.done .rev-n { background: #1f8a5b; color: #fff }
   .rev-nav { display: flex; align-items: center; justify-content: space-between; margin: 16px 0 4px; padding-top: 12px; border-top: 1px solid var(--line, #e3e6ee) }
   .rev-pos { color: #5b6477; font-size: 13px }
+  .rev-info { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 22px; margin: 0 0 14px; padding: 10px 14px; border: 1px solid var(--line, #d9dde7); border-radius: 10px; background: #fff; font-size: 13.5px }
+  .rev-k { color: #5b6477 }
   .row-toolbar:has(+ [hidden]) { display: none !important; }
   /* Tableaux : barre Filtrer les colonnes / Recherche avancée, en-têtes triables */
   .tf-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; }
@@ -24916,9 +24918,15 @@ var EXEC_REC = [
   function revDetOpen(rev) { REVD = rev.id; REVT = 'mod'; revDetPaint(); document.getElementById('revpl-det').hidden = false; }
   function revDetPaint() {
     var rev = revGet(REVD), body = document.getElementById('revpl-det-body'); if (!rev) return; body.innerHTML = ''; document.getElementById('revpl-det-title').textContent = 'Révision ' + rev.id;
-    var r = revLot(rev), draft = rev.st === 'Brouillon', stb = cvEl('div'); stb.style.marginBottom = '12px'; stb.appendChild(badge(rev.st, REV_CLS[rev.st])); body.appendChild(stb);
+    var r = revLot(rev), draft = rev.st === 'Brouillon', stb = cvEl('div'); stb.style.marginBottom = '12px'; stb.appendChild(badge(rev.st, REV_CLS[rev.st])); if (activeCode() !== 'prj') body.appendChild(stb);
     if (REVN) { var nb = cvEl('div', 'callout', REVN.t); nb.style.cssText = 'margin-bottom:12px;background:' + (REVN.ok ? 'var(--ok-bg)' : 'var(--ko-bg)') + ';color:' + (REVN.ok ? 'var(--ok)' : 'var(--ko)'); body.appendChild(nb); REVN = null; }
+    if (activeCode() === 'prj') {
+      var il = cvEl('div', 'rev-info'); il.appendChild(badge(rev.st, REV_CLS[rev.st]));
+      [['Exercice', rev.ex], ['Créée par', rev.by + ' · ' + rev.on], ['Motif', rev.motif], ['ANO du bailleur', rev.ano ? rev.ano.ref + ' du ' + isoToFr(rev.ano.date) : '—']].forEach(function (p) { var s = cvEl('span', 'rev-i'); s.appendChild(cvEl('span', 'rev-k', p[0] + ' : ')); s.appendChild(cvEl('b', null, String(p[1]))); il.appendChild(s); });
+      body.appendChild(il);
+    } else {
     anaBlock(body, 'Informations', dpDl([['Exercice', rev.ex], ['Créée par', rev.by + ' · ' + rev.on], ['Motif', rev.motif, true], ['ANO du bailleur', rev.ano ? rev.ano.ref + ' du ' + isoToFr(rev.ano.date) + (rev.ano.doc ? ' · ' + rev.ano.doc : '') : '—']]));
+    }
     var done = rev.st === 'Approuvée' || rev.st === 'Rejetée', I = done ? null : revImpact(rev), alerts = I ? I.out.filter(function (x) { return x[0] === 'warn' || x[0] === 'ko'; }).length : 0;
     var tabs = [['mod', 'Modifications (' + rev.changes.length + ')']]; if (!done) { tabs.push(['imp', 'Impact' + (alerts ? ' (' + alerts + ' alerte' + (alerts > 1 ? 's' : '') + ')' : '')]); tabs.push(['rep', 'Répartition']); } tabs.push(['ver', 'Versions des plans']); tabs.push(['his', 'Historique']);
     if (!tabs.some(function (t) { return t[0] === REVT; })) REVT = 'mod';
