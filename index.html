@@ -23977,8 +23977,8 @@ var EXEC_REC = [
   var ANA_CUM = [['cum', 'Graphique : prévu et réalisé cumulés', /^Prévu et réalisé cumulés/]], ANA_GL = ['gl', 'Décisions de glissement', /^Décisions de glissement/];
   var ANA_VIEWS = {
     fin: ANA_CUM.concat([['tab', 'Tableau : du financement prévu aux encaissements', /^Du financement/], ['fx', 'Écarts de change et réévaluation', /^(Écarts de change|Réévaluation)/], ANA_GL]),
-    eng: ANA_CUM.concat([['tab', 'Tableau : écarts à date', /^Écarts à date/], ['cheval', 'Engagements sur plusieurs exercices', /^Engagements à cheval/], ANA_GL]),
-    rea: ANA_CUM.concat([['tab', 'Tableau : écarts à date', /^Écarts à date/], ANA_GL]), dec: ANA_CUM.concat([['tab', 'Tableau : écarts à date', /^Écarts à date/], ANA_GL]),
+    eng: ANA_CUM.concat([['proj', 'Projection à la fin de l’exercice', /^Projection à la fin/], ['tab', 'Tableau : écarts à date', /^Écarts à date/], ['cheval', 'Engagements sur plusieurs exercices', /^Engagements à cheval/], ANA_GL]),
+    rea: ANA_CUM.concat([['proj', 'Projection à la fin de l’exercice', /^Projection à la fin/], ['tab', 'Tableau : écarts à date', /^Écarts à date/], ANA_GL]), dec: ANA_CUM.concat([['proj', 'Projection à la fin de l’exercice', /^Projection à la fin/], ['tab', 'Tableau : écarts à date', /^Écarts à date/], ANA_GL]),
     phy: [['cum', 'Graphique : réalisé par rapport à la cible', /^Réalisé par rapport à la cible/], ['tab', 'Tableau : écarts à date', /^Écarts à date/], ANA_GL],
     fp: [['cum', 'Graphique : dépenses et réalisation physique', /^Dépenses et réalisation physique/], ['tab', 'Tableau : écarts à date', /^Écarts à date/], ANA_GL],
     plu: [['b', 'Bouclage sur le financement total', /^Les PTBA bouclent/], ['d', 'Décaissé par rapport au financement prévu', /^Décaissé par rapport/], ['e', 'Tableau : exercice par exercice', /^Exercice par exercice/], ['c', 'Tableau : cumul depuis le début', /^Cumul depuis/]],
@@ -24152,6 +24152,29 @@ var EXEC_REC = [
   function anaSitOld(kind, x, sb) { var n = cvEl('div'), c = anaComCell(kind, x), a = anaActions(kind, x); n.style.minWidth = '230px'; n.style.textAlign = 'left'; n.appendChild(sb); if (c.textContent !== '—' && c.textContent !== '—') { c.style.margin = '6px 0'; n.appendChild(c); } a.style.marginTop = '6px'; n.appendChild(a); return n; }
   function anaLabel(x) { var n = cvEl('div'); n.appendChild(cvEl('b', null, x.label)); if (x.sub) n.appendChild(cvEl('div', 'hby', x.sub)); return n; }
   /* Écran type : indicateurs, graphique, tableau d'écarts commentables, décisions */
+  /* Projection à la fin de l'exercice : où sera-t-on au 31/12 si la situation d'aujourd'hui se poursuit ? Deux hypothèses, comparées au prévu de l'exercice (après les décisions de glissement) */
+  function anaProj(kind, R, cm, adj, thr) {
+    if (cm < 0) return null;
+    var pc = anaCum(R.planM), rc = anaCum(R.realM), pe = adj || pc, base = rc[cm], uc = kind === 'eng' ? 'Engagements' : (kind === 'rea' ? 'Réalisations' : 'Décaissements');
+    var u = anaUpto(R.ex) || '', dim = new Date(+R.ex, cm + 1, 0).getDate(), f = Math.max(0, Math.min(1, 1 - (+u.slice(8, 10) || dim) / dim));
+    var pm = pe[cm] - (cm ? pe[cm - 1] : 0), planAt = (cm ? pe[cm - 1] : 0) + (1 - f) * pm, planEnd = pe[11];
+    if (!planEnd && !base) return null;
+    function J1(i) { return base + f * pm + (pe[i] - pe[cm]); }
+    var ratio = planAt ? base / planAt : null;
+    function J2(i) { return i === cm ? base : ratio * pe[i]; }
+    var s1 = [], s2 = [], i;
+    for (i = 0; i < 12; i++) { s1.push(i < cm ? null : (i === cm ? base : J1(i))); s2.push(ratio == null || i < cm ? null : J2(i)); }
+    var e1 = J1(11), e2 = ratio == null ? null : ratio * planEnd, ser = [];
+    if (cm < 11) { ser.push({ name: 'Projection : reste du plan', color: DPC.warn, dash: true, data: s1 }); if (e2 != null) ser.push({ name: 'Projection : rythme actuel', color: DPC.ko, dash: true, data: s2 }); }
+    var rows = [[['Reste du plan', 'On garde le réalisé à date et on y ajoute ce qui reste prévu jusqu’au 31/12'], e1]]; if (e2 != null) rows.push([['Rythme actuel', 'Le prévu restant est réalisé au même taux qu’à date (' + pctf(ratio) + ')'], e2]);
+    var trs = rows.map(function (q) {
+      var st = anaState({ planTo: planEnd, real: q[1] }, thr), n = cvEl('div'); n.appendChild(cvEl('b', null, q[0][0])); n.appendChild(cvEl('div', 'hby', q[0][1]));
+      return [n, fmt(Math.round(q[1])) + ' MGA', fmt(planEnd) + ' MGA', anaSg(Math.round(q[1] - planEnd)) + ' MGA', anaPc(q[1], planEnd), badge(st[0], st[1])];
+    });
+    var node = cvEl('div'); node.appendChild(dpMini(['Hypothèse', uc + ' projetés au 31/12', 'Prévu sur l’exercice' + (adj ? ' (après glissement)' : ''), 'Écart', 'Taux', 'Situation'], trs, [1, 2, 3, 4], ''));
+    var h = cvEl('div', 'hint', 'Projection indicative, calculée à partir de la situation à date : plus on est tôt dans l’exercice, moins elle est fiable. Elle tient compte des décisions de glissement prises.'); h.style.marginTop = '8px'; node.appendChild(h);
+    return { ser: ser, node: node };
+  }
   function anaCompare(b, kind, ex) {
     var R = anaRows(kind, ex), S = R.S, cm = R.cm, rows = R.rows, thr = anaThr(kind), T = { plan: 0, planTo: 0, real: 0, plan2: 0, real2: 0 }, up = function (a) { return anaCum(a).map(function (v, i) { return i <= cm ? v : null; }); };
     rows.forEach(function (x) { T.plan += x.plan; T.planTo += x.planTo; T.real += x.real; T.plan2 += x.plan2 || 0; T.real2 += x.real2 || 0; });
@@ -24171,7 +24194,9 @@ var EXEC_REC = [
       if (adj) ser.push({ name: 'Prévu après glissement', color: DPC.info, dash: true, data: adj });
       ser.push({ name: kind === 'eng' ? 'Engagements' : (kind === 'rea' ? 'Réalisations' : 'Décaissements du projet'), color: DPC.ok, data: up(R.realM) });
       if (kind === 'dec') { ser.push({ name: 'Plan : paiements directs', color: DPC.grey, dash: true, data: anaCum(S.pdcDp) }); ser.push({ name: 'Payé directement', color: DPC.warn, data: up(S.dpd) }); }
+      var PJ = anaProj(kind, R, cm, adj, thr); if (PJ) PJ.ser.forEach(function (s) { ser.push(s); });
       card.appendChild(anaChart(ser, cm)); anaBlock(b, 'Prévu et réalisé cumulés', card);
+      if (PJ) anaBlock(b, 'Projection à la fin de l’exercice', PJ.node);
     }
     /* Tableau */
     var head, num, trs;

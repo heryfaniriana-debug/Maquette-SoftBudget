@@ -326,6 +326,8 @@ Cette partie est le **circuit de la dépense**. Elle alimente l'Exécution, les 
 | Pluriannuel | Cumul depuis le début du projet, exercice par exercice (l'état se choisit dans le filtre) | Exercices entre eux ; PAD |
 | Alertes | Règles de surveillance : quoi, par rapport à quel plan, à partir de quel écart | Seuils ↔ écarts constatés |
 
+**Projection à la fin de l'exercice (Engagements et PPM, Réalisations et PTBA, Décaissements et plan).** Chacun de ces écrans prolonge le graphique en pointillés jusqu'en décembre et propose, dans « Affichage », un bloc **Projection à la fin de l'exercice** : où en sera-t-on au 31/12 si la situation d'aujourd'hui se poursuit ? Deux hypothèses : **Reste du plan** (réalisé à date + ce qui reste prévu jusqu'au 31/12, la part restante du mois en cours comprise) et **Rythme actuel** (le prévu restant est réalisé au même taux que jusqu'ici). Chacune est comparée au prévu de l'exercice **après les décisions de glissement** déjà prises, avec écart, taux et situation (Conforme, Léger retard, En retard, Au-dessus du prévu). La projection est indicative : elle est moins fiable en début d'exercice, et n'existe pas pour les exercices futurs ni pour Physique et PTA.
+
 **Bouton propre à Alertes** : **+ Nouvelle règle** (choisir l'élément surveillé, le plan de référence et le seuil d'écart). Les alertes déclenchées remontent au Tableau de bord (pas dans Tâches pour ce profil).
 
 ---
