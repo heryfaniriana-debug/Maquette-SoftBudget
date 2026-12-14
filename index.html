@@ -2267,6 +2267,7 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
           <button class="anp" data-go="ansit" title="Comparaison entre sites" style="display:none">Par site</button>
           <button class="anp" data-go="anplu" title="Suivi pluriannuel" style="display:none">Pluriannuel</button>
           <button class="anp" data-go="anale" title="Règles et alertes" style="display:none">Alertes</button>
+          <button class="anp" data-go="anclo" title="Rapport de fin d’exercice à télécharger" style="display:none">Rapport de clôture</button>
           <button data-go="ddir" title="Tableau de bord par direction : budget, consommation, prévision et alertes" style="display:none">Tableau de bord par direction</button>
           <button data-go="ecarts" title="Écarts à expliquer et commentés">Écarts commentés</button>
           <button data-go="dispo">Disponibilités</button>
@@ -7106,7 +7107,7 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
     resu: ['Cadre du projet', 'Cadre de résultats'],
     avini: ['Cadre du projet', 'Avance et paiement direct'],
     sxeng: ['Exécution', 'Engagements'], sxliq: ['Exécution', 'Réalisations'], sxpay: ['Exécution', 'Décaissements'], sxenc: ['Exécution', 'Encaissements'], trpos: ['Exécution', 'Trésorerie'], sxphy: ['Exécution', 'Avancement physique'],
-    anfin: ['Analyses', 'Financement et exécution'], aneng: ['Analyses', 'Engagements et PPM'], anrea: ['Analyses', 'Réalisations et PTBA'], andec: ['Analyses', 'Décaissements et plan de décaissement'], anphy: ['Analyses', 'Avancement physique et PTA'], anfp: ['Analyses', 'Réalisations et avancement physique'], anplu: ['Analyses', 'Suivi pluriannuel'], anale: ['Analyses', 'Alertes'], anver: ['Analyses', 'Versions des plans'],
+    anfin: ['Analyses', 'Financement et exécution'], aneng: ['Analyses', 'Engagements et PPM'], anrea: ['Analyses', 'Réalisations et PTBA'], andec: ['Analyses', 'Décaissements et plan de décaissement'], anphy: ['Analyses', 'Avancement physique et PTA'], anfp: ['Analyses', 'Réalisations et avancement physique'], anplu: ['Analyses', 'Suivi pluriannuel'], anale: ['Analyses', 'Alertes'], anclo: ['Analyses', 'Rapport de clôture'], anver: ['Analyses', 'Versions des plans'],
     avanc: ['Exécution', 'Avancement physique'],
     inv: ['Élaboration', 'Budget d’investissement'],
     plana: ['Paramètres', 'Plan analytique'],
@@ -7167,13 +7168,13 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
     'nav-plan': ['ptba', 'pta', 'ppm', 'ppmk', 'pdec', 'revpl', 'rep', 'fina', 'tres'],
     'nav-etats': ['etcr', 'etbi', 'etfl', 'etra'],
     'nav-treso': ['bkacc', 'bkdec', 'dfon', 'bkrel', 'bkrap'],
-    'nav-rapports': ['chn', 'ansit', 'anfin', 'aneng', 'anrea', 'andec', 'anphy', 'anfp', 'anplu', 'anale', 'anver', 'synth', 'ecarts', 'dispo', 'alertes', 'prev', 'roll', 'ddir', 'bkdvr', 'cadm', 'cash', 'pluri', 'vcmp', 'compare', 'rapports', 'exports'],
+    'nav-rapports': ['chn', 'ansit', 'anfin', 'aneng', 'anrea', 'andec', 'anphy', 'anfp', 'anplu', 'anale', 'anclo', 'anver', 'synth', 'ecarts', 'dispo', 'alertes', 'prev', 'roll', 'ddir', 'bkdvr', 'cadm', 'cash', 'pluri', 'vcmp', 'compare', 'rapports', 'exports'],
     'nav-params': ['params', 'usr', 'roles', 'echeanc', 'alrt', 'plana', 'sites', 'unites', 'ptech', 'orga', 'regime', 'circuits', 'bailleurs', 'sources', 'taux', 'struct', 'corresp', 'parcours', 'trev', 'droits', 'audit', 'notifcfg', 'rclot', 'interfaces', 'ctrl', 'ctpl']
   };
   var GROUPBOX = { 'nav-pcadre': 'g-pcadre', 'nav-budgets': 'g-budgets', 'nav-plan': 'g-plan', 'nav-etats': 'g-etats', 'nav-cadm': 'g-cadm', 'nav-suivi': 'g-suivi', 'nav-treso': 'g-treso', 'nav-rapports': 'g-rapports', 'nav-params': 'g-params' };
   var MENU_OF = { create: 'list', detail: 'bud', saisie: 'bud', valid: 'arb' };
   var LABELLED = ['soon', 'params', 'struct', 'corresp', 'parcours', 'trev', 'droits', 'audit', 'notifcfg', 'rclot', 'interfaces', 'ctrl', 'ctpl', 'appr'];
-  var VIEWALIAS = { echeanc: 'notifcfg', ansit: 'ana', anfin: 'ana', aneng: 'ana', anrea: 'ana', andec: 'ana', anphy: 'ana', anfp: 'ana', anplu: 'ana', anale: 'ana', anver: 'ana', sxphy: 'sx', sxeng: 'sx', sxliq: 'sx', sxpay: 'sx', sxenc: 'sx', pta: 'ptba', ppmk: 'ppm', engage: 'real', decaiss: 'real', encaiss: 'real', valid: 'arb' };
+  var VIEWALIAS = { echeanc: 'notifcfg', ansit: 'ana', anfin: 'ana', aneng: 'ana', anrea: 'ana', andec: 'ana', anphy: 'ana', anfp: 'ana', anplu: 'ana', anale: 'ana', anclo: 'ana', anver: 'ana', sxphy: 'sx', sxeng: 'sx', sxliq: 'sx', sxpay: 'sx', sxenc: 'sx', pta: 'ptba', ppmk: 'ppm', engage: 'real', decaiss: 'real', encaiss: 'real', valid: 'arb' };
   function show(name, label) {
     var prevView = window.__curView; window.__curView = name; var vn = VIEWALIAS[name] || name;
     views.forEach(function (v) {
@@ -7215,7 +7216,7 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
     if (name === 'resu' && typeof resuRender === 'function') resuRender();
     if (name === 'avini' && typeof aviniRender === 'function') aviniRender();
     if (/^sx(eng|liq|pay|enc|phy)$/.test(name) && typeof sxRender === 'function') { SX.kind = name.slice(2); sxRender(); }
-    if (/^an(fin|eng|rea|dec|phy|fp|plu|ale|ver|sit)$/.test(name) && typeof anaRender === 'function') { ANA.kind = name.slice(2); ANA_F.ok = false; anaRender(); }
+    if (/^an(fin|eng|rea|dec|phy|fp|plu|ale|ver|sit|clo)$/.test(name) && typeof anaRender === 'function') { ANA.kind = name.slice(2); ANA_F.ok = false; anaRender(); }
     if (name === 'plana' && typeof planaRender === 'function') planaRender();
     if (name === 'sites' && typeof sitesRender === 'function') sitesRender();
     if (name === 'unites') unitesRender();
@@ -19612,7 +19613,7 @@ var EXEC_REC = [
     { key: 'g-plan', label: 'Plans annuels', kids: [['ptba', 'PTBA', 'plan'], ['pta', 'PTA', 'plan'], ['ppm', 'PPM — Besoins identifiés', 'plan'], ['ppmk', 'PPM — Marchés du plan', 'plan'], ['pdec', 'Plan de décaissement', 'plan'], ['revpl', 'Révisions', 'plan'], ['rep', 'Report et clôture', 'plan']] },
     { key: 'g-cadm', label: 'Compte administratif', kids: [['dpeng', 'Engagements', 'adm'], ['dpliq', 'Liquidations', 'adm'], ['dpord', 'Ordonnancement', 'adm'], ['dppay', 'Paiements', 'adm'], ['dptab', 'Tableau de restitution', 'adm'], ['dpclot', 'Clôture de l’exercice', 'adm'], ['cadint', 'Interface comptable', 'adm']] },
     { key: 'g-suivi', label: 'Exécution', kids: [['sxeng', 'Engagements', 'ecr'], ['sxliq', 'Liquidations', 'ecr'], ['sxpay', 'Paiements', 'ecr'], ['sxenc', 'Encaissements', 'ecr'], ['sxphy', 'Avancement physique', 'ecr']] },
-    { key: 'g-rapports', label: 'Analyses', kids: [['anfin', 'Vue d’ensemble', 'ana'], ['aneng', 'Engagements et PPM', 'ana'], ['anrea', 'Réalisations et PTBA', 'ana'], ['andec', 'Décaissements et plan', 'ana'], ['anphy', 'Physique et PTA', 'ana'], ['anfp', 'Finances et physique', 'ana'], ['ansit', 'Par site', 'ana'], ['anplu', 'Pluriannuel', 'ana'], ['anale', 'Alertes', 'ana']] },
+    { key: 'g-rapports', label: 'Analyses', kids: [['anfin', 'Vue d’ensemble', 'ana'], ['aneng', 'Engagements et PPM', 'ana'], ['anrea', 'Réalisations et PTBA', 'ana'], ['andec', 'Décaissements et plan', 'ana'], ['anphy', 'Physique et PTA', 'ana'], ['anfp', 'Finances et physique', 'ana'], ['ansit', 'Par site', 'ana'], ['anplu', 'Pluriannuel', 'ana'], ['anale', 'Alertes', 'ana'], ['anclo', 'Rapport de clôture', 'ana']] },
     { key: 'g-params', label: 'Paramètres', kids: [['regime', 'Général', 'prm'], ['sites', 'Sites', 'prm'], ['ptech', 'Partenaires techniques', 'prm'], ['unites', 'Unités', 'prm'], ['roles', 'Groupes de rôles', 'prm'], ['usr', 'Utilisateurs et droits', 'prm'], ['alrt', 'Alertes et dépassements', 'prm'], ['notifcfg', 'Notifications', 'prm']] }
   ];
   var GU_PRIV = [
@@ -24145,6 +24146,7 @@ var EXEC_REC = [
     fp: ['Réalisations et avancement physique', 'Ce qui est dépensé comparé à ce qui est réalisé sur le terrain'],
     plu: ['Suivi pluriannuel', 'Le cumul depuis le début du projet, exercice par exercice'],
     sit: ['Comparaison entre sites', 'Le prévu et le réalisé de chaque site : coordination et antennes'],
+    clo: ['Rapport de clôture', 'Bilan de fin d’exercice : écarts, reports et points d’attention pour l’exercice suivant, à télécharger'],
     ale: ['Alertes', 'Choisissez ce qui est surveillé, par rapport à quel plan, et à partir de quel écart une alerte apparaît'],
     ver: ['Versions des plans', 'Les versions du plan de financement, du PTBA, du PTA, du PPM et du plan de décaissement, et la version prise comme référence']
   };
@@ -24428,7 +24430,33 @@ var EXEC_REC = [
     });
     return out;
   }
+  /* Rapport de clôture d'un exercice : bilan en lecture seule, à télécharger (PDF, Excel, CSV) */
+  function anaClo(b) {
+    var cho = anaChoices(), ex = ANA.cloEx && cho.indexOf(ANA.cloEx) >= 0 ? ANA.cloEx : anaEx(), nx = String(+ex + 1);
+    var bar = cvEl('div', 'ana-bar'); bar.style.cssText = 'display:flex;gap:12px;align-items:flex-end;margin-bottom:14px;flex-wrap:wrap';
+    var sx = cvEl('select', 'field'); sx.style.width = 'auto'; cho.forEach(function (y) { var o = cvEl('option', null, 'Exercice ' + y); o.value = y; sx.appendChild(o); }); sx.value = ex;
+    sx.addEventListener('change', function () { ANA.cloEx = sx.value; anaRender(); });
+    bar.appendChild(guField('Exercice à clôturer', sx)); bar.lastChild.firstChild.style.display = 'block';
+    var bt = cvEl('button', 'btn primary', 'Télécharger le rapport'); bt.type = 'button'; bt.addEventListener('click', function () { expOpen(document.getElementById('ana-body'), { title: 'Rapport de clôture ' + ex }); }); bar.appendChild(bt);
+    b.appendChild(bar);
+    var sv = ANA_P; ANA_P = { a: 0, b: 11 };
+    try {
+      var R = anaRows('rea', ex), E = anaRows('eng', ex), D = anaRows('dec', ex), P = anaRows('phy', ex), thr = anaThr('rea');
+      var sum = function (rs, k) { return rs.reduce(function (a, x) { return a + (x[k] || 0); }, 0); }, ln = function (nm, rs, pk, rk) { var p = sum(rs, pk), r = sum(rs, rk); return [nm, fmt(p), fmt(r), anaSg(r - p), anaPc(r, p)]; };
+      b.appendChild(dpTiles([['Réalisé sur le PTBA', anaPc(sum(R.rows, 'real'), sum(R.rows, 'plan')), 'brand'], ['Marchés engagés', anaPc(sum(E.rows, 'real'), sum(E.rows, 'plan')), 'info'], ['Avancement physique', anaPc(sum(P.rows, 'real'), sum(P.rows, 'plan')), 'ok'], ['Lignes en retard', String(R.rows.filter(function (x) { return anaState(x, thr)[1] === 'b-ko'; }).length), 'warn']], { cols: 4 }));
+      anaBlock(b, '1. Synthèse de l’exercice ' + ex, dpMini(['Domaine', 'Prévu (MGA)', 'Réalisé (MGA)', 'Écart', 'Taux'], [ln('PTBA : réalisations', R.rows, 'plan', 'real'), ln('PPM : engagements', E.rows, 'plan', 'real'), ln('Décaissements : compte spécial', D.rows, 'plan', 'real'), ln('Décaissements : paiements directs', D.rows, 'plan2', 'real2')], [1, 2, 3], 'Aucune donnée.'));
+      var rk = R.rows.slice().sort(function (a, c) { return a.ecart - c.ecart; });
+      anaBlock(b, '2. Écarts par ligne du PTBA', dpMini(['Ligne du PTBA', 'PTBA', 'Réalisé', 'Écart', 'Taux', 'Situation', 'Commentaire'], rk.map(function (x) { var st = anaState(x, thr), sb = badge(st[0], st[1]); return [anaLabel(x), fmt(x.plan), fmt(x.real), anaSg(x.ecart), anaPc(x.real, x.planTo), sb, anaComCell('rea', x)]; }), [1, 2, 3], 'Aucune ligne.'));
+      anaBlock(b, '3. Écarts sur les marchés du PPM', dpMini(['Marché', 'Prévu au PPM', 'Engagé', 'Écart', 'Taux', 'Situation', 'Commentaire'], E.rows.slice().sort(function (a, c) { return a.ecart - c.ecart; }).map(function (x) { var st = anaState(x, thr), sb = badge(st[0], st[1]); return [anaLabel(x), fmt(x.plan), fmt(x.real), anaSg(x.ecart), anaPc(x.real, x.planTo), sb, anaComCell('eng', x)]; }), [1, 2, 3], 'Aucun marché.'));
+      anaBlock(b, '4. Avancement physique', dpMini(['Travail', 'Cible annuelle', 'Réalisé', 'Taux', 'Situation'], P.rows.map(function (x) { var st = anaState(x, anaThr('phy')); return [anaLabel(x), fmt(x.plan) + ' ' + x.unit, fmt(x.real) + ' ' + x.unit, anaPc(x.real, x.plan), badge(st[0], st[1])]; }), [1, 2], 'Aucun travail suivi.'));
+      var ds = ANA.dec.filter(function (d) { return /^(rea|eng)\|/.test(d.key); });
+      anaBlock(b, '5. Reports et abandons décidés', dpMini(['Élément', 'Décision', 'Motif', 'Décidé par'], ds.map(function (d) { return [d.label || d.key.split('|')[1], d.opt, d.motif || '—', (d.by || '—') + (d.on ? ' · ' + d.on : '')]; }), [], 'Aucune décision de report ou d’abandon enregistrée.'));
+      var lec = function (x) { if (!x.plan) return ['Nouvelle ligne : à reconduire si utile', 'b-info']; var t = x.real / x.plan; if (t < 0.5) return ['Très sous-consommée : revoir le montant à la baisse', 'b-ko']; if (t < 1 - thr / 100) return ['Sous-consommée : réduire ou étaler le montant', 'b-warn']; if (t > 1 + thr / 100) return ['Dépassée : prévoir davantage', 'b-info']; return ['Conforme : reconduire', 'b-ok']; };
+      anaBlock(b, '6. Pour ajuster l’exercice ' + nx, dpMini(['Ligne du PTBA', 'PTBA ' + ex, 'Réalisé ' + ex, 'Taux', 'Lecture'], rk.map(function (x) { var l = lec(x); return [anaLabel(x), fmt(x.plan), fmt(x.real), anaPc(x.real, x.plan), badge(l[0], l[1])]; }), [1, 2], 'Aucune ligne.'));
+    } finally { ANA_P = sv; }
+  }
   function anaAle(b, ex) {
+
     var rl = anaRules(), tb = dpMini(['Règle', 'Réalisation suivie', 'Plan de référence', 'Écart toléré', 'Déclenchement', 'État', ''], rl.map(function (q) {
       var a = cvEl('div'); a.style.cssText = 'display:flex;gap:6px'; var b1 = cvEl('button', 'btn small', q.on ? 'Désactiver' : 'Activer'), b2 = cvEl('button', 'btn small', 'Supprimer'); b1.type = b2.type = 'button';
       b1.addEventListener('click', function () { q.on = !q.on; anaRender(); }); b2.addEventListener('click', function () { ANA.rules = ANA.rules.filter(function (z) { return z !== q; }); anaRender(); }); a.appendChild(b1); a.appendChild(b2);
@@ -24513,6 +24541,7 @@ var EXEC_REC = [
     var fk = !!ANA_FK[ANA.kind], pk = !!ANA_PK[ANA.kind], ex = fk ? anaFEx() : anaEx(), K = ANA_K[ANA.kind], b = document.getElementById('ana-body'); if (!b) return; b.innerHTML = '';
     document.querySelector('#v-ana > .head h1').textContent = K[0]; document.querySelector('#v-ana > .head p').textContent = K[1] + (fk && ANA_F.ok ? ' — ' + anaFSum() : '');
     document.getElementById('ana-new').style.display = ANA.kind === 'ale' ? '' : 'none'; if (fk && ANA_F.ok && !SITE_CTX && (ANA.kind === 'rea' || ANA.kind === 'eng')) ANA.site = ANA_F.site || ''; ANA_PERIM = fk && ANA_F.ok && /^(fin|rea|phy|fp)$/.test(ANA.kind) ? (ANA_F.perim || '') : ''; ANA_SITE = (ANA.kind === 'rea' || ANA.kind === 'eng') ? (ANA.site || '') : ''; var asl = document.getElementById('ana-site'); asl.style.display = ANA.kind === 'rea' && !SITE_CTX ? '' : 'none'; if (ANA.kind === 'rea') { siteFill(asl, true); asl.value = ANA.site || ''; asl.onchange = function () { ANA.site = asl.value; ANA_F.site = asl.value; anaRender(); }; }
+    if (ANA.kind === 'clo') { anaClo(b); return; }
     if (fk && !ANA_F.ok) { var wt = cvEl('div', 'callout', 'Aucune donnée n’est affichée pour le moment : choisissez d’abord l’exercice et la période à analyser.'); wt.style.marginBottom = '12px'; b.appendChild(wt); var wb = cvEl('button', 'btn primary', 'Choisir l’exercice et la période'); wb.type = 'button'; wb.addEventListener('click', anaFilter); b.appendChild(wb); anaFilter(); return; }
     var vl = anaViews(ANA.kind, ANA_F.cmp), vv = vl.filter(function (x) { return x[0] === ANA_F.view; })[0] || vl[0]; ANA_VW = fk && vv ? vv[2] : null;
     ANA_P = fk ? { a: pk ? ANA_F.a : 0, b: pk ? ANA_F.b : null, d1: pk && ANA_F.d1 && ANA_F.d1.slice(0, 4) === ex ? ANA_F.d1 : '', d2: (pk || /^(eng|phy|fp)$/.test(ANA.kind)) && ANA_F.d2 && ANA_F.d2.slice(0, 4) === ex ? ANA_F.d2 : '', hz: ANA_F.hz && ANA_F.hz.slice(0, 4) === ex ? ANA_F.hz : '' } : null; ANA_MARK = pk && ANA_P.d2 && ANA_P.d2 < cadToday() ? 'Situation au ' + isoToFr(ANA_P.d2).slice(0, 5) : (pk && ANA_F.b !== anaCm0(ex) ? 'Fin de la période' : 'Aujourd’hui');
