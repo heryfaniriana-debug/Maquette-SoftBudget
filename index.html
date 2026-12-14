@@ -777,6 +777,17 @@
   body.sb-prj .view:not(#v-dashboard) .card, body.sb-prj .view:not(#v-dashboard) .panel, body.sb-prj .view:not(#v-dashboard) .kpi, body.sb-prj .view:not(#v-dashboard) .dp-tile, body.sb-prj .view:not(#v-dashboard) .co-blk, body.sb-prj .view:not(#v-dashboard) .inner-panel, body.sb-prj .view:not(#v-dashboard) .param-card, body.sb-prj .view:not(#v-dashboard) .env-card { border: 0; border-radius: 0; box-shadow: none; background: transparent; }
   body.sb-prj .view:not(#v-dashboard) .dp-tile { padding-left: 0; padding-right: 0; }
   .view.gate-wait > *:not(.head) { visibility: hidden; }
+  .row-toolbar:has(+ [hidden]) { display: none !important; }
+  /* Tableaux : barre Filtrer les colonnes / Recherche avancée, en-têtes triables */
+  .tf-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; }
+  .tf-bar .btn { display: inline-flex; align-items: center; gap: 8px; }
+  .tf-bar .btn svg { width: 16px; height: 16px; flex: none; }
+  .tf-bar .btn.on { background: var(--navy-50, #F4F7FE); border-color: var(--navy-700, #2E427B); color: var(--navy-700, #2E427B); }
+  .tf-bar input.tf-q { height: 36px; min-width: 260px; }
+  .tf-row th { padding: 6px 8px; background: #fff; text-transform: none; letter-spacing: 0; }
+  .tf-row input { width: 100%; min-width: 70px; height: 32px; font: 400 13px var(--font-sans); box-sizing: border-box; padding: 0 8px; border: 1px solid var(--border); border-radius: 6px; }
+  th.tf-th { cursor: pointer; user-select: none; white-space: nowrap; }
+  th.tf-th .tf-s { margin-left: 6px; color: var(--neutral-500, #8B90A0); font-size: 11px; }
   body.sb-prj .view:not(#v-dashboard) .co-kpis, body.sb-prj .view:not(#v-dashboard) .dp-tiles, body.sb-prj .view:not(#v-dashboard) .kpis { display: none !important; }
   body.sb-prj .view:not(#v-dashboard) .panel h2 { padding-left: 0; padding-right: 0; border-bottom: 1px solid var(--neutral-200); }
   body.sb-prj .view:not(#v-dashboard) .panel .body { padding-left: 0; padding-right: 0; }
@@ -10831,7 +10842,7 @@ function fmAxes() {
   }
   var prjObs = null;
   function prjUniform(vn) {
-    var on = typeof activeCode === 'function' && activeCode() === 'prj'; document.body.classList.toggle("sb-prj", on); if (!on) return; prjFootWatch();
+    var on = typeof activeCode === 'function' && activeCode() === 'prj'; document.body.classList.toggle("sb-prj", on); if (!on) return; prjFootWatch(); prjTblWatch();
     var v = document.getElementById('v-' + vn); if (!v) return; var ac = v.querySelector(':scope > .head > .actions'); if (!ac) return;
     prjNormActions(ac); prjFootWatch();
     if (!prjObs) prjObs = new MutationObserver(function (ml) { var seen = []; ml.forEach(function (m) { var a = m.target.closest ? m.target.closest('.view > .head > .actions') : null; if (a && seen.indexOf(a) < 0) seen.push(a); }); seen.forEach(function (a) { if (!a.__norm) { prjObs.disconnect(); prjNormActions(a); prjObsAttach(); } }); });
@@ -10897,6 +10908,50 @@ function fmAxes() {
     } finally { footBusy = false; }
   }
   function prjFootWatch() { if (window.__footObs) return; window.__footObs = new MutationObserver(function () { clearTimeout(footTimer); footTimer = setTimeout(prjFootNorm, 30); }); window.__footObs.observe(document.body, { childList: true, subtree: true }); prjFootNorm(); }
+  /* ----- Entité publique : format de tableau commun (filtre par colonne, recherche, tri) ----- */
+  var TF_FUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>', TF_SRCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>', tfTimer = 0, tfBusy = false;
+  function tfNum(t) { var v = String(t).replace(/[\s\u00a0]/g, '').replace(/MGA|USD|EUR|%|Ar/g, '').replace(',', '.'); return /^-?\d+(\.\d+)?$/.test(v) ? parseFloat(v) : null; }
+  function tfRows(t) { return Array.prototype.filter.call(t.tBodies[0] ? t.tBodies[0].rows : [], function (r) { return r.cells.length > 1; }); }
+  function tfApply(t) {
+    var rows = Array.prototype.slice.call(t.tBodies[0].rows), q = (t.__tfq || '').toLowerCase(), cols = t.__tfc || [], n = t.tHead.rows[0].cells.length;
+    rows.forEach(function (r) { if (r.cells.length !== n) return; var ok = true, all = r.textContent.toLowerCase(); if (q && all.indexOf(q) < 0) ok = false; cols.forEach(function (v, i) { if (v && ok && r.cells[i] && r.cells[i].textContent.toLowerCase().indexOf(v.toLowerCase()) < 0) ok = false; }); r.style.display = ok ? '' : 'none'; });
+  }
+  function tfSort(t, i, dir) {
+    var tb = t.tBodies[0], all = Array.prototype.slice.call(tb.rows), rows = all.filter(function (r) { return !r.style.fontWeight; }), tail = all.filter(function (r) { return r.style.fontWeight; });
+    rows.sort(function (a, b) { var x = a.cells[i] ? a.cells[i].textContent.trim() : '', y = b.cells[i] ? b.cells[i].textContent.trim() : '', nx = tfNum(x), ny = tfNum(y), e = function (v) { return v === '' || v === '—'; }; if (e(x) !== e(y)) return e(x) ? 1 : -1; var c = nx != null && ny != null ? nx - ny : x.localeCompare(y, 'fr', { numeric: true }); return dir * c; });
+    rows.concat(tail).forEach(function (r) { tb.appendChild(r); });
+  }
+  function tfBuild(t) {
+    var hr = t.tHead.rows[0], n = hr.cells.length, anchor = t.closest('.card') || t.closest('.scroll') || t, bar = document.createElement('div'); bar.className = 'tf-bar'; bar.__t = t;
+    var bf = document.createElement('button'); bf.type = 'button'; bf.className = 'btn'; bf.innerHTML = TF_FUN + '<span>Filtrer les colonnes</span>';
+    var bs = document.createElement('button'); bs.type = 'button'; bs.className = 'btn'; bs.innerHTML = TF_SRCH + '<span>Recherche avancée</span>';
+    var qi = document.createElement('input'); qi.type = 'search'; qi.className = 'field tf-q'; qi.placeholder = 'Rechercher dans toutes les colonnes'; qi.hidden = true; qi.setAttribute('aria-label', 'Recherche avancée');
+    bar.appendChild(bf); bar.appendChild(bs); bar.appendChild(qi); anchor.parentNode.insertBefore(bar, anchor);
+    t.__tfc = []; var fr = null;
+    bf.addEventListener('click', function () {
+      if (fr) { fr.hidden = !fr.hidden; bf.classList.toggle('on', !fr.hidden); if (fr.hidden) { t.__tfc = []; fr.querySelectorAll('input').forEach(function (x) { x.value = ''; }); tfApply(t); } return; }
+      fr = document.createElement('tr'); fr.className = 'tf-row'; for (var i = 0; i < n; i++) { (function (i) { var th = document.createElement('th'), inp = document.createElement('input'); inp.type = 'text'; inp.placeholder = 'Filtrer'; inp.setAttribute('aria-label', 'Filtrer ' + (hr.cells[i].textContent || 'la colonne').trim()); inp.addEventListener('input', function () { t.__tfc[i] = inp.value; tfApply(t); }); th.appendChild(inp); fr.appendChild(th); })(i); }
+      t.tHead.appendChild(fr); bf.classList.add('on');
+    });
+    bs.addEventListener('click', function () { qi.hidden = !qi.hidden; bs.classList.toggle('on', !qi.hidden); if (qi.hidden) { qi.value = ''; t.__tfq = ''; tfApply(t); } else qi.focus(); });
+    qi.addEventListener('input', function () { t.__tfq = qi.value; tfApply(t); });
+    var dir = 0, cur = -1; Array.prototype.forEach.call(hr.cells, function (th, i) {
+      if (!th.textContent.trim()) return; th.classList.add('tf-th'); var sp = document.createElement('span'); sp.className = 'tf-s'; sp.textContent = '⇅'; th.appendChild(sp);
+      th.addEventListener('click', function () { dir = cur === i ? -dir : 1; cur = i; Array.prototype.forEach.call(hr.cells, function (c) { var s = c.querySelector('.tf-s'); if (s) s.textContent = '⇅'; }); sp.textContent = dir > 0 ? '▲' : '▼'; tfSort(t, i, dir); });
+    });
+  }
+  function tfScan() {
+    if (tfBusy || !document.body.classList.contains('sb-prj')) return; tfBusy = true;
+    try {
+      document.querySelectorAll('.tf-bar').forEach(function (b) { if (!b.__t || !document.body.contains(b.__t)) b.remove(); });
+      document.querySelectorAll('.view.on:not(#v-dashboard) table').forEach(function (t) {
+        if (t.__tf || t.closest('.gu-modal, .tf-off, .no-tf') || !t.tHead || t.tHead.rows.length !== 1 || !t.tBodies[0]) return;
+        var n = t.tHead.rows[0].cells.length, rows = Array.prototype.filter.call(t.tBodies[0].rows, function (r) { return r.cells.length === n; });
+        if (n < 3 || rows.length < 4 || t.offsetParent === null) return; t.__tf = true; tfBuild(t);
+      });
+    } finally { tfBusy = false; }
+  }
+  function prjTblWatch() { if (window.__tfObs) return; window.__tfObs = new MutationObserver(function () { clearTimeout(tfTimer); tfTimer = setTimeout(tfScan, 80); }); window.__tfObs.observe(document.body, { childList: true, subtree: true }); tfScan(); }
   function prjCampHide() { var pj = activeCode() === 'prj'; if (pj) ['cm-tpl'].forEach(function (id) { document.getElementById(id).parentNode.hidden = true; }); document.getElementById('cm-pj-w').hidden = !(pj || activeCode() === 'ent') || cmStep !== 1; var sw = document.getElementById('cm-sites-w'); sw.hidden = !pj || cmStep !== 1; if (pj) { var sb = document.getElementById('cm-sites'), old = {}; sb.querySelectorAll('input').forEach(function (i) { old[i.value] = i.checked; }); sb.innerHTML = ''; sitesList().filter(function (x) { return x.on; }).forEach(function (x) { var l = mkChk(old[x.code] !== false, x.nom, function () { }); l.querySelector('input').value = x.code; sb.appendChild(l); l.querySelector('input').addEventListener('change', cmSitesUpd); }); cmSitesUpd(); } }
   function prjCampSync(pa) {
     var prj = activeCode() === 'prj';
@@ -12849,7 +12904,7 @@ function fmAxes() {
     bar.appendChild(tbMenu('Exporter', exp));
     if (act.length) bar.appendChild(tbMenu('Actions', act));
     if (directMode()) { var add = cvEl('button', 'btn primary', '+ Ajouter une ligne'); add.type = 'button'; add.disabled = locked; add.addEventListener('click', function () { dirLineOpen(r, null); }); bar.appendChild(add); }
-    else if (!isPta && canSend) { var sd = cvEl('button', 'btn primary', 'Envoyer au bailleur'); sd.type = 'button'; sd.addEventListener('click', send); bar.appendChild(sd); }    document.querySelectorAll('#v-ptba > .sb-fp-head .bv-bar').forEach(function (x) { x.remove(); });
+    document.querySelectorAll('#v-ptba > .sb-fp-head .bv-bar').forEach(function (x) { x.remove(); });
     root.appendChild(bar); bvBarMove();
   }
   /* La barre d'actions se range en haut à droite, dans l'en-tête de la page (à côté de l'exercice) */
