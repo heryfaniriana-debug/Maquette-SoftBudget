@@ -24407,13 +24407,13 @@ var EXEC_REC = [
       var defD = function () { var y = sx.value; if (sa) sa.value = dSom(y, 0); if (sb) sb.value = y === cadToday().slice(0, 4) ? cadToday() : dEom(y, 11); };
       var bnd = function () { var y = sx.value; [sa, sb, shz].forEach(function (x) { if (x) { x.min = y + '-01-01'; x.max = y + '-12-31'; } }); };
       if (pk) {
-        sa = cvEl('input', 'field'); sb = cvEl('input', 'field'); sa.type = sb.type = 'date'; g.appendChild(guField('Du (début de la période)', sa, true)); g.appendChild(guField('Au (situation à cette date)', sb, true));
+        sa = cvEl('input', 'field'); sb = cvEl('input', 'field'); sa.type = sb.type = 'date'; var wdu = cvEl('div'); wdu.style.cssText = 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;grid-column:span 2'; wdu.appendChild(guField('Du (début de la période)', sa, true)); wdu.appendChild(guField('Au (situation à cette date)', sb, true)); g.appendChild(wdu);
         var chips = cvEl('div'); chips.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap';
         [['À ce jour', null], ['Exercice entier', [0, 11]], ['T1', [0, 2]], ['T2', [3, 5]], ['T3', [6, 8]], ['T4', [9, 11]], ['S1', [0, 5]], ['S2', [6, 11]]].forEach(function (p) { var c = cvEl('button', 'btn small', p[0]); c.type = 'button'; c.addEventListener('click', function () { if (!p[1]) { defD(); return; } sa.value = dSom(sx.value, p[1][0]); sb.value = dEom(sx.value, p[1][1]); }); chips.appendChild(c); });
         var cf = guField('Période rapide', chips); cf.className = 'full'; g.appendChild(cf);
       }
-      if (!pk && /^(eng|phy|fp)$/.test(kind)) { sb = cvEl('input', 'field'); sb.type = 'date'; g.appendChild(guField('Situation au (date)', sb, true)); }
-      if (/^(eng|rea|dec)$/.test(kind)) { shz = cvEl('input', 'field'); shz.type = 'date'; shz.value = F.hz && F.hz.slice(0, 4) === exv ? F.hz : ''; var hz = guField('Projeter jusqu’au', shz); hz.className = 'full'; g.appendChild(hz); hz.appendChild(cvEl('div', 'hint', 'Facultatif : date jusqu’à laquelle estimer la situation (vide : fin de l’exercice).')); }
+      if (!pk && /^(eng|phy|fp)$/.test(kind)) { sb = cvEl('input', 'field'); sb.type = 'date'; wsb = cvEl('div'); wsb.style.cssText = 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;grid-column:span 2'; wsb.appendChild(guField('Situation au (date)', sb, true)); g.appendChild(wsb); }
+      if (/^(eng|rea|dec)$/.test(kind)) { shz = cvEl('input', 'field'); shz.type = 'date'; shz.value = F.hz && F.hz.slice(0, 4) === exv ? F.hz : ''; var hz = guField('Projeter jusqu’au', shz); if (wsb) wsb.appendChild(hz); else g.appendChild(hz); shz.title = 'Facultatif : date jusqu’à laquelle estimer la situation (vide : fin de l’exercice)'; }
       if (pk) { if (F.d1 && F.d2 && F.d1.slice(0, 4) === exv && F.d2.slice(0, 4) === exv) { sa.value = F.d1; sb.value = F.d2; } else defD(); } else if (sb) { if (F.d2 && F.d2.slice(0, 4) === exv) sb.value = F.d2; else defD(); }
       bnd();
       sx.addEventListener('change', function () { fillC(sc.value); if (sb) defD(); if (shz) shz.value = ''; bnd(); fillV(); });
@@ -24422,26 +24422,17 @@ var EXEC_REC = [
     sview = cvEl('select', 'field'); function fillV() { var cur = sview.value || F.view; sview.innerHTML = ''; anaViews(kind, sc ? sc.value : '').forEach(function (o) { var p = cvEl('option', null, o[1]); p.value = o[0]; sview.appendChild(p); }); sview.value = qa(sview, 'option').some(function (o) { return o.value === cur; }) ? cur : sview.options[0].value; } fillV();
     var vf = guField('Affichage', sview, true); vf.className = 'full'; g.appendChild(vf);
     /* Filtres avancés : site, périmètre, écart toléré, situation */
-    var ssite = null, sper = null, sthr = null, ssit = null;
+    var ssite = null, sper = null, sthr = null, ssit = null, wsb = null;
     if (!plu) {
-      var hd = cvEl('div', 'kb-h', 'Filtres avancés (facultatifs)'), hf = cvEl('div', 'full'); hd.style.marginTop = '8px'; hf.appendChild(hd); g.appendChild(hf);
       if ((kind === 'rea' || kind === 'eng') && !SITE_CTX) { ssite = sel([['', 'Tous les sites']].concat(SITES.filter(function (s) { return s.on; }).map(function (s) { return [s.code, s.nom]; })), F.site || ''); g.appendChild(guField('Site', ssite)); }
       if (/^(fin|rea|phy|fp)$/.test(kind)) { var per = []; dpLines().forEach(function (z) { if (per.indexOf(z.perim) < 0) per.push(z.perim); }); sper = sel([['', 'Tous les périmètres']].concat(per.map(function (p) { return [p, p]; })), per.indexOf(F.perim) >= 0 ? F.perim : ''); g.appendChild(guField('Périmètre (composante)', sper)); }
       if (/^(eng|rea|dec|phy)$/.test(kind)) { sthr = cvEl('input', 'field'); sthr.type = 'text'; sthr.setAttribute('inputmode', 'numeric'); sthr.placeholder = 'Règle d’alerte en vigueur'; sthr.value = F.thr; g.appendChild(guField('Écart toléré (%)', sthr)); }
       if (/^(eng|rea|dec)$/.test(kind)) { ssit = sel([['', 'Toutes les situations'], ['retard', 'En retard ou léger retard'], ['conf', 'Conformes'], ['dessus', 'Au-dessus du prévu']], F.sit || ''); g.appendChild(guField('Situation à afficher', ssit)); }
     }
-    function collect() {
-      var o = { view: sview.value }; if (scad) o.par = scad.value;
-      if (plu) { o.p1 = sp1.value; o.p2 = sp2.value; } else { o.ex = sx.value; o.cmp = sc.value; if (pk) { o.a = +sa.value.slice(5, 7) - 1; o.b = +sb.value.slice(5, 7) - 1; o.d1 = sa.value; o.d2 = sb.value; } else if (sb) o.d2 = sb.value; if (shz) o.hz = shz.value; o.site = ssite ? ssite.value : ''; o.perim = sper ? sper.value : ''; o.thr = sthr ? sthr.value.trim() : ''; o.sit = ssit ? ssit.value : ''; }
-      return o;
-    }
-    /* Vues enregistrées de cet écran */
-    var mine = ANA_SAVED.filter(function (q) { return q.kind === kind; });
-    if (mine.length) { var sv = sel([['', 'Choisir une vue enregistrée…']].concat(mine.map(function (q, i) { return [String(i), q.n]; })), ''), vw = guField('Vues enregistrées', sv); vw.className = 'full'; w.insertBefore(vw, w.firstChild.nextSibling); sv.addEventListener('change', function () { var q = mine[+sv.value]; if (!q) return; Object.keys(q.v).forEach(function (k) { F[k] = q.v[k]; }); if (q.v.par) { PT.par = q.v.par; GATE.par = q.v.par; } F.ok = true; guModalClose(); anaRender(); }); }
+    (function () { var kids = Array.prototype.slice.call(g.children), by = function (re) { return kids.filter(function (k) { var l = k.querySelector('label'); return l && re.test(l.textContent); })[0]; }, af = by(/^Affichage/), aft = by(/^Comparer avec/) || by(/^Dernier exercice/) || by(/^Exercice analysé/); if (af && aft) { af.className = ''; aft.parentNode.insertBefore(af, aft.nextSibling); } })();
     w.appendChild(g); w.appendChild(err);
-    var ft = cvEl('div', 'form-foot'), bc = cvEl('button', 'btn', 'Annuler'), bo = cvEl('button', 'btn primary', 'Afficher l’analyse'), br = cvEl('button', 'btn', 'Réinitialiser'), bs = cvEl('button', 'btn', 'Enregistrer cette vue'); bc.type = bo.type = br.type = bs.type = 'button'; br.style.marginRight = 'auto'; ft.appendChild(br); ft.appendChild(bs); ft.appendChild(bc); ft.appendChild(bo); w.appendChild(ft); bc.addEventListener('click', guModalClose);
+    var ft = cvEl('div', 'form-foot'), bc = cvEl('button', 'btn', 'Annuler'), bo = cvEl('button', 'btn primary', 'Afficher l’analyse'), br = cvEl('button', 'btn', 'Réinitialiser'); bc.type = bo.type = br.type = 'button'; br.style.marginRight = 'auto'; ft.appendChild(br); ft.appendChild(bc); ft.appendChild(bo); w.appendChild(ft); bc.addEventListener('click', guModalClose);
     br.addEventListener('click', function () { if (sc) sc.value = ''; if (sb) defD(); if (shz) shz.value = ''; [ssite, sper, ssit].forEach(function (s) { if (s) s.value = ''; }); if (sthr) sthr.value = ''; err.textContent = ''; });
-    bs.addEventListener('click', function () { var o = collect(); if (sthr && o.thr !== '' && (isNaN(+o.thr) || +o.thr < 0 || +o.thr > 100)) { err.textContent = 'L’écart toléré doit être un pourcentage entre 0 et 100.'; return; } cvAsk({ title: 'Enregistrer cette vue', ok: 'Enregistrer', required: true, cLabel: 'Nom de la vue', placeholder: 'Ex. : Retards de l’antenne de Toliara' }, function (nm) { ANA_SAVED.push({ n: nm, kind: kind, v: o }); bkMsg('ana-msg', 'Vue « ' + nm + ' » enregistrée : retrouvez-la en haut de cette fenêtre de filtre.', 'ok'); }); });
     bo.addEventListener('click', function () {
       if (sthr && sthr.value.trim() !== '' && (isNaN(+sthr.value) || +sthr.value < 0 || +sthr.value > 100)) { err.textContent = 'L’écart toléré doit être un pourcentage entre 0 et 100.'; return; }
       if (plu) { if (sp1.value > sp2.value) { err.textContent = 'Le premier exercice doit précéder le dernier.'; return; } F.p1 = sp1.value; F.p2 = sp2.value; }
@@ -24456,7 +24447,7 @@ var EXEC_REC = [
       if (!plu) { F.site = ssite ? ssite.value : ''; F.perim = sper ? sper.value : ''; F.thr = sthr ? sthr.value.trim() : ''; F.sit = ssit ? ssit.value : ''; }
       F.ok = true; guModalClose(); anaRender();
     });
-    guModal('Filtre de l’analyse — ' + ANA_K[kind][0], w, 620);
+    g.style.gridTemplateColumns = 'repeat(3, minmax(0, 1fr))'; guModal('Filtre de l’analyse — ' + ANA_K[kind][0], w, 900);
   }
   function anaBar(fk) {
     var bar = cvEl('div', 'card ana-bar'), s = cvEl('div', 'sum'); s.appendChild(cvEl('b', null, fk ? anaFSum() : 'Données de l’écran'));
