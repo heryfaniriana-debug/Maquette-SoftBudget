@@ -339,6 +339,7 @@ Cette partie est le **circuit de la dépense**. Elle alimente l'Exécution, les 
 ### 9.1 Général
 - **Sert à** : choisir le **mode de gestion** du projet (**Simple** ou **Avancé**) et les modules activés. Ce choix **modifie le menu** (chapitre 12).
 - **Boutons** : **Simple / Avancé** (sélection) · **Enregistrer** · **Annuler**. Le choix du profil lui-même se fait avec le sélecteur en haut de l'écran.
+- **Licence** : la ligne « Licence » est rappelée sous le choix du mode. Le mode **Avancé** ne s'active que si la licence est **Avancée** ; avec une licence **Standard**, le bouton Avancé est grisé (infobulle « Non inclus dans votre licence ») et le projet reste en Simple. Même règle dans Paramètres › Profils et modes. Dans la maquette, un lien « simuler une licence Standard / Avancée » permet de tester les deux cas (repasser en Standard ramène le mode à Simple).
 
 ### 9.2 Sites
 - **Sert à** : définir les centres de saisie du projet (coordination, antennes). Chaque écriture porte le site qui l'a saisie.
@@ -419,7 +420,7 @@ Cette partie est le **circuit de la dépense**. Elle alimente l'Exécution, les 
 
 ## 12. Mode Simple et mode Avancé
 
-Le mode se choisit dans **Paramètres › Général**.
+Le mode se choisit dans **Paramètres › Général**. Le mode **Avancé** exige une **licence Avancée** (sinon il n'est pas activable).
 
 | Sujet | Mode Simple | Mode Avancé |
 |---|---|---|

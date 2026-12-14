@@ -590,6 +590,9 @@
   .seg, .segmented { background: var(--neutral-100); border: 0; border-radius: 8px; padding: 3px; gap: 2px; overflow: visible; }
   .seg button, .seg-btn { border: 0 !important; background: transparent; height: auto; min-height: 36px; padding: 6px 16px; border-radius: 6px; font: 600 14px var(--font-sans); color: var(--neutral-700); }
   .seg button + button { border-left: 0; }
+  .seg button:disabled { opacity: .45; cursor: not-allowed; }
+  .lic { font-size: 12px; color: #5B606D; margin-top: 8px; }
+  .lic-sw { border: 0; background: none; padding: 0; color: var(--primary); font: inherit; text-decoration: underline; cursor: pointer; }
   .seg button.on, .seg-btn.active { background: #fff; color: var(--navy-700); box-shadow: var(--shadow-xs); }
   /* Fenêtre de filtre des analyses : blocs, boutons de choix et cartes d'affichage */
   .af { display: grid; grid-template-columns: 1.2fr 1fr; gap: 8px 10px; align-items: start; }
@@ -7377,6 +7380,28 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
   document.getElementById('pr-switch-cancel').addEventListener('click', function () { document.getElementById('pr-switch').hidden = true; });
   document.getElementById('pr-switch-ok').addEventListener('click', function () { doSwitch(document.getElementById('pr-switch').dataset.target); });
 
+  /* Licence : le mode Avancé n'est activable que si la licence l'inclut */
+  var LIC = { ent: 'Avancée', prj: 'Avancée' };
+  function licAdv(code) { return LIC[code] === 'Avancée'; }
+  function licLine(seg, code) {
+    if (!seg) return; var p = seg.parentNode, ln = p.querySelector('.lic'), adv = licAdv(code);
+    if (!ln) { ln = document.createElement('div'); ln.className = 'lic'; p.appendChild(ln); }
+    seg.querySelectorAll('button[data-mode="Avancé"]').forEach(function (b) { b.disabled = !adv; b.title = adv ? '' : 'Non inclus dans votre licence'; });
+    ln.innerHTML = '';
+    var tx = document.createElement('span'); tx.innerHTML = 'Licence : <b>' + LIC[code] + '</b>' + (adv ? '' : ' — le mode Avancé n’est pas inclus.') + ' '; ln.appendChild(tx);
+    var sw = document.createElement('button'); sw.type = 'button'; sw.className = 'lic-sw'; sw.textContent = adv ? 'Maquette : simuler une licence Standard' : 'Maquette : simuler une licence Avancée';
+    sw.addEventListener('click', function () {
+      LIC[code] = adv ? 'Standard' : 'Avancée';
+      if (adv && modes[code] === 'Avancé') modes[code] = 'Simple';
+      auditAdd('Configuration', 'Licence', names[code] + ' : licence ' + LIC[code] + (modes[code] === 'Simple' && adv ? ' (mode ramené à Simple)' : ''));
+      refreshProfiles(); if (typeof regRender === 'function') regRender();
+    });
+    ln.appendChild(sw);
+  }
+  function licDraw() {
+    document.querySelectorAll('.pcard').forEach(function (c) { licLine(c.querySelector('.pbody .seg'), c.dataset.profile); });
+    var rs = document.getElementById('reg-modeseg'); if (rs) licLine(rs, (document.getElementById('reg-prof') || {}).value || activeCode());
+  }
   function refreshProfiles() {
     var active = [];
     document.querySelectorAll('.pcard').forEach(function (c) {
@@ -7389,6 +7414,7 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
       if (on) active.push(names[id]);
     });
     document.getElementById('active-list').textContent = active.length ? active.join(', ') : 'aucun profil actif';
+    licDraw();
     document.querySelectorAll('.pcard').forEach(function (c) { var on = c.querySelector('input[type=checkbox]').checked; c.style.display = on ? '' : 'none'; var sw = c.querySelector('label.switch'); if (sw) sw.style.display = 'none'; });
     appSwitchSync();
     var sel = document.getElementById('f-profil');
@@ -7415,6 +7441,7 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
     });
     c.querySelectorAll('.seg button').forEach(function (b) {
       b.addEventListener('click', function () {
+        if (b.dataset.mode === 'Avancé' && !licAdv(id)) { prNote('Le mode Avancé n’est pas inclus dans votre licence (' + LIC[id] + ').', 'ko'); return; }
         modes[id] = b.dataset.mode;
         refreshProfiles();
         var note = document.getElementById('mode-note');
@@ -16260,6 +16287,7 @@ var EXEC_REC = [
     var rh = document.querySelector('#v-regime .head h1'), rp = document.querySelector('#v-regime .head p'); if (rh) rh.textContent = pj ? 'Général' : 'Régime et modules'; if (rp) rp.textContent = pj ? 'Le mode de gestion ' + (isPrj ? 'du projet' : 'de l’entreprise') + ' et les modules activés. Le choix du profil se fait avec le sélecteur SoftBudget en haut.' : 'Le menu se compose à partir du profil, du mode et du régime d’exécution. Chaque module s’active séparément.';
     var cc = document.querySelector('#crumbs .current'); if (pj && cc && document.getElementById('v-regime').classList.contains('on')) cc.textContent = 'Général';
     document.querySelectorAll('#reg-modeseg button').forEach(function (b) { b.classList.toggle('on', b.dataset.mode === cfg.mode); });
+    licDraw();
     document.getElementById('reg-modehint').textContent = cfg.mode === 'Avancé' ? 'Avancé : l’élaboration (campagnes, collecte, validation) et le compte administratif sont disponibles.' : (isPrj ? 'Simple : le projet saisit directement ses plans ; l’élaboration et le compte administratif ne sont pas proposés.' : 'Simple : les budgets se saisissent directement, sans campagne ni collecte auprès des centres.');
     if (!isPrj && cfg.mode === 'Avancé') document.getElementById('reg-modehint').textContent = 'Avancé : l’élaboration (campagnes, collecte auprès des centres de responsabilité, validation) est disponible.';
     document.getElementById('reg-regime').innerHTML = Object.keys(REGIMES).map(function (k) { return '<option value="' + k + '"' + (k === cfg.regime ? ' selected' : '') + '' + '>' + REGIMES[k] + '' + '</option>'; }).join('');
@@ -16275,7 +16303,7 @@ var EXEC_REC = [
     document.getElementById('reg-pn').textContent = '· ' + REG_NAMES[code] + (JSON.stringify(cfg) !== JSON.stringify(saved) ? ' — modifications non enregistrées' : '');
     document.getElementById('reg-prev').innerHTML = pv.map(function (g) { return g.items.map(function (it, i) { return '<tr><td class="name">' + (i === 0 ? escH(g.g) : '') + '</td><td>' + escH(it[0]) + '</td><td style="text-align:center">' + (it[1] ? '✔' : '<span style="color:#9AA0AC">–</span>') + '</td><td style="text-align:center">' + (it[2] ? '✔' : '<span style="color:#9AA0AC">–</span>') + '</td></tr>'; }).join(''); }).join('');
   }
-  document.querySelectorAll('#reg-modeseg button').forEach(function (b) { b.addEventListener('click', function () { if (!REGD || REGD.mode === undefined) return; REGD.mode = b.dataset.mode; regDraw(); }); });
+  document.querySelectorAll('#reg-modeseg button').forEach(function (b) { b.addEventListener('click', function () { if (!REGD || REGD.mode === undefined) return; if (b.dataset.mode === 'Avancé' && !licAdv(document.getElementById('reg-prof').value)) { document.getElementById('reg-err').textContent = 'Le mode Avancé n’est pas inclus dans votre licence.'; return; } document.getElementById('reg-err').textContent = ''; REGD.mode = b.dataset.mode; regDraw(); }); });
   document.getElementById('reg-prof').addEventListener('change', function () { REGD = bkClone(REG[this.value]); document.getElementById('reg-err').textContent = ''; regDraw(); });
   document.getElementById('reg-regime').addEventListener('change', function () { REGD.regime = this.value; if (this.value === 'projet') { REGD.mods.cadm = true; REGD.mods.multi = true; } if (this.value === 'public') { REGD.mods.cadm = true; REGD.mods.multi = false; } regDraw(); });
   document.getElementById('reg-cancel').addEventListener('click', function () { REGD = bkClone(REG[document.getElementById('reg-prof').value]); document.getElementById('reg-err').textContent = ''; regDraw(); });
