@@ -24126,11 +24126,11 @@ var EXEC_REC = [
   var ANA_CUM = [['cum', 'Graphique : prévu et réalisé cumulés', /^Prévu et réalisé cumulés/]], ANA_GL = ['gl', 'Décisions de glissement', /^Décisions de glissement/];
   var ANA_VIEWS = {
     fin: ANA_CUM.concat([['tab', 'Tableau : du financement prévu aux encaissements', /^Du financement/], ['fx', 'Écarts de change et réévaluation', /^(Écarts de change|Réévaluation)/], ANA_GL]),
-    eng: ANA_CUM.concat([['proj', 'Projection à la fin de l’exercice', /^Projection à la fin/], ['tab', 'Tableau : écarts à date', /^Écarts à date/], ['cheval', 'Engagements sur plusieurs exercices', /^Engagements à cheval/], ANA_GL]),
-    rea: ANA_CUM.concat([['proj', 'Projection à la fin de l’exercice', /^Projection à la fin/], ['tab', 'Tableau : écarts à date', /^Écarts à date/], ANA_GL]), dec: ANA_CUM.concat([['proj', 'Projection à la fin de l’exercice', /^Projection à la fin/], ['tab', 'Tableau : écarts à date', /^Écarts à date/], ANA_GL]),
+    eng: ANA_CUM.concat([['proj', 'Projection : à la fin de l’exercice', /^Projection à la fin/], ['tab', 'Tableau : écarts à date', /^Écarts à date/], ['cheval', 'Engagements sur plusieurs exercices', /^Engagements à cheval/], ANA_GL]),
+    rea: ANA_CUM.concat([['proj', 'Projection : à la fin de l’exercice', /^Projection à la fin/], ['tab', 'Tableau : écarts à date', /^Écarts à date/], ANA_GL]), dec: ANA_CUM.concat([['proj', 'Projection : à la fin de l’exercice', /^Projection à la fin/], ['tab', 'Tableau : écarts à date', /^Écarts à date/], ANA_GL]),
     phy: [['cum', 'Graphique : réalisé par rapport à la cible', /^Réalisé par rapport à la cible/], ['tab', 'Tableau : écarts à date', /^Écarts à date/], ANA_GL],
     fp: [['cum', 'Graphique : dépenses et réalisation physique', /^Dépenses et réalisation physique/], ['tab', 'Tableau : écarts à date', /^Écarts à date/], ANA_GL],
-    plu: [['b', 'Bouclage sur le financement total', /^Les PTBA bouclent/], ['d', 'Décaissé par rapport au financement prévu', /^Décaissé par rapport/], ['e', 'Tableau : exercice par exercice', /^Exercice par exercice/], ['c', 'Tableau : cumul depuis le début', /^Cumul depuis/]],
+    plu: [['b', 'Graphique : bouclage sur le financement total', /^Les PTBA bouclent/], ['d', 'Graphique : décaissé par rapport au financement prévu', /^Décaissé par rapport/], ['e', 'Tableau : exercice par exercice', /^Exercice par exercice/], ['c', 'Tableau : cumul depuis le début', /^Cumul depuis/]],
     sit: [['t', 'Tableau : comparaison entre sites', /^Comparaison entre sites/], ['g', 'Graphique : réalisation de chaque site', /^Réalisation de chaque site/]],
     ale: [['r', 'Règles d’alerte', /^Règles d’alerte/], ['a', 'Alertes à ce jour', /^Alertes/]],
     ver: [['p', 'Plans de référence', /^Plans de référence/], ['v', 'Versions du PTBA et du PTA', /^PTBA et PTA/], ['e', 'Écarts entre versions', /^Écarts entre/], ['m', 'PPM : modifications du mode de paiement', /^PPM :/]]
@@ -24568,7 +24568,20 @@ var EXEC_REC = [
       sc.addEventListener('change', fillV);
     }
     sview = cvEl('select', 'field'); function fillV() { var cur = sview.value || F.view; sview.innerHTML = ''; anaViews(kind, sc ? sc.value : '').forEach(function (o) { var p = cvEl('option', null, o[1]); p.value = o[0]; sview.appendChild(p); }); sview.value = qa(sview, 'option').some(function (o) { return o.value === cur; }) ? cur : sview.options[0].value; } fillV();
-    var vf = guField('Affichage', sview, true); vf.className = 'full'; g.appendChild(vf);
+    /* Affichage en deux temps : le type (graphique, tableau…) puis, en dessous, sa nature */
+    var vt = cvEl('select', 'field'), vn = cvEl('select', 'field'), vnBox;
+    function vSplit(o) { var m = /^(Graphique|Tableau|Comparaison|Projection) : (.+)$/.exec(o.textContent); return m ? { v: o.value, t: m[1], n: anaCap(m[2]) } : { v: o.value, t: o.textContent, n: '' }; }
+    function vDraw() {
+      var L = Array.prototype.map.call(sview.options, vSplit), cur = L.filter(function (x) { return x.v === sview.value; })[0] || L[0], types = [];
+      L.forEach(function (x) { if (types.indexOf(x.t) < 0) types.push(x.t); });
+      vt.innerHTML = ''; types.forEach(function (tp) { var p = cvEl('option', null, tp); p.value = tp; vt.appendChild(p); }); vt.value = cur.t;
+      var ns = L.filter(function (x) { return x.t === cur.t; }); vn.innerHTML = ''; ns.forEach(function (x) { var p = cvEl('option', null, x.n || x.t); p.value = x.v; vn.appendChild(p); }); vn.value = cur.v; vnBox.hidden = !ns[0].n;
+    }
+    vt.addEventListener('change', function () { var ns = Array.prototype.map.call(sview.options, vSplit).filter(function (x) { return x.t === vt.value; }); sview.value = ns[0].v; sview.dispatchEvent(new Event('change')); vDraw(); });
+    vn.addEventListener('change', function () { sview.value = vn.value; sview.dispatchEvent(new Event('change')); vDraw(); });
+    var vf = guField('Affichage', vt, true); vf.className = 'full'; g.appendChild(vf); vnBox = guField('Nature de l’affichage', vn); g.appendChild(vnBox); vDraw(); sview.style.display = 'none'; vf.appendChild(sview);
+    [sx, sc].forEach(function (s) { if (s) s.addEventListener('change', vDraw); });
+
     /* Filtres avancés : site, périmètre, écart toléré, situation */
     var ssite = null, sper = null, sthr = null, ssit = null, wsb = null, srep = null, sniv = null;
     if (!plu) {
@@ -24602,11 +24615,11 @@ var EXEC_REC = [
     }
     MIR.push(offDraw);
     /* Quatre blocs : ce qu'on veut voir, la période, le périmètre, la lecture des résultats */
-    var BL = [['Que voulez-vous voir ?', /^Affichage/, 1], ['Période et comparaison', /^(Exercice analysé|Du\b|Au\b|Situation au \(|Premier exercice|Dernier exercice|Comparer avec|Projeter)/], ['Périmètre', /^(Cadre|Site|Périmètre)/], ['Lecture des résultats', /^(Écart|Situation à afficher|Répartition|Niveau)/, 1]], kids = Array.prototype.slice.call(g.children);
+    var BL = [['Que voulez-vous voir ?', /^(Affichage|Nature de l)/, 1], ['Période et comparaison', /^(Exercice analysé|Du\b|Au\b|Situation au \(|Premier exercice|Dernier exercice|Comparer avec|Projeter)/], ['Périmètre', /^(Cadre|Site|Périmètre)/], ['Lecture des résultats', /^(Écart|Situation à afficher|Répartition|Niveau)/, 1]], kids = Array.prototype.slice.call(g.children);
     BL.forEach(function (d) {
       var mine = kids.filter(function (k) { var l = k.querySelector('label'); return l && d[1].test(l.textContent.trim()); }); if (!mine.length) return;
       var bx = cvEl('div', d[2] ? 'af-blk wide' : 'af-blk'), row = cvEl('div', 'af-row'); bx.appendChild(cvEl('div', 'af-t', d[0])); if (d[2] && d[0] !== 'Que voulez-vous voir ?') row.classList.add('af-2');
-      mine.forEach(function (k) { k.className = ''; row.appendChild(k); }); bx.appendChild(row); w.appendChild(bx);
+      mine.forEach(function (k) { k.className = ''; if (d[0] === 'Que voulez-vous voir ?') k.style.flex = '1 1 100%'; row.appendChild(k); }); bx.appendChild(row); w.appendChild(bx);
     });
     offDraw();
     var half = qa(w, ':scope > .af-blk:not(.wide)'); if (half.length === 1) half[0].classList.add('wide');
