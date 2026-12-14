@@ -10874,15 +10874,16 @@ function fmAxes() {
     sp.addEventListener('change', function () { var ys = camps.filter(function (c) { return c.par === sp.value; }).map(function (c) { return c.ex; }).filter(function (y) { return yrs.indexOf(y) >= 0; }).sort(); if (ys.length) sx.value = ys[ys.length - 1]; });
     var d1 = cvEl('div'); d1.appendChild(cvEl('label', null, '2. Exercice')); d1.appendChild(sx); g.appendChild(d1);
     var ss = null; if (k === 'ex' && !SITE_CTX) { ss = cvEl('select', 'field'); ss.setAttribute('aria-label', 'Site'); siteFill(ss, true); ss.value = GATE.site || ''; var d2 = cvEl('div'); d2.appendChild(cvEl('label', null, 'Site')); d2.appendChild(ss); g.appendChild(d2); }
+    var px = null; if (name === 'pdec') { px = {}; [['type', 'Type de dépense', [['all', 'Tous les types'], ['mk', 'Passation de marché'], ['nm', 'Hors passation de marché']]], ['pay', 'Mode de paiement', [['all', 'Tous les modes'], ['cs', 'Compte spécial (payé par le projet)'], ['dpd', 'Paiement direct du bailleur']]], ['per', 'Période', [['trim', 'Par trimestre'], ['mois', 'Par mois']]]].forEach(function (f) { var sl = cvEl('select', 'field'); sl.setAttribute('aria-label', f[1]); f[2].forEach(function (o) { var op = cvEl('option', null, o[1]); op.value = o[0]; if (o[0] === PDCT[f[0]]) op.selected = true; sl.appendChild(op); }); px[f[0]] = sl; var dd = cvEl('div'); dd.appendChild(cvEl('label', null, f[1])); dd.appendChild(sl); g.appendChild(dd); }); }
     body.appendChild(g); box.appendChild(body);
     var ft = cvEl('div', 'gu-modal-f'); ft.style.cssText = 'display:flex;justify-content:flex-end;gap:10px;padding:12px 20px'; var cb = cvEl('button', 'btn', 'Annuler'), ok = cvEl('button', 'btn primary', 'Afficher'); cb.type = ok.type = 'button'; ft.appendChild(cb); ft.appendChild(ok); box.appendChild(ft); ov.appendChild(box); document.body.appendChild(ov);
     function cancel() { gateClose(); if (v) v.classList.remove('gate-wait'); GATE.skip = true; try { show(prev && prev !== name ? prev : 'dashboard'); } finally { GATE.skip = false; } }
     cb.addEventListener('click', cancel); ov.addEventListener('click', function (e) { if (e.target === ov) cancel(); }); ov.addEventListener('keydown', function (e) { if (e.key === 'Escape') cancel(); });
-    ok.addEventListener('click', function () { gateApply(k, sx.value, ss ? ss.value : '', sp.value); gateClose(); if (v) v.classList.remove('gate-wait'); GATE.ok = name; show(name, label); }); ok.focus();
+    ok.addEventListener('click', function () { gateApply(k, sx.value, ss ? ss.value : '', sp.value); if (px) { PDCT.type = px.type.value; PDCT.pay = px.pay.value; PDCT.per = px.per.value; } gateClose(); if (v) v.classList.remove('gate-wait'); GATE.ok = name; show(name, label); }); ok.focus();
   }
   function gateChip(vn, name) {
     var v = document.getElementById('v-' + vn), ac = v && v.querySelector(':scope > .head > .actions'); if (!ac) return; var old = ac.querySelector(':scope > .gate-chip'); if (old) old.remove();
-    if (!GATE_K[name] || GATE.ok !== name || ac.querySelector('.ex-sel')) return; var k = GATE_K[name], txt = (GATE.par ? gateCadreLbl(GATE.par) + ' · ' : '') + 'Exercice ' + GATE.ex + (k === 'ex' && GATE.site ? ' · ' + siteLbl(GATE.site) : ''), b = cvEl('button', 'btn gate-chip', txt); b.type = 'button'; b.title = 'Changer le cadre budgétaire ou l’exercice'; b.addEventListener('click', function () { prjGate(name, null, name); }); ac.insertBefore(b, ac.firstChild);
+    if (!GATE_K[name] || GATE.ok !== name || ac.querySelector('.ex-sel')) return; var k = GATE_K[name], txt = (GATE.par ? gateCadreLbl(GATE.par) + ' · ' : '') + 'Exercice ' + GATE.ex + (k === 'ex' && GATE.site ? ' · ' + siteLbl(GATE.site) : ''), b = cvEl('button', 'btn gate-chip', 'Filtrer'); b.type = 'button'; b.title = txt; b.addEventListener('click', function () { prjGate(name, null, name); }); ac.insertBefore(b, ac.firstChild);
   }
   /* ----- Entité publique : pieds de fenêtres et de formulaires identiques (Annuler à gauche, action à droite, même taille et mêmes couleurs) ----- */
   var footBusy = false, footTimer = 0;
@@ -12569,7 +12570,7 @@ function fmAxes() {
     var a = []; CVAL.forEach(function (r) { var c = r.st === 'Validée' && cvCamp(r); if (c && a.indexOf(c.ex) < 0) a.push(c.ex); }); return a.sort();
   }
   function exSel() {
-    if (activeCode() === 'prj' && typeof GATE !== 'undefined') { var wb = cvEl('div', 'ex-sel'), bt = cvEl('button', 'btn gate-chip', (GATE.par ? gateCadreLbl(GATE.par) + ' · ' : '') + 'Exercice ' + PLAN_EX); bt.type = 'button'; bt.title = 'Changer le cadre budgétaire ou l’exercice'; bt.addEventListener('click', function () { prjGate(window.__curView || 'ptba', null, window.__curView || 'ptba'); }); wb.appendChild(bt); return wb; }
+    if (activeCode() === 'prj' && typeof GATE !== 'undefined') { var wb = cvEl('div', 'ex-sel'), bt = cvEl('button', 'btn gate-chip', 'Filtrer'); bt.type = 'button'; bt.title = (GATE.par ? gateCadreLbl(GATE.par) + ' · ' : '') + 'Exercice ' + PLAN_EX; bt.addEventListener('click', function () { prjGate(window.__curView || 'ptba', null, window.__curView || 'ptba'); }); wb.appendChild(bt); return wb; }
     var w = cvEl('div', 'ex-sel'), l = cvEl('label', null, 'Exercice'), s = cvEl('select', 'field'); s.style.width = 'auto'; s.setAttribute('aria-label', 'Exercice'); l.style.marginRight = '8px'; l.style.fontWeight = '600';
     exYears().forEach(function (y) { var o = cvEl('option', null, y); o.value = y; s.appendChild(o); }); s.value = PLAN_EX;
     s.addEventListener('change', function () { PLAN_EX = s.value; PLAN_EX_USER = true; show(window.__curView || 'ptba'); }); w.appendChild(l); w.appendChild(s); return w;
@@ -17382,7 +17383,7 @@ var EXEC_REC = [
   }
   /* Un plan de décaissement par exercice : même entrée que le PTBA, le détail s'ouvre sur le lot choisi */
   function pdcRender() { pdcRender0(); pdcDirect(); }
-  function pdcDirect() { exFill('pdc-exa'); var rows = bvList(), one = rows.length === 1, body = document.getElementById('pdc-lots'), lc = body && body.closest('.card'); if (lc) lc.hidden = one; if (one && (document.getElementById('pdc-det').hidden || PDCT.r !== rows[0])) { document.getElementById('pdc-det').hidden = true; pdcOpen(rows[0]); } }
+  function pdcDirect() { exFill('pdc-exa'); var rows = bvList(), one = rows.length === 1, body = document.getElementById('pdc-lots'), lc = body && body.closest('.card'); if (lc) lc.hidden = one; if (one) { document.getElementById("pdc-det").hidden = true; pdcOpen(rows[0]); } }
   function pdcRender0() {
     var body = document.getElementById('pdc-lots'); body.innerHTML = ''; var rows = bvList();
     if (!rows.length) { var t0 = cvEl('tr'), c0 = cell(t0, 'Aucun lot de collecte validé pour le moment.'); c0.colSpan = 7; c0.style.textAlign = 'left'; body.appendChild(t0); return; }
@@ -17393,53 +17394,52 @@ var EXEC_REC = [
       var act = cell(tr, ''), b = cvEl('button', 'btn small', 'Consulter'); b.type = 'button'; b.addEventListener('click', function () { pdcOpen(r); }); act.appendChild(b); body.appendChild(tr);
     });
   }
-  var PDCT = { r: null, tab: 'syn', per: 'trim' };
-  function pdcOpen(r) { PDCT.r = r; PDCT.tab = 'syn'; pdcPaintDet(); document.getElementById('pdc-det').hidden = false; }
+  var PDCT = { r: null, type: 'all', pay: 'all', per: 'trim' };
+  function pdcOpen(r) { PDCT.r = r; pdcPaintDet(); document.getElementById('pdc-det').hidden = false; }
   function pdcPaintDet() {
-    var r = PDCT.r, c = cvCamp(r), N = pdcNeeds(r), S = pdcSim(N), v0 = DFS.versements[0], tot = bvSum(N.out), dtot = bvSum(N.dpdM), lowI = S.s, i;
+    var r = PDCT.r, c = cvCamp(r), N = pdcNeeds(r), S = pdcSim(N), v0 = DFS.versements[0], tot = bvSum(N.out), i;
     document.getElementById('pdc-det-title').textContent = 'Plan de décaissement ' + c.ex + ' — ' + c.code;
-    for (i = S.s; i < 12; i++) if (S.bal[i] < S.bal[lowI]) lowI = i;
     var neg = []; for (i = S.s; i < 12; i++) if (S.bal[i] < 0) neg.push(PDC_MOIS[i]);
     var body = document.getElementById('pdc-det-body'); body.innerHTML = '';
     function block(title, node) { var x = cvEl('section', 'co-blk'); x.appendChild(cvEl('div', 'kb-h', title)); x.appendChild(node); body.appendChild(x); }
-    var tabs = cvEl('div', 'seg dp-tabs'); [['syn', 'Synthèse'], ['mk', 'Passation de marché'], ['nm', 'Hors passation de marché'], ['cs', 'Compte spécial'], ['dpd', 'Paiements directs']].forEach(function (t) { var b = cvEl('button', PDCT.tab === t[0] ? 'on' : '', t[1]); b.type = 'button'; b.addEventListener('click', function () { PDCT.tab = t[0]; pdcPaintDet(); }); tabs.appendChild(b); }); body.appendChild(tabs);
     var nz = function (v) { return v ? fmt(v) : '—'; }, cl = function (a) { return a.map(function (v) { return Math.max(0, v); }); }, cum = function (a) { var s = 0; return a.map(function (v) { s += v; return s; }); }, MH = ['MGA'].concat(BVMOIS, ['Total']), NUM = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
-    var quarter = PDCT.per === 'trim', PH = quarter ? ['MGA', 'T1', 'T2', 'T3', 'T4', 'Total'] : MH, PN = quarter ? [1, 2, 3, 4, 5] : NUM, per = function (a) { if (!quarter) return a.slice(); var q4 = [0, 0, 0, 0]; a.forEach(function (v, m) { q4[Math.floor(m / 3)] += v; }); return q4; }, prow = function (lbl, a, bold) { var cells = per(a).map(function (v) { return bold ? bn(nz(v)) : nz(v); }); cells.push(bold ? bn(fmt(bvSum(a))) : fmt(bvSum(a))); return [bold ? bn(lbl) : lbl].concat(cells); }, pseg = function () { var sg = cvEl('div', 'seg dp-tabs'); [['trim', 'Par trimestre'], ['mois', 'Par mois']].forEach(function (t) { var b = cvEl('button', PDCT.per === t[0] ? 'on' : '', t[1]); b.type = 'button'; b.addEventListener('click', function () { PDCT.per = t[0]; pdcPaintDet(); }); sg.appendChild(b); }); return sg; }, z12b = function () { return [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; };
-    if (PDCT.tab === 'syn') {
-      body.appendChild(pseg());
-      var cats = {}, nats = {}, mkAll = z12b();
-      N.mkRows.forEach(function (d) { var k = d.x.cat || 'Autres marchés'; cats[k] = cats[k] || z12b(); cats[k][d.m] += d.x.est; mkAll[d.m] += d.x.est; });
-      N.nmRows.forEach(function (d) { var k = NATL[d.z.l.nat] || d.z.l.nat || 'Autres dépenses'; nats[k] = nats[k] || z12b(); d.sp.forEach(function (v, m) { nats[k][m] += v; }); });
-      var tr = [], blank = function (t) { return [bn(t)].concat(PH.slice(1).map(function () { return ''; })); };
-      tr.push(blank('Passation de marché')); Object.keys(cats).forEach(function (k) { tr.push(prow('   ' + k, cats[k])); }); tr.push(prow('Total passation de marché', mkAll, true));
-      tr.push(blank('Hors passation de marché')); Object.keys(nats).forEach(function (k) { tr.push(prow('   ' + k, nats[k])); }); tr.push(prow('Total hors passation de marché', N.nmM, true));
-      var allM = mkAll.map(function (v, m) { return v + N.nmM[m]; }); tr.push(prow('TOTAL DES DÉCAISSEMENTS', allM, true)); var cuA = cum(allM); tr.push([ 'Cumul' ].concat((quarter ? [2, 5, 8, 11].map(function (i) { return cuA[i]; }) : cuA).map(nz), [fmt(cuA[11])]));
-      tr.push(prow('   dont payé par le projet (compte spécial)', N.out)); tr.push(prow('   dont payé directement par le bailleur', N.dpdM));
-      block('Plan de décaissement ' + N.ex + ' (MGA)', dpMini(PH, tr, PN, 'Aucun décaissement prévu.'));
-      var chs = cvEl('div'); chs.style.padding = '8px 0'; chs.appendChild(dpLineChart([{ name: 'Passation de marché', color: DPC.brand, data: cum(mkAll) }, { name: 'Hors passation de marché', color: DPC.warn, data: cum(N.nmM) }, { name: 'Total', color: DPC.ok, data: cum(allM) }], BVMOIS)); block('Décaissements cumulés', chs);
-    } else if (PDCT.tab === 'mk') {
-      body.appendChild(pseg());
-      var mrows = N.mkRows.slice().sort(function (a, b) { return a.m - b.m; }), mtr = mrows.map(function (d) { var a = z12b(); a[d.m] = d.x.est; return [d.x.ref, d.x.des, d.x.cat || '—', d.dpd ? 'Paiement direct' : 'Compte spécial'].concat(per(a).map(nz), [fmt(d.x.est)]); }), mt = mrows.reduce(function (a, d) { return a + d.x.est; }, 0);
+    var quarter = PDCT.per === 'trim', PH = quarter ? ['MGA', 'T1', 'T2', 'T3', 'T4', 'Total'] : MH, PN = quarter ? [1, 2, 3, 4, 5] : NUM, z12b = function () { return [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; };
+    var per = function (a) { if (!quarter) return a.slice(); var q4 = [0, 0, 0, 0]; a.forEach(function (v, m) { q4[Math.floor(m / 3)] += v; }); return q4; };
+    var prow = function (lbl, a, bold) { var cells = per(a).map(function (v) { return bold ? bn(nz(v)) : nz(v); }); cells.push(bold ? bn(nz(bvSum(a))) : nz(bvSum(a))); return [bold ? bn(lbl) : lbl].concat(cells); };
+    /* Les filtres choisissent le type de dépense, le mode de paiement et la période */
+    var wantMk = PDCT.type !== 'nm', wantNm = PDCT.type !== 'mk' && PDCT.pay !== 'dpd';
+    var mkSel = wantMk ? N.mkRows.filter(function (d) { return PDCT.pay === 'all' || (PDCT.pay === 'dpd') === d.dpd; }) : [];
+    var cats = {}, nats = {}, mkAll = z12b(), nmAll = wantNm ? N.nmM.slice() : z12b();
+    mkSel.forEach(function (d) { var k = d.x.cat || 'Autres marchés'; cats[k] = cats[k] || z12b(); cats[k][d.m] += d.x.est; mkAll[d.m] += d.x.est; });
+    if (wantNm) N.nmRows.forEach(function (d) { var k = NATL[d.z.l.nat] || d.z.l.nat || 'Autres dépenses'; nats[k] = nats[k] || z12b(); d.sp.forEach(function (v, m) { nats[k][m] += v; }); });
+    var tr = [], blank = function (t) { return [bn(t)].concat(PH.slice(1).map(function () { return ''; })); }, allM = mkAll.map(function (v, m) { return v + nmAll[m]; });
+    if (wantMk) { tr.push(blank('Passation de marché')); Object.keys(cats).forEach(function (k) { tr.push(prow('   ' + k, cats[k])); }); tr.push(prow('Total passation de marché', mkAll, true)); }
+    if (wantNm) { tr.push(blank('Hors passation de marché')); Object.keys(nats).forEach(function (k) { tr.push(prow('   ' + k, nats[k])); }); tr.push(prow('Total hors passation de marché', nmAll, true)); }
+    tr.push(prow('TOTAL DES DÉCAISSEMENTS', allM, true)); tr.push([ 'Cumul' ].concat((function () { var cu = cum(allM); return (quarter ? [2, 5, 8, 11].map(function (k) { return cu[k]; }) : cu).map(nz).concat([fmt(cu[11])]); })()));
+    if (PDCT.pay === 'all') { var dirM = z12b(); mkSel.forEach(function (d) { if (d.dpd) dirM[d.m] += d.x.est; }); tr.push(prow('   dont payé par le projet (compte spécial)', allM.map(function (v, m) { return v - dirM[m]; }))); tr.push(prow('   dont payé directement par le bailleur', dirM)); }
+    block('Plan de décaissement ' + N.ex + ' (MGA)', dpMini(PH, tr, PN, 'Aucun décaissement prévu pour ce filtre.'));
+    var series = []; if (wantMk) series.push({ name: 'Passation de marché', color: DPC.brand, data: cum(mkAll) }); if (wantNm) series.push({ name: 'Hors passation de marché', color: DPC.warn, data: cum(nmAll) }); if (wantMk && wantNm) series.push({ name: 'Total', color: DPC.ok, data: cum(allM) });
+    if (series.length) { var chs = cvEl('div'); chs.style.padding = '8px 0'; chs.appendChild(dpLineChart(series, BVMOIS)); block('Décaissements cumulés', chs); }
+    if (wantMk) {
+      var mrows = mkSel.slice().sort(function (a, b) { return a.m - b.m; }), mtr = mrows.map(function (d) { var a = z12b(); a[d.m] = d.x.est; return [d.x.ref, d.x.des, d.x.cat || '—', d.dpd ? 'Paiement direct' : 'Compte spécial'].concat(per(a).map(nz), [fmt(d.x.est)]); }), mt = mrows.reduce(function (a, d) { return a + d.x.est; }, 0);
       if (mtr.length) mtr.push([bn('Total'), '', '', ''].concat(per(mrows.reduce(function (a, d) { a[d.m] += d.x.est; return a; }, z12b())).map(function (v) { return bn(nz(v)); }), [bn(fmt(mt))]));
-      block('Marchés du PPM à payer en ' + N.ex + ' (MGA)', dpMini(['Marché', 'Désignation', 'Catégorie', 'Payé par'].concat(PH.slice(1)), mtr, PN.map(function (i) { return i + 3; }), 'Aucun marché du PPM à payer cet exercice.'));
-    } else if (PDCT.tab === 'nm') {
-      body.appendChild(pseg());
+      block('Marchés du PPM à payer en ' + N.ex + ' (MGA)', dpMini(['Marché', 'Désignation', 'Catégorie', 'Payé par'].concat(PH.slice(1)), mtr, PN.map(function (k) { return k + 3; }), 'Aucun marché du PPM à payer pour ce filtre.'));
+    }
+    if (wantNm) {
       var ntr = N.nmRows.map(function (d) { return [d.z.l.c, d.z.l.l || '—', NATL[d.z.l.nat] || d.z.l.nat || '—'].concat(per(d.sp).map(nz), [fmt(d.tot)]); }), nt = N.nmRows.reduce(function (a, d) { return a + d.tot; }, 0);
       if (ntr.length) ntr.push([bn('Total'), '', ''].concat(per(N.nmM).map(function (v) { return bn(nz(v)); }), [bn(fmt(nt))]));
-      block('Dépenses hors passation de marché en ' + N.ex + ' (MGA)', dpMini(['Ligne', 'Libellé', 'Nature'].concat(PH.slice(1)), ntr, PN.map(function (i) { return i + 2; }), 'Aucune dépense hors passation de marché.'));
-    } else if (PDCT.tab === 'cs') {
+      block('Dépenses hors passation de marché en ' + N.ex + ' (MGA)', dpMini(['Ligne', 'Libellé', 'Nature'].concat(PH.slice(1)), ntr, PN.map(function (k) { return k + 2; }), 'Aucune dépense hors passation de marché.'));
+    }
+    if (PDCT.type === 'all' && PDCT.pay !== 'dpd') {
       if (neg.length) { var al = cvEl('div', 'callout', 'Le solde du compte spécial serait négatif en ' + neg.join(', ') + ' : avancez une demande, augmentez l’avance ou relevez le plafond.'); al.style.cssText = 'margin-bottom:12px;background:var(--ko-bg);color:var(--ko)'; body.appendChild(al); }
-      block('Hypothèses', dpDl([['Avance initiale', fmt(v0.mt) + ' MGA · ' + isoToFr(v0.date)], ['Plafond du compte spécial', fmt(DFS.plaf) + ' MGA'], ['Seuil d’alerte', fmt(Math.round(S.seuil)) + ' MGA'], ['Délai de traitement du bailleur', DFS.delai + ' mois']]));
-      var chart = cvEl('div', 'card'); chart.style.padding = '14px 16px'; chart.appendChild(dpLineChart([{ name: 'Solde prévu', color: DPC.brand, data: cl(S.bal) }, { name: 'Seuil d’alerte', color: DPC.warn, dash: true, data: S.bal.map(function () { return S.seuil; }) }], BVMOIS)); block('Évolution du solde du compte spécial', chart);
+      block('Compte spécial : hypothèses', dpDl([['Avance initiale', fmt(v0.mt) + ' MGA · ' + isoToFr(v0.date)], ['Plafond du compte spécial', fmt(DFS.plaf) + ' MGA'], ['Seuil d’alerte', fmt(Math.round(S.seuil)) + ' MGA'], ['Délai de traitement du bailleur', DFS.delai + ' mois']]));
+      var chart = cvEl('div'); chart.style.padding = '8px 0'; chart.appendChild(dpLineChart([{ name: 'Solde prévu', color: DPC.brand, data: cl(S.bal) }, { name: 'Seuil d’alerte', color: DPC.warn, dash: true, data: S.bal.map(function () { return S.seuil; }) }], BVMOIS)); block('Évolution du solde du compte spécial', chart);
       var reqM = {}; S.req.forEach(function (q) { reqM[q.m] = q; });
-      block('Détail mensuel (MGA)', dpMini(MH, [
-        ['Décaissements prévus (PTBA et PPM)'].concat(N.out.map(nz), [fmt(tot)]), ['dont passation de marché'].concat(N.ppmM.map(nz), [fmt(bvSum(N.ppmM))]), ['dont hors passation de marché'].concat(N.nmM.map(nz), [fmt(bvSum(N.nmM))]),
+      block('Compte spécial : détail mensuel (MGA)', dpMini(MH, [
+        ['Décaissements du projet (PTBA et PPM)'].concat(N.out.map(nz), [fmt(tot)]), ['dont passation de marché'].concat(N.ppmM.map(nz), [fmt(bvSum(N.ppmM))]), ['dont hors passation de marché'].concat(N.nmM.map(nz), [fmt(bvSum(N.nmM))]),
         ['Fonds prévus (avance et réapprovisionnements)'].concat(S.inflow.map(nz), [fmt(bvSum(S.inflow))]), ['Solde prévu en fin de mois'].concat(S.bal.map(nz), ['']),
         ['Demande à déposer'].concat(S.bal.map(function (v, m) { return reqM[m] ? badge(fmt(reqM[m].mt), 'b-warn') : '—'; }), [''])
       ], NUM, ''));
-    } else if (PDCT.tab === 'dpd') {
-      block('Marchés en paiement direct', dpMini(['Marché', 'Désignation', 'Paiement prévu', 'Montant (MGA)'], N.dpdRows.map(function (d) { return [d.x.ref, d.x.des, PDC_MOIS[d.m], fmt(d.x.est)]; }), [3], 'Aucun marché en paiement direct : tous les marchés de ce plan sont payés par le projet.'));
-      block('Paiements directs par mois (MGA)', dpMini(MH, [['Paiements directs prévus'].concat(N.dpdM.map(nz), [fmt(dtot)]), ['Cumul'].concat(cum(N.dpdM).map(nz), [''])], NUM, ''));
     }
   }
 
