@@ -25116,6 +25116,7 @@ var EXEC_REC = [
     var r = revLot(rev), before = revSnapAll(r, rev.ex), undo = revApplyCore(r, rev, []), after = revSnapAll(r, rev.ex); undo.reverse().forEach(function (f) { f(); });
     return { before: before, after: after, n: bvVers(r).length };
   }
+  var REVPL = 'ptba';
   function revVersionsTab(body, rev) {
     var r = revLot(rev), vs = bvVers(r), done = rev.st === 'Approuvée' || rev.st === 'Rejetée', sum = function (v) { return Object.keys(v.snap).reduce(function (a, k) { return a + (v.snap[k].dem || 0); }, 0); };
     if (done) {
@@ -25123,15 +25124,18 @@ var EXEC_REC = [
       body.appendChild(dpMini(['Version', 'Date', 'Auteur', 'Motif et modification', 'PTBA (MGA)', 'Écart avec la précédente', ''], rows, [4, 5], '')); return;
     }
     var P = revProject(rev), vo = 'V' + P.n, vp = 'V' + (P.n + 1), hd = cvEl('div'); hd.style.marginBottom = '14px'; hd.appendChild(badge('Officielle : ' + vo, 'b-ok')); var bp = badge('Projetée : ' + vp + ' (officielle après l’ANO du bailleur)', 'b-warn'); bp.style.marginLeft = '8px'; hd.appendChild(bp); body.appendChild(hd);
+    var PS = [['ptba', 'PTBA'], ['pta', 'PTA'], ['ppm', 'PPM'], ['pdc', 'Plan de décaissement']], sepP = activeCode() === 'prj';
+    if (sepP) { var sg = cvEl('div', 'seg dp-tabs'); sg.style.marginBottom = '12px'; PS.forEach(function (p) { var b = cvEl('button', REVPL === p[0] ? 'on' : '', p[1]); b.type = 'button'; b.addEventListener('click', function () { REVPL = p[0]; revDetPaint(); }); sg.appendChild(b); }); body.appendChild(sg); }
+    var showP = function (id) { return !sepP || REVPL === id; };
     var key = {}; P.before.lines.forEach(function (x) { key[x.key] = x; });
     var lrows = P.after.lines.map(function (a) { var b = key[a.key]; return [a.label + (b ? '' : ' (nouvelle)'), fmt(b ? b.dem : 0), fmt(a.dem), anaSg(a.dem - (b ? b.dem : 0))]; });
-    anaBlock(body, 'PTBA — ' + vo + ' et ' + vp, dpMini(['Ligne', vo + ' officielle (MGA)', vp + ' projetée (MGA)', 'Écart'], lrows, [1, 2, 3], ''));
+    if (showP('ptba')) anaBlock(body, 'PTBA — ' + vo + ' et ' + vp, dpMini(['Ligne', vo + ' officielle (MGA)', vp + ' projetée (MGA)', 'Écart'], lrows, [1, 2, 3], ''));
     var trows = P.after.lines.filter(function (a) { return a.vol != null; }).map(function (a) { var b = key[a.key]; return [a.label + (a.task ? ' — ' + a.task : ''), b && b.vol != null ? fmt(b.vol) + ' ' + a.unit : '—', fmt(a.vol) + ' ' + a.unit]; });
-    anaBlock(body, 'PTA — cibles ' + vo + ' et ' + vp, dpMini(['Travail', vo + ' officielle', vp + ' projetée'], trows, [], 'Aucune cible.'));
+    if (showP('pta')) anaBlock(body, 'PTA — cibles ' + vo + ' et ' + vp, dpMini(['Travail', vo + ' officielle', vp + ' projetée'], trows, [], 'Aucune cible.'));
     var pk = {}; P.before.ppm.forEach(function (x) { pk[x.ref] = x; });
-    anaBlock(body, 'PPM — ' + vo + ' et ' + vp, dpMini(['Marché', vo + ' officielle (MGA)', vp + ' projetée (MGA)', 'Signature prévue'], P.after.ppm.map(function (a) { var b = pk[a.ref]; return [a.label, fmt(b ? b.est : 0), fmt(a.est), isoToFr(a.d)]; }), [1, 2], 'Aucun marché.'));
+    if (showP('ppm')) anaBlock(body, 'PPM — ' + vo + ' et ' + vp, dpMini(['Marché', vo + ' officielle (MGA)', vp + ' projetée (MGA)', 'Signature prévue'], P.after.ppm.map(function (a) { var b = pk[a.ref]; return [a.label, fmt(b ? b.est : 0), fmt(a.est), isoToFr(a.d)]; }), [1, 2], 'Aucun marché.'));
     var z = function (S) { return S.pdcCs.map(function (v, i) { return v + S.pdcDp[i]; }); }, zb = z(P.before.S), za = z(P.after.S), sm = function (a) { return a.reduce(function (s, v) { return s + v; }, 0); };
-    anaBlock(body, 'Plan de décaissement — ' + vo + ' et ' + vp + ' (recalculé)', dpMini(['MGA'].concat(BVMOIS, ['Total']), [[vo + ' officielle'].concat(zb.map(function (v) { return fmt(v); }), [fmt(sm(zb))]), [vp + ' projetée'].concat(za.map(function (v) { return fmt(v); }), [fmt(sm(za))]), ['Écart'].concat(za.map(function (v, i) { return anaSg(v - zb[i]); }), [anaSg(sm(za) - sm(zb))])], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], ''));
+    if (showP('pdc')) anaBlock(body, 'Plan de décaissement — ' + vo + ' et ' + vp + ' (recalculé)', dpMini(['MGA'].concat(BVMOIS, ['Total']), [[vo + ' officielle'].concat(zb.map(function (v) { return fmt(v); }), [fmt(sm(zb))]), [vp + ' projetée'].concat(za.map(function (v) { return fmt(v); }), [fmt(sm(za))]), ['Écart'].concat(za.map(function (v, i) { return anaSg(v - zb[i]); }), [anaSg(sm(za) - sm(zb))])], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], ''));
   }
   /* Corrections proposées directement depuis l'impact, dans une fenêtre */
   var REVN = null;
