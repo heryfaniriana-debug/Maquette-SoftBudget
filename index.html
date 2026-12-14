@@ -789,6 +789,11 @@
   .tf-bar .tf-exp { margin-left: auto; }
   .tf-bar .tf-exp ~ .tf-exp { margin-left: 0; }
   [data-blk-off] { display: none !important; }
+  body.sb-prj .view > .sb-fp-head { margin-bottom: 16px !important; }
+  body.sb-prj #v-pdec > .sb-fp-head { margin-bottom: 8px !important; }
+  body.sb-prj #pdc-det { margin-top: 0 !important; }
+  body.sb-prj #pdc-det > .body { padding-top: 0 !important; }
+  body.sb-prj #pdc-det-body > .co-blk:first-child { padding-top: 0 !important; margin-top: 0 !important; }
   /* Tableaux : en-tête coloré, lignes de regroupement et de total en dégradé, sous-lignes en retrait */
   body.sb-prj .view:not(#v-dashboard) table thead tr:not(.tf-row) th { background: #DCE4F5; color: #1F2F66; border-bottom: 2px solid #8FA3D6; }
   body.sb-prj .view:not(#v-dashboard) table tbody tr.tr-grp > td { background: #EAEFFA; font-weight: 700; border-top: 1px solid #C5D1EC; }
@@ -10901,8 +10906,8 @@ function fmAxes() {
   function prjGate(name, label, prev) {
     var k = GATE_K[name], v = document.getElementById('v-' + (VIEWALIAS[name] || name)); gateClose(); if (v) v.classList.add('gate-wait');
     var yrs = gateYears(k), cur = GATE.ex && yrs.indexOf(GATE.ex) >= 0 ? GATE.ex : (yrs.indexOf(PLAN_EX) >= 0 ? PLAN_EX : yrs[yrs.length - 1]);
-    var ov = cvEl('div', 'gu-modal'); ov.id = 'gate-ov'; var box = cvEl('div', 'gu-modal-box'); box.style.width = '460px'; var hd = cvEl('div', 'gu-modal-h'); hd.appendChild(cvEl('h3', null, 'Choisir les données à afficher')); box.appendChild(hd);
-    var body = cvEl('div', 'gu-modal-b'); body.style.padding = '16px 20px'; var g = cvEl('div', 'fgrid'); g.style.gridTemplateColumns = '1fr';
+    var ov = cvEl('div', 'gu-modal'); ov.id = 'gate-ov'; var box = cvEl('div', 'gu-modal-box'); box.style.cssText = 'width:min(760px,94vw);max-height:92vh;display:flex;flex-direction:column'; var hd = cvEl('div', 'gu-modal-h'); hd.appendChild(cvEl('h3', null, 'Choisir les données à afficher')); box.appendChild(hd);
+    var body = cvEl('div', 'gu-modal-b'); body.style.cssText = 'padding:16px 20px;overflow:auto;flex:1 1 auto'; var g = cvEl('div', 'fgrid'); g.style.cssText = 'grid-template-columns:1fr 1fr;gap:14px 20px';
     var cads = gateCadres(), curPar = GATE.par && cads.some(function (x) { return x.id === GATE.par; }) ? GATE.par : ((cads.filter(function (x) { return x.id === (PT.par || 'PAR-008'); })[0] || cads[0] || {}).id || ''), sp = cvEl('select', 'field'); sp.setAttribute('aria-label', 'Cadre budgétaire');
     cads.forEach(function (x) { var o = cvEl('option', null, x.lib); o.value = x.id; if (x.id === curPar) o.selected = true; sp.appendChild(o); });
     var d0 = cvEl('div'); d0.appendChild(cvEl('label', null, '1. Cadre budgétaire')); d0.appendChild(sp); g.appendChild(d0);
@@ -10983,15 +10988,15 @@ function fmAxes() {
         var src = Array.prototype.slice.call(ac.querySelectorAll('button')).filter(function (b) { return /^Exporter/.test(b.textContent.trim()) && !b.hidden && b.style.display !== 'none' && !b.classList.contains('tf-exp'); });
         if (!bar) { Array.prototype.forEach.call(ac.querySelectorAll('button[data-exp]'), function (b) { b.classList.remove('fold-off'); b.removeAttribute('data-exp'); }); return; }
         var pop = src.filter(function (b) { return b.getAttribute('aria-haspopup'); }), plain = src.filter(function (b) { return !b.getAttribute('aria-haspopup'); });
-        if (pop.length) { Array.prototype.forEach.call(bar.querySelectorAll('.tf-exp[aria-haspopup]'), function (x) { x.remove(); }); pop[0].classList.add('tf-exp'); bar.appendChild(pop[0]); }
+        if (pop.length) { Array.prototype.forEach.call(bar.querySelectorAll('.tf-exp[aria-haspopup]:not([data-px])'), function (x) { x.remove(); }); pop[0].classList.add('tf-exp'); bar.appendChild(pop[0]); }
         var hid = Array.prototype.slice.call(ac.querySelectorAll('button[data-exp]')), all = plain.concat(hid.filter(function (b) { return plain.indexOf(b) < 0; })), sig = all.map(function (b) { return b.textContent.trim() + b.disabled; }).join('|');
         all.forEach(function (b) { if (!b.hasAttribute('data-exp')) { b.classList.add('fold-off'); b.setAttribute('data-exp', '1'); } });
-        if (!all.length || (bar.__esig === sig && bar.querySelector('.tf-exp:not([aria-haspopup])'))) return;
-        Array.prototype.forEach.call(bar.querySelectorAll('.tf-exp:not([aria-haspopup])'), function (x) { x.remove(); }); bar.__esig = sig;
+        if (!all.length || (bar.__esig === sig && bar.querySelector('[data-px]'))) return;
+        Array.prototype.forEach.call(bar.querySelectorAll('[data-px]'), function (x) { x.remove(); }); bar.__esig = sig;
         var px;
         if (all.length === 1) { px = document.createElement('button'); px.type = 'button'; px.className = 'btn'; px.textContent = all[0].textContent.trim(); px.addEventListener('click', function () { if (!all[0].disabled) all[0].click(); }); }
         else px = tbMenu('Exporter', { forEach: function (f) { all.forEach(function (b) { f({ l: b.textContent.replace(/\s+/g, ' ').trim(), on: !b.disabled, fn: function () { b.click(); } }); }); } });
-        px.classList.add('tf-exp'); bar.appendChild(px);
+        px.classList.add('tf-exp'); px.setAttribute('data-px', '1'); bar.appendChild(px);
       });
     });
   }
@@ -17463,10 +17468,24 @@ var EXEC_REC = [
   }
   var PDCT = { r: null, view: 'tab', grp: 'comp', pres: 'grp', type: 'all', pay: 'all', per: 'trim' };
   function pdcOpen(r) { PDCT.r = r; pdcPaintDet(); document.getElementById('pdc-det').hidden = false; }
+  /* Export du tableau affiché (Excel ou PDF) */
+  function pdcExport(kind) {
+    var t = document.querySelector('#pdc-det-body table'); if (!t) return;
+    var blk = t.closest('.co-blk'), h = blk && blk.querySelector('.kb-h'), ttl = h ? h.textContent.replace(/Exporter.*$/, '').trim() : 'Plan de décaissement', c = PDCT.r ? cvCamp(PDCT.r) : null, code = c ? c.code : 'plan';
+    var head = Array.prototype.map.call(t.tHead.rows[0].cells, function (x) { return x.textContent.replace(/[⇅▲▼]/g, '').trim(); }), rows = [], bold = [];
+    Array.prototype.forEach.call(t.tBodies[0].rows, function (r, i) {
+      rows.push(Array.prototype.map.call(r.cells, function (x, j) { var v = x.textContent.replace(/\s+/g, ' ').trim(), nv = j ? tfNum(v) : null; if (j === 0 && r.classList.contains('tr-sub')) v = '   ' + v; return nv != null ? nv : (v === '—' ? '' : v); }));
+      if (r.classList.contains('tr-grp') || r.classList.contains('tr-tot')) bold.push(i + 3);
+    });
+    if (kind === 'xlsx') { sbDl('plan-decaissement-' + sbSlug(code) + '-' + sbStamp() + '.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', sbXlsx([{ name: 'Plan de décaissement', rows: [[ttl], [], head].concat(rows), head: 3, boldRows: bold }])); return; }
+    var E = sbXml, th = head.map(function (x, i) { return '<th' + (i ? ' class="num"' : '') + '>' + E(x) + '</th>'; }).join(''), tb = rows.map(function (r, i) { return '<tr' + (bold.indexOf(i + 3) >= 0 ? ' style="font-weight:700;background:#eef2fb"' : '') + '>' + r.map(function (x, j) { return '<td' + (j ? ' class="num"' : '') + '>' + E(typeof x === 'number' ? fmt(x) : x) + '</td>'; }).join('') + '</tr>'; }).join('');
+    sbPrint('Plan de décaissement ' + code, '<h1>' + E(ttl) + '</h1><div class="meta">' + E(code) + '</div><table><thead><tr>' + th + '</tr></thead><tbody>' + tb + '</tbody></table>');
+  }
   function pdcPaintDet() {
     var r = PDCT.r, c = cvCamp(r), N = pdcNeeds(r), S = pdcSim(N), v0 = DFS.versements[0], tot = bvSum(N.out), i;
     document.getElementById('pdc-det-title').textContent = 'Plan de décaissement ' + c.ex + ' — ' + c.code;
     var neg = []; for (i = S.s; i < 12; i++) if (S.bal[i] < 0) neg.push(PDC_MOIS[i]);
+    var xa = document.getElementById('pdc-exa'); if (xa) { Array.prototype.forEach.call(xa.querySelectorAll('.pdc-xp'), function (x) { x.remove(); }); [['Exporter Excel', 'xlsx'], ['Exporter PDF', 'pdf']].forEach(function (p) { var b = cvEl('button', 'btn pdc-xp', p[0]); b.type = 'button'; b.addEventListener('click', function () { pdcExport(p[1]); }); xa.appendChild(b); }); }
     var body = document.getElementById('pdc-det-body'); body.innerHTML = '';
     function block(title, node) { var x = cvEl('section', 'co-blk'); x.appendChild(cvEl('div', 'kb-h', title)); x.appendChild(node); body.appendChild(x); }
     var nz = function (v) { return v ? fmt(v) : '—'; }, cl = function (a) { return a.map(function (v) { return Math.max(0, v); }); }, cum = function (a) { var s = 0; return a.map(function (v) { s += v; return s; }); }, MH = ['MGA'].concat(BVMOIS, ['Total']), NUM = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
