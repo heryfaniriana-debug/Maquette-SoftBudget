@@ -21342,7 +21342,8 @@ var EXEC_REC = [
     'Contrôle d’une contribution': { days: 3, rappel: 1, esc: 2, to: 'Direction Financière', act: true },
     'Révision budgétaire': { days: 7, rappel: 2, esc: 3, to: 'Direction Financière', act: true },
     'PTBA': { days: 10, rappel: 3, esc: 3, to: 'Comité de pilotage', act: true },
-    'Alerte de dépassement': { days: 5, rappel: 1, esc: 2, to: 'Direction Financière', act: true }
+    'Alerte de dépassement': { days: 5, rappel: 1, esc: 2, to: 'Direction Financière', act: true },
+    'Validation d’un compte partenaire': { days: 3, rappel: 1, esc: 2, to: 'Direction Générale', act: true }
   };
   var SVC = true;
   var READ = {};
@@ -21413,6 +21414,10 @@ var EXEC_REC = [
       var pend2 = r.st === 'En validation', bud2 = cc.code === 'CAMP-2027-01' ? 'BUD-2027-001 — Budget 2027 — Ministère de l’Éducation' : cc.code + ' — ' + cc.lib;
       add({ id: 'cv-' + r.id, type: 'Validation', title: 'Valider la campagne consolidée « ' + cc.lib + ' »', budget: bud2, prof: cc.prof, due: addDays(TODAY, 5), st: pend2 ? 'À faire' : 'Terminée', need: 'Validation', who: r.validator, step: 'Validation · ' + r.st.toLowerCase(), dl: 'Validation d’un budget', open: function () { show('taches'); cvOpenDecision(r.id); } });
     });
+    PTECH.forEach(function (x) {
+      if (x.st !== 'En attente') return;
+      add({ id: 'ptv-' + x.id, type: 'Partenaire', title: 'Valider le compte de « ' + x.nom + ' » (' + x.org + ')', budget: '—', prof: 'Entité publique', due: addDays(f2i(x.on), DL['Validation d’un compte partenaire'].days), st: 'À faire', need: 'Administrer', who: 'Super Administrateur', step: 'Compte créé depuis le portail · en attente', dl: 'Validation d’un compte partenaire', open: function () { PTSEL = x.id; PTF = 'En attente'; show('ptech'); ptechRender(); } });
+    });
     if (ARB.length) add({ id: 'arb', type: 'Arbitrage', title: 'Finaliser l’arbitrage et le budget final', budget: 'BUD-2027-001 — Budget 2027 — Ministère de l’Éducation', prof: '__pub__', due: '2026-11-10', st: FINAL.status === 'En validation' ? 'Terminée' : 'À faire', need: 'Modification', who: 'Comité d’arbitrage', step: 'Arbitrage', dl: 'Validation d’un budget', open: function () { show('arb'); renderArb(); renderFinal(); } });
     groupsBy('ligne', 1).forEach(function (g) {
       var ratio = g.rev ? g.used / g.rev : 0;
@@ -21422,7 +21427,7 @@ var EXEC_REC = [
   }
   function visibleTasks() { return buildTasks().filter(function (t) { return accProfiles().indexOf(t.prof) >= 0; }); }
   function lateTasks() { return buildTasks().filter(function (t) { return t.late > 0; }); }
-  function taskAllowed(t) { return !!roleRights()[t.need]; }
+  function taskAllowed(t) { if (t.need === 'Administrer') return ACC === 'admin'; return !!roleRights()[t.need]; }
 
   function renderTasks() {
     var all = visibleTasks();
@@ -24510,7 +24515,7 @@ var EXEC_REC = [
     });
     /* Alertes */
     var al = [];
-    dpLines().forEach(function (z) { var s = dpStat(z.key), r = s.ouv ? s.e / s.ouv : 0; if (s.dispo < 0) al.push({ k: 'ko', b: 'Dépassement', m: z.l.c + ' — ' + (z.l.lib || z.l.l) + ' : crédit dépassé de ' + fmt(-s.dispo) + ' MGA' }); else if (r >= 0.9) al.push({ k: 'warn', b: 'Alerte seuil', m: z.l.c + ' — ' + (z.l.lib || z.l.l) + ' engagée à ' + pctf(r) }); });
+    var a1 = ALR.filter(function (x) { return x.id === 'A1'; })[0] || { on: true, seuil: 100 }; dpLines().forEach(function (z) { var s = dpStat(z.key), r = s.ouv ? s.e / s.ouv : 0; if (a1.on && s.dispo < 0) al.push({ k: 'ko', b: 'Dépassement', m: z.l.c + ' — ' + (z.l.lib || z.l.l) + ' : crédit dépassé de ' + fmt(-s.dispo) + ' MGA' }); else if (a1.on && s.ouv && r * 100 > a1.seuil) al.push({ k: 'ko', b: 'Dépassement', m: z.l.c + ' — ' + (z.l.lib || z.l.l) + ' : engagée à ' + pctf(r) + ' (seuil de la règle A1 : ' + a1.seuil + ' %)' }); else if (r >= Math.min(0.9, a1.seuil / 100)) al.push({ k: 'warn', b: 'Alerte seuil', m: z.l.c + ' — ' + (z.l.lib || z.l.l) + ' engagée à ' + pctf(r) }); });
     docs.filter(function (d) { return d.rejet; }).forEach(function (d) { al.push({ k: 'ko', b: 'Rejet', m: d.id + ' (' + d.tiers + ') : ' + d.rejet.toLowerCase() }); });
     if (a.solde < 0) al.push({ k: 'ko', b: 'Trésorerie', m: 'Le compte spécial est insuffisant : ' + fmt(-a.solde) + ' MGA à reconstituer' }); else if (a.solde < a.plaf * DFS.seuil / 100) al.push({ k: 'warn', b: 'Trésorerie', m: 'Solde du compte spécial bas (' + fmt(a.solde) + ' MGA) : préparez une reconstitution' });
     CDF.items.filter(function (x) { return x.st === 'Rejetée'; }).forEach(function (x) { al.push({ k: 'warn', b: 'Bailleur', m: x.id + ' rejetée : ' + x.motif }); });

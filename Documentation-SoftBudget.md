@@ -51,7 +51,7 @@ Un clic sur le titre d'un groupe du menu l'ouvre ou le referme. L'entrée active
 - *Budget validé (PTBA)* : total du PTBA de l'exercice (écran Plans annuels › PTBA).
 - *Engagé / Payé* : engagements et paiements saisis ou récupérés dans Exécution et Compte administratif.
 - *Solde du compte spécial* : avance reçue (Cadre du projet › Avance et paiement direct) moins les paiements faits sur ce compte.
-- *Alertes* : règles définies dans Analyses › Alertes et Paramètres › Alertes et dépassements.
+- *Alertes* : dépassement et seuil de consommation des lignes du PTBA (règle A1 de Paramètres › Alertes et dépassements), rejets de dossiers, solde bas du compte spécial, rejets du bailleur, solde négatif prévu au plan de décaissement, lignes du PTBA sans marché au PPM, et règles d'Analyses › Alertes.
 - *Tâches et échéances* : écran Tâches.
 Les chiffres sont calculés avec les mêmes données que les écrans de détail : ils concordent.
 
@@ -71,7 +71,7 @@ Les chiffres sont calculés avec les mêmes données que les écrans de détail 
 **D'où viennent les informations.** Des règles de *Paramètres › Notifications* et *Échéances*, des droits de *Groupes de rôles* et *Utilisateurs et droits*, et de l'état réel des dossiers (campagnes à valider, engagements à viser…).
 
 **Boutons (quatre onglets).**
-- **Mes tâches** : les actions attendues de moi ; un bouton sur chaque ligne ouvre le dossier concerné.
+- **Mes tâches** : les actions attendues de moi ; un bouton sur chaque ligne ouvre le dossier concerné. Parmi elles, **« Valider le compte de … »** (type *Partenaire*) : une tâche est créée pour chaque compte partenaire technique en attente (échéance : 3 jours après la demande) ; elle est réservée au **Super Administrateur** (les autres rôles voient « Droit requis ») ; le bouton **Ouvrir** mène à Paramètres › Partenaires techniques avec la demande sélectionnée, et la tâche disparaît dès que le compte est validé ou rejeté.
 - **Notifications** : messages reçus.
 - **Retards et escalades** : ce qui a dépassé son délai et vers qui cela remonte.
 - **Droit requis** : explique pourquoi une action n'est pas accessible (droit manquant).
@@ -98,7 +98,7 @@ Ce groupe contient les **référentiels** : ils ne changent presque jamais en co
 
 ### 3.3 Taux de change
 - **Sert à** : convertir les montants en devises des accords vers l'ariary (MGA).
-- **Alimente** : tous les montants affichés en MGA qui proviennent d'un accord en devise.
+- **Alimente** (vérifié dans la maquette) : la conversion en MGA des engagements et paiements en devise (avec l'écart de change par rapport à l'engagement), le seuil de paiement direct exprimé en UC, la valeur du solde du compte spécial en USD, et la réévaluation de clôture dans Analyses.
 - **Affiché** : Devise · Date d'effet · MGA pour 1 unité · Statut.
 - **Boutons** : **+ Nouveau taux** (devise, date d'effet, valeur) · **Convertir un montant** (calculette : on saisit un montant et une devise, l'écran affiche la valeur en MGA au taux en vigueur).
 
@@ -326,7 +326,7 @@ Cette partie est le **circuit de la dépense**. Elle alimente l'Exécution, les 
 | Pluriannuel | Cumul depuis le début du projet, exercice par exercice (l'état se choisit dans le filtre) | Exercices entre eux ; PAD |
 | Alertes | Règles de surveillance : quoi, par rapport à quel plan, à partir de quel écart | Seuils ↔ écarts constatés |
 
-**Bouton propre à Alertes** : **+ Nouvelle règle** (choisir l'élément surveillé, le plan de référence et le seuil d'écart). Les alertes déclenchées remontent au Tableau de bord et aux Tâches.
+**Bouton propre à Alertes** : **+ Nouvelle règle** (choisir l'élément surveillé, le plan de référence et le seuil d'écart). Les alertes déclenchées remontent au Tableau de bord (pas dans Tâches pour ce profil).
 
 ---
 
@@ -373,7 +373,7 @@ Cette partie est le **circuit de la dépense**. Elle alimente l'Exécution, les 
 
 ### 9.7 Alertes et dépassements
 - **Sert à** : décider de la réaction quand un seuil est dépassé : informer, notifier, escalader ou **bloquer**.
-- **Alimente** : le comportement des écrans de saisie (blocage d'un engagement dépassant le crédit) et les alertes du Tableau de bord.
+- **Alimente** : les règles de cet écran (A1 « Dépassement d'une ligne du PTBA », A2 « Engagement supérieur au crédit disponible », etc.). **Vérifié** : la règle A1 pilote l'alerte « Dépassement » du Tableau de bord (désactivée, elle n'alerte plus ; le seuil modifié change le déclenchement) ; l'alerte « Alerte seuil » apparaît dès 90 % de consommation d'une ligne. Les alertes ne créent **pas** de tâche dans Tâches pour le profil Entité publique (seulement pour le profil Entreprise). Les autres règles (retards, avances…) sont des règles de paramétrage dont le déclenchement n'est pas toutes simulé.
 - **Affiché** : Situation · Seuil · Réaction · Destinataires · Active.
 - **Bouton** : **Destinataires** (choisir qui est prévenu).
 
@@ -426,6 +426,8 @@ Le mode se choisit dans **Paramètres › Général**.
 | Ajout de lignes | **+ Ajouter une ligne** actif ; import CSV possible ; modification/suppression par ligne sélectionnée | Plan **verrouillé par défaut** ; bouton Déverrouiller ; ajout actif d'emblée si le plan est vide |
 | Verrouillage du budget | « En saisie » puis « Verrouillé » (aucune validation) | Circuit de validation et approbation du bailleur |
 | Révision | Verrouillage direct de la révision | Soumission au circuit de validation |
+| Tâches | Pas de tâche de validation de budget | Tâches de contrôle et d'approbation selon le circuit ; tâche de validation des comptes partenaires |
+| Verrou des plans | Aucun (saisie libre) | Verrou PTBA et PTA seulement ; PPM et plan de décaissement sans verrou |
 
 En mode Simple, un exercice sans donnée affiche : « Pas de collecte. Ajoutez directement les lignes du plan avec « + Ajouter une ligne », puis cliquez sur une ligne pour la modifier ou la supprimer. » Les exercices proposés vont de 2024 à 2030.
 
@@ -446,4 +448,4 @@ En mode Simple, un exercice sans donnée affiche : « Pas de collecte. Ajoutez d
 - Données simulées ; modifications perdues au rechargement.
 - Les groupes « États financiers prévisionnels » et « Trésorerie » n'ont pas d'entrées détaillées dans ce profil.
 - Le verrouillage des plans s'applique au PTBA et au PTA ; PPM et plan de décaissement n'ont pas de verrou.
-- **Fiabilité de ce guide.** Ont été vérifiés dans la maquette : le menu, les titres, sous-titres, colonnes et boutons de chaque écran ; le détail du PTBA/PTA, des révisions, des filtres, du portail Partenaire technique. Les rubriques **« D'où viennent les informations »** et **« Alimente »** décrivent la logique de la maquette telle que ses écrans et leurs sous-titres l'indiquent ; certains liens (par exemple *Taux de change → montants des accords*, *Alertes → Tableau de bord*) sont **déduits de la logique des écrans** et n'ont pas été rejoués un à un. De même, l'effet précis de certains boutons secondaires (Relancer, Retourner, Décider, Synchroniser, Ouvrir…) est déduit de leur libellé.
+- **Fiabilité de ce guide.** Ont été vérifiés dans la maquette : le menu, les titres, sous-titres, colonnes et boutons de chaque écran ; le détail du PTBA/PTA, des révisions, des filtres, du portail Partenaire technique. Ont aussi été vérifiés dans le code : *Taux de change → conversions des engagements et paiements*, *Alertes (règle A1) → Tableau de bord*, *comptes partenaires → tâche de validation*. Les autres rubriques **« D'où viennent les informations »** et **« Alimente »** décrivent la logique de la maquette telle que ses écrans et leurs sous-titres l'indiquent et sont **déduites de la logique des écrans** (non rejouées une à une). De même, l'effet précis de certains boutons secondaires (Relancer, Retourner, Décider, Synchroniser, Ouvrir…) est déduit de leur libellé.
