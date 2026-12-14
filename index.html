@@ -12594,7 +12594,16 @@ function fmAxes() {
     return DIRECTS[ex];
   }
   function dirCampOf(r) { var k = Object.keys(DIRECTS).filter(function (e) { return DIRECTS[e].camp.code === r.camp; })[0]; return k ? DIRECTS[k].camp : undefined; }
-  function dirPerim() { return directLot(PLAN_EX).camp.perims[0]; }
+  var EDPR = null, EDPN = null, PLOCK = {};
+  function dirPerim() {
+    if (directMode() || !EDPR) return directLot(PLAN_EX).camp.perims[0];
+    var c = cvCamp(EDPR), ps = c ? c.perims : [], p = ps.filter(function (x) { return x.p === EDPN; })[0] || ps[0];
+    if (p && !p.lines) p.lines = perimLines(p).slice();
+    return p;
+  }
+  /* Plan issu de l'élaboration (profil Entité publique, mode Avancé) : verrouillé par défaut s'il contient des données, ouvert à l'ajout s'il est vide */
+  function bvAdvEd() { return activeCode() === 'prj' && !directMode(); }
+  function bvLocked(r) { if (PLOCK[r.id] === undefined) PLOCK[r.id] = bvData(r).lines.length > 0; return PLOCK[r.id]; }
   function dirFind(c) { return dirPerim().lines.filter(function (x) { return x.c === c; })[0]; }  function dirConfirm(title, msg, okLbl, cb) {
     var f = cvEl('div'); f.appendChild(cvEl('p', null, msg)); var ft = cvEl('div', 'form-foot'); ft.style.cssText = 'margin-top:14px;padding-top:12px'; var bc = cvEl('button', 'btn', 'Annuler'), bo = cvEl('button', 'btn primary', okLbl); bc.type = bo.type = 'button'; ft.appendChild(bc); ft.appendChild(bo); f.appendChild(ft);
     bc.addEventListener('click', guModalClose); bo.addEventListener('click', function () { guModalClose(); cb(); }); guModal(title, f, 460);
@@ -12975,10 +12984,15 @@ function fmAxes() {
       cvAsk({ title: 'Clôturer le PTBA', ok: 'Clôturer', required: false, placeholder: 'Commentaire de clôture' }, function (com) {
         pt.st = 'Clôturé'; pt.hist.unshift({ t: 'PTBA clôturé' + (com ? ' — ' + com : ''), by: ME, on: nowStr() }); bvAfter(r, 'PTBA clôturé : il est verrouillé.'); });
     }
+    var advEd = bvAdvEd(), lk = locked || (advEd && bvLocked(r)); if (advEd) { EDPR = r; EDPN = bvSel ? bvSel.perim : null; }
     var act = [], exp = [{ l: 'Exporter en Excel', on: true, fn: function () { bvExportXlsx(r); } }, { l: 'Exporter en PDF', on: true, fn: function () { bvExportPdf(r); } }];
     if (directMode()) {
       var dsel = bvSel ? dirFind(bvSel.c) : null;
       act.push({ h: 'Lignes du plan' }, { l: 'Importer depuis Excel (CSV)', on: !locked, fn: function () { dirImport(r); } }, { l: dsel ? 'Modifier la ligne ' + dsel.c : 'Modifier la ligne (cliquez d’abord sur une ligne)', on: !!dsel && !locked, fn: function () { dirLineOpen(r, dsel); } }, { l: dsel ? 'Supprimer la ligne ' + dsel.c : 'Supprimer la ligne (cliquez d’abord sur une ligne)', on: !!dsel && !locked, danger: true, fn: function () { dirLineDel(r, dsel); } });
+    }
+    if (advEd) {
+      var asel = bvSel ? dirFind(bvSel.c) : null;
+      act.push({ h: 'Lignes du plan' }, { l: asel ? 'Modifier la ligne ' + asel.c : 'Modifier la ligne (cliquez d’abord sur une ligne)', on: !!asel && !lk, fn: function () { dirLineOpen(r, asel); } }, { l: asel ? 'Supprimer la ligne ' + asel.c : 'Supprimer la ligne (cliquez d’abord sur une ligne)', on: !!asel && !lk, danger: true, fn: function () { dirLineDel(r, asel); } });
     }
     if (!isPta) {
       act.push({ h: 'Plans et bailleur' }, { l: 'Rattacher aux autres plans' + (bvLinkMissing(r) ? ' (' + bvLinkMissing(r) + ' à faire)' : ''), on: !locked && bvPlans(r).length > 0, fn: function () { bvLinkOpen(r); } },
@@ -12986,6 +13000,10 @@ function fmAxes() {
     }
     bar.appendChild(tbMenu('Exporter', exp));
     if (act.length) bar.appendChild(tbMenu('Actions', act));
+    if (advEd) {
+      var lb = cvEl('button', 'btn', lk ? '🔒 Déverrouiller' : '🔓 Verrouiller'); lb.type = 'button'; lb.disabled = locked; lb.title = lk ? 'Plan issu de l’élaboration, verrouillé par défaut : déverrouillez-le pour le modifier.' : 'Verrouiller de nouveau le plan.'; lb.addEventListener('click', function () { PLOCK[r.id] = !lk; bvAfter(r, lk ? 'Plan déverrouillé : vous pouvez ajouter, modifier ou supprimer des lignes.' : 'Plan verrouillé.'); }); bar.appendChild(lb);
+      var ad = cvEl('button', 'btn primary', '+ Ajouter une ligne'); ad.type = 'button'; ad.disabled = lk; if (lk) ad.title = 'Plan verrouillé : déverrouillez-le pour ajouter une ligne.'; ad.addEventListener('click', function () { dirLineOpen(r, null); }); bar.appendChild(ad);
+    }
     if (directMode()) { var add = cvEl('button', 'btn primary', '+ Ajouter une ligne'); add.type = 'button'; add.disabled = locked; add.addEventListener('click', function () { dirLineOpen(r, null); }); bar.appendChild(add); }
     document.querySelectorAll('#v-ptba > .sb-fp-head .bv-bar').forEach(function (x) { x.remove(); });
     root.appendChild(bar); bvBarMove();
@@ -12999,6 +13017,7 @@ function fmAxes() {
     root.innerHTML = '';
     var mg = cvEl('div', 'callout', ''); mg.id = 'bv-msg'; mg.hidden = true; mg.style.marginBottom = '12px'; root.appendChild(mg);
     bvBar(root, r);
+    if (bvAdvEd() && bvLocked(r)) { var lc = cvEl('div', 'callout', '🔒 Plan issu de l’élaboration : verrouillé par défaut. Cliquez sur « Déverrouiller » pour le modifier.'); lc.style.marginBottom = '12px'; root.appendChild(lc); }
     var k = cvEl('div', 'co-kpis'); k.style.gridTemplateColumns = 'repeat(4, minmax(0, 1fr))';
     k.appendChild(cvKpi('Configuration', pa ? pa.lib : '—'));
     k.appendChild(cvKpi('Exercice · version', d.c.ex + ' · V' + bvVers(r).length));
@@ -13011,7 +13030,7 @@ function fmAxes() {
     var sc = cvEl('div', 'scroll'), tb = cvEl('table'); tb.style.minWidth = (m.head.length * 90) + 'px';
     tb.innerHTML = '<thead><tr>' + m.head.map(function (h, i) { return '<th' + (i >= m.numFrom ? ' class="num"' : '') + '>' + escH(h) + '</th>'; }).join('') + '</tr></thead>';
     var tbd = cvEl('tbody');
-    if (!m.rows.length) { var t0 = cvEl('tr'); var c0 = cell(t0, directMode() ? 'Mode Simple : pas de collecte. Ajoutez directement les lignes du plan avec « + Ajouter une ligne », puis cliquez sur une ligne pour la modifier ou la supprimer.' : 'Aucune ligne détaillée pour ce budget.'); c0.colSpan = m.head.length; c0.style.textAlign = 'left'; tbd.appendChild(t0); }
+    if (!m.rows.length) { var t0 = cvEl('tr'); var c0 = cell(t0, directMode() ? 'Mode Simple : pas de collecte. Ajoutez directement les lignes du plan avec « + Ajouter une ligne », puis cliquez sur une ligne pour la modifier ou la supprimer.' : (bvAdvEd() ? 'Aucune donnée issue de l’élaboration : ajoutez directement les lignes du plan avec « + Ajouter une ligne ».' : 'Aucune ligne détaillée pour ce budget.')); c0.colSpan = m.head.length; c0.style.textAlign = 'left'; tbd.appendChild(t0); }
     m.rows.forEach(function (rw) {
       var tr = cvEl('tr'); if (rw.k) tr.style.fontWeight = '600'; if (rw.k === 'ind') tr.style.background = 'var(--surface-2, #F1F5F9)';
       rw.c.forEach(function (v, i) { cell(tr, typeof v === 'number' ? (v ? fmt(v) : '—') : (v === '' || v == null ? '—' : v), i >= m.numFrom ? 'num' : (i === 1 ? 'name' : '')); });
