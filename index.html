@@ -2237,6 +2237,7 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
           <button data-go="bkdec" title="Plan de trésorerie prévisionnel">Plan de trésorerie</button>
                                         <button data-go="sites" title="Sites : centres de saisie du projet" style="display:none">Sites</button>
                                         <button data-go="ptech" title="Partenaires techniques : comptes à valider et contributeurs des campagnes" style="display:none">Partenaires techniques</button>
+                                        <button data-go="unites" title="Unités de mesure proposées dans les listes déroulantes" style="display:none">Unités</button>
           <button data-go="orga" title="Organisation : directions, services et centres de responsabilité" style="display:none">Organisation</button>
           <button data-go="roles" title="Groupes de rôles" style="display:none">Groupes de rôles</button>
           <button data-go="echeanc" title="Échéances" style="display:none">Échéances</button>
@@ -5571,7 +5572,7 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
           <div class="body">
             <div class="fgrid">
               <div class="full"><label for="ri-lib">Indicateur <em>*</em></label><input id="ri-lib" class="field" type="text" placeholder="Ex. Centres équipés de kits hybrides"></div>
-              <div><label for="ri-unit">Unité <em>*</em></label><input id="ri-unit" class="field" type="text" placeholder="Ex. centre, personne, km"></div>
+              <div><label for="ri-unit">Unité <em>*</em></label><select id="ri-unit" class="field"></select></div>
               <div><label for="ri-base">Valeur de départ</label><input id="ri-base" class="field" type="text" inputmode="decimal"></div>
               <div><label for="ri-cible">Cible de fin de projet <em>*</em></label><input id="ri-cible" class="field" type="text" inputmode="decimal"></div>
               <div><label for="ri-fin">Échéance de la cible (année) <em>*</em></label><select id="ri-fin" class="field"><option>2026</option><option>2027</option><option selected>2028</option><option>2029</option><option>2030</option><option>2031</option><option>2032</option></select></div>
@@ -5675,7 +5676,7 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
             <div data-n="1" hidden><label for="revpl-nd1">Début du travail</label><input id="revpl-nd1" class="field" type="date"></div>
             <div data-n="1" hidden><label for="revpl-nd2">Fin du travail</label><input id="revpl-nd2" class="field" type="date"></div>
             <div data-n="1" hidden><label for="revpl-nv">Volume prévu</label><input id="revpl-nv" class="field" type="text" inputmode="decimal"></div>
-            <div data-n="1" hidden><label for="revpl-nu">Unité</label><input id="revpl-nu" class="field" type="text" placeholder="Ex. salle"></div>
+            <div data-n="1" hidden><label for="revpl-nu">Unité</label><select id="revpl-nu" class="field"></select></div>
             <div id="revpl-cdw"><label for="revpl-cd">Nouvelle date de signature</label><input id="revpl-cd" class="field" type="date"></div>
           </div>
           <div class="err" id="revpl-cerr"></div>
@@ -5871,7 +5872,16 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
         <div class="panel" id="site-rep" hidden><h2><span id="site-rep-title">Répartir la ligne</span></h2><div class="body" id="site-rep-body"></div></div>
       </section>
 
+      <!-- ===== Paramètres : unités de mesure ===== -->
+      <section class="view" id="v-unites">
+        <div class="head"><div><h1>Unités</h1><p>Les unités de mesure proposées dans les listes déroulantes : quantité des lignes du PTBA, indicateurs, travaux du PTA.</p></div>
+          <div class="actions"><button class="btn primary" id="un-new">+ Nouvelle unité</button></div></div>
+        <div class="callout" id="un-msg" hidden style="margin-bottom:12px"></div>
+        <div id="un-body"></div>
+      </section>
+
       <!-- ===== Paramètres : rôles ===== -->
+
       <section class="view" id="v-roles">
         <div class="head"><div><h1>Groupes de rôles</h1><p>Ce que chaque groupe de rôles du projet peut faire. Les groupes sont préparamétrés, y compris le rôle tenu dans le circuit du compte administratif (visa, ordonnancement, paiement).</p></div></div>
         <div id="ro-body"></div>
@@ -7023,7 +7033,7 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
 
 <script>
 (function () {
-  var views = ['cvu', 'ptech', 'bex', 'chn', 'typc', 'exe', 'taux', 'bailleurs', 'list', 'create', 'detail', 'dashboard', 'params', 'struct', 'saisie', 'valid', 'versions', 'real', 'corresp', 'engage', 'dispo', 'alertes', 'synth', 'ecarts', 'compare', 'parcours', 'camp', 'collecte', 'arb', 'ptba', 'revis', 'trev', 'prev', 'rapports', 'exports', 'droits', 'audit', 'taches', 'notifcfg', 'cloture', 'rclot', 'interfaces', 'appr', 'ctrl', 'ctpl', 'bud', 'vcmp', 'pluri', 'cash', 'bkacc', 'bkdec', 'bkrel', 'bkrap', 'bkdvr', 'cadm', 'dpeng', 'dpliq', 'dpord', 'dppay', 'dptab', 'dpclot', 'dprap', 'sx', 'ana', 'rep', 'revpl', 'plana', 'sites', 'usr', 'roles', 'alrt', 'trpos', 'cadint', 'pubcred', 'pubeng', 'publiq', 'pubord', 'pubpay', 'pubtab', 'pubclot', 'ppm', 'pad', 'avini', 'resu', 'avanc', 'inv', 'pdec', 'dfon', 'pubrect', 'pubdot', 'pubpep', 'pubrec', 'regime', 'circuits', 'sources', 'soon', 'envl', 'hypo', 'ccom', 'repc', 'fina', 'tres', 'etcr', 'etbi', 'etfl', 'etra', 'crea', 'orga', 'cadr', 'perso', 'cles', 'conso', 'scen', 'roll', 'ddir', 'clot'];
+  var views = ['cvu', 'unites', 'ptech', 'bex', 'chn', 'typc', 'exe', 'taux', 'bailleurs', 'list', 'create', 'detail', 'dashboard', 'params', 'struct', 'saisie', 'valid', 'versions', 'real', 'corresp', 'engage', 'dispo', 'alertes', 'synth', 'ecarts', 'compare', 'parcours', 'camp', 'collecte', 'arb', 'ptba', 'revis', 'trev', 'prev', 'rapports', 'exports', 'droits', 'audit', 'taches', 'notifcfg', 'cloture', 'rclot', 'interfaces', 'appr', 'ctrl', 'ctpl', 'bud', 'vcmp', 'pluri', 'cash', 'bkacc', 'bkdec', 'bkrel', 'bkrap', 'bkdvr', 'cadm', 'dpeng', 'dpliq', 'dpord', 'dppay', 'dptab', 'dpclot', 'dprap', 'sx', 'ana', 'rep', 'revpl', 'plana', 'sites', 'usr', 'roles', 'alrt', 'trpos', 'cadint', 'pubcred', 'pubeng', 'publiq', 'pubord', 'pubpay', 'pubtab', 'pubclot', 'ppm', 'pad', 'avini', 'resu', 'avanc', 'inv', 'pdec', 'dfon', 'pubrect', 'pubdot', 'pubpep', 'pubrec', 'regime', 'circuits', 'sources', 'soon', 'envl', 'hypo', 'ccom', 'repc', 'fina', 'tres', 'etcr', 'etbi', 'etfl', 'etra', 'crea', 'orga', 'cadr', 'perso', 'cles', 'conso', 'scen', 'roll', 'ddir', 'clot'];
   var titles = {
     list: ['Budgets', 'Paramétrage des budgets'],
     bud: ['Budgets', 'Budgets'],
@@ -7101,6 +7111,7 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
     inv: ['Élaboration', 'Budget d’investissement'],
     plana: ['Paramètres', 'Plan analytique'],
     sites: ['Paramètres', 'Sites'],
+    unites: ['Paramètres', 'Unités'],
     ptech: ['Paramètres', 'Partenaires techniques'],
     orga: ['Paramètres', 'Organisation'],
     cadr: ['Cadre de l’entreprise', 'Objectifs de l’exercice'],
@@ -7157,7 +7168,7 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
     'nav-etats': ['etcr', 'etbi', 'etfl', 'etra'],
     'nav-treso': ['bkacc', 'bkdec', 'dfon', 'bkrel', 'bkrap'],
     'nav-rapports': ['chn', 'ansit', 'anfin', 'aneng', 'anrea', 'andec', 'anphy', 'anfp', 'anplu', 'anale', 'anver', 'synth', 'ecarts', 'dispo', 'alertes', 'prev', 'roll', 'ddir', 'bkdvr', 'cadm', 'cash', 'pluri', 'vcmp', 'compare', 'rapports', 'exports'],
-    'nav-params': ['params', 'usr', 'roles', 'echeanc', 'alrt', 'plana', 'sites', 'ptech', 'orga', 'regime', 'circuits', 'bailleurs', 'sources', 'taux', 'struct', 'corresp', 'parcours', 'trev', 'droits', 'audit', 'notifcfg', 'rclot', 'interfaces', 'ctrl', 'ctpl']
+    'nav-params': ['params', 'usr', 'roles', 'echeanc', 'alrt', 'plana', 'sites', 'unites', 'ptech', 'orga', 'regime', 'circuits', 'bailleurs', 'sources', 'taux', 'struct', 'corresp', 'parcours', 'trev', 'droits', 'audit', 'notifcfg', 'rclot', 'interfaces', 'ctrl', 'ctpl']
   };
   var GROUPBOX = { 'nav-pcadre': 'g-pcadre', 'nav-budgets': 'g-budgets', 'nav-plan': 'g-plan', 'nav-etats': 'g-etats', 'nav-cadm': 'g-cadm', 'nav-suivi': 'g-suivi', 'nav-treso': 'g-treso', 'nav-rapports': 'g-rapports', 'nav-params': 'g-params' };
   var MENU_OF = { create: 'list', detail: 'bud', saisie: 'bud', valid: 'arb' };
@@ -7207,6 +7218,7 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
     if (/^an(fin|eng|rea|dec|phy|fp|plu|ale|ver|sit)$/.test(name) && typeof anaRender === 'function') { ANA.kind = name.slice(2); ANA_F.ok = false; anaRender(); }
     if (name === 'plana' && typeof planaRender === 'function') planaRender();
     if (name === 'sites' && typeof sitesRender === 'function') sitesRender();
+    if (name === 'unites') unitesRender();
     if (name === 'ptech') ptechRender();
     if (name === 'orga' && typeof orgaRender === 'function') orgaRender();
     if (typeof persLink === 'function') persLink('2027');
@@ -10944,7 +10956,7 @@ function fmAxes() {
         function cellf(label, el) { var d = document.createElement('div'); var s = document.createElement('span'); s.className = 'env-l'; s.textContent = label; d.appendChild(s); d.appendChild(el); row.appendChild(d); }
         cellf('Indicateur', txt('Indicateur ' + (k + 1) + ' de ' + p, 'Ex. Salles de classe construites', it.lib || '', function (i) { it.lib = i.value; }));
         cellf('Cible chiffrée', txt('Cible de l’indicateur ' + (k + 1) + ' de ' + p, 'Ex. 20', it.cible != null ? String(it.cible) : '', function (i) { var v = parseFloat(i.value.replace(/\s/g, '').replace(',', '.')); it.cible = isNaN(v) ? null : v; }, true));
-        cellf('Unité', txt('Unité de l’indicateur ' + (k + 1) + ' de ' + p, 'Ex. salle', it.unit || '', function (i) { it.unit = i.value; }));
+        var us = unitSel(it.unit || ''); us.setAttribute('aria-label', 'Unité de l’indicateur ' + (k + 1) + ' de ' + p); us.disabled = !ck.checked; us.addEventListener('change', function () { it.unit = us.value; }); cellf('Unité', us);
         var rm = document.createElement('button'); rm.type = 'button'; rm.className = 'btn small'; rm.textContent = 'Retirer'; rm.disabled = !ck.checked; rm.setAttribute('aria-label', 'Retirer l’indicateur ' + (k + 1) + ' de ' + p);
         rm.addEventListener('click', function () { cmInds[p].splice(k, 1); cmEnvRender(); }); row.appendChild(rm);
         grid.appendChild(row);
@@ -11824,7 +11836,7 @@ function fmAxes() {
     var d2 = fld('Fin prévue *', cvEl('input', 'field'), g1); d2.type = 'date'; d2.value = w.d2 || '';
     var g2 = cvEl('div'); g2.style.cssText = 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px'; box.appendChild(g2);
     var vol = fld('Volume physique prévu sur l’exercice *', cvEl('input', 'field'), g2); vol.type = 'text'; vol.setAttribute('inputmode', 'decimal'); vol.value = w.vol != null ? w.vol : '';
-    var unit = fld('Unité *', cvEl('input', 'field'), g2); unit.type = 'text'; unit.value = w.unit || ''; unit.placeholder = 'étude, centre, élève…';
+    var unit = fld('Unité *', unitSel(w.unit || ''), g2);
     box.appendChild(cvEl('label', null, 'Indicateurs servis par ce travail'));
     var list = cvEl('div'); box.appendChild(list); var rows = [];
     (p.inds || []).forEach(function (i) {
@@ -11875,7 +11887,7 @@ function fmAxes() {
     var lib = fld('Indicateur *', cvEl('input', 'field')); lib.type = 'text'; lib.placeholder = 'Ex. Centres équipés de kits hybrides';
     var grid = cvEl('div'); grid.style.cssText = 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px'; box.appendChild(grid);
     function gf(label, el) { var d = cvEl('div'); d.appendChild(cvEl('label', null, label)); d.appendChild(el); grid.appendChild(d); return el; }
-    var unit = gf('Unité *', cvEl('input', 'field')); unit.type = 'text'; unit.placeholder = 'centre, élève…';
+    var unit = gf('Unité *', unitSel(''));
     var base = gf('Valeur de départ', cvEl('input', 'field')); base.type = 'text'; base.setAttribute('inputmode', 'decimal'); base.value = '0';
     box.appendChild(cvEl('div', 'hint', 'La cible de l’exercice n’est pas saisie ici : elle se calcule à partir de ce que chaque ligne de travail apporte à l’indicateur (bouton « Plan de travail » de la ligne).'));
     var err = cvEl('div', 'err'); box.appendChild(err);
@@ -12767,7 +12779,40 @@ function fmAxes() {
     auditAdd('Création', 'PTA ' + ex, 'PTA généré à partir du PTBA : ' + done + ' tâche(s) créée(s) ou complétée(s)', 'Entité publique');
     bvAfter(r, done ? 'PTA généré : ' + done + ' tâche(s) créée(s) ou complétée(s) à partir des lignes du PTBA' + (todo ? '. ' + todo + ' ligne(s) sans quantité n’ont pas d’indicateur : à compléter dans le PTA.' : '.') : 'Le PTA est déjà complet : aucune tâche à générer.' + (todo ? ' ' + todo + ' ligne(s) sans indicateur restent à compléter.' : ''));
   }
+  /* ---------- Unités de mesure : une seule liste, gérée dans Paramètres › Unités ---------- */
+  var UNITS = ['agent', 'commune', 'contrat', 'élève', 'enfant', 'enseignant', 'étude', 'formation', 'habitant', 'jour', 'km', 'kit', 'lot', 'marché', 'mission', 'mois-personne', 'ordinateur', 'personne', 'salle', 'session', 'unité', 'véhicule']; window.__UNITS = UNITS;
+  function unitFill(s, cur) { s.innerHTML = ''; var o = cvEl('option', null, '— Choisir une unité —'); o.value = ''; s.appendChild(o); var l = UNITS.slice(); if (cur && l.indexOf(cur) < 0) l.push(cur); l.forEach(function (u) { var p = cvEl('option', null, u); p.value = u; s.appendChild(p); }); s.value = cur || ''; }
+  function unitSel(cur) { var s = cvEl('select', 'field'); unitFill(s, cur); return s; }
+  function unitEach(fn) {
+    try { bvList().forEach(function (r) { var c = cvCamp(r); if (c && c.perims) c.perims.forEach(function (p) { perimLines(p).forEach(function (l) { fn(l, 'unit'); if (l.wk) fn(l.wk, 'unit'); }); (p.inds || []).forEach(function (i) { fn(i, 'unit'); }); }); }); } catch (e) { }
+    (RES.items || []).forEach(function (i) { fn(i, 'unit'); });
+  }
+  function unitUsage(u) { var n = 0; unitEach(function (o, k) { if (o[k] === u) n++; }); return n; }
+  function unitesForm(old) {
+    var f = cvEl('div'), i = cvEl('input', 'field'); i.type = 'text'; i.value = old || ''; i.placeholder = 'Ex. salle, kit, hectare'; f.appendChild(guField('Nom de l’unité', i, true));
+    var err = cvEl('div', 'err'); f.appendChild(err); var ft = cvEl('div', 'form-foot'); ft.style.cssText = 'margin-top:14px;padding-top:12px'; var bc = cvEl('button', 'btn', 'Annuler'), bo = cvEl('button', 'btn primary', old ? 'Renommer' : 'Ajouter'); bc.type = bo.type = 'button'; ft.appendChild(bc); ft.appendChild(bo); f.appendChild(ft);
+    bc.addEventListener('click', guModalClose);
+    bo.addEventListener('click', function () {
+      var v = i.value.trim().toLowerCase(); if (v.length < 1) { err.textContent = 'Indiquez le nom de l’unité.'; return; } if (UNITS.some(function (x) { return x.toLowerCase() === v && x !== old; })) { err.textContent = 'Cette unité existe déjà.'; return; }
+      if (old) { unitEach(function (o, k) { if (o[k] === old) o[k] = v; }); UNITS[UNITS.indexOf(old)] = v; auditAdd('Configuration', 'Unités', 'Unité renommée : ' + old + ' → ' + v); }
+      else { UNITS.push(v); auditAdd('Configuration', 'Unités', 'Unité ajoutée : ' + v); }
+      UNITS.sort(function (a, b) { return a.localeCompare(b, 'fr'); }); guModalClose(); bkMsg('un-msg', old ? 'Unité renommée, partout où elle est utilisée.' : 'Unité « ' + v + ' » ajoutée : elle apparaît dans toutes les listes.', 'ok'); unitesRender();
+    });
+    guModal(old ? 'Renommer l’unité « ' + old + ' »' : 'Nouvelle unité', f, 420);
+  }
+  function unitesRender() {
+    var b = document.getElementById('un-body'); b.innerHTML = ''; document.getElementById('un-new').onclick = function () { unitesForm(null); };
+    var rows = UNITS.map(function (u) {
+      var n = unitUsage(u), a = cvEl('div'); a.style.cssText = 'display:flex;gap:6px'; var bm = cvEl('button', 'btn small', 'Renommer'), bd = cvEl('button', 'btn small gu-del', 'Supprimer'); bm.type = bd.type = 'button';
+      bm.addEventListener('click', function () { unitesForm(u); });
+      bd.disabled = n > 0; bd.title = n > 0 ? 'Utilisée ' + n + ' fois : renommez-la ou changez-la dans les lignes concernées.' : '';
+      bd.addEventListener('click', function () { dirConfirm('Supprimer l’unité', 'Supprimer « ' + u + ' » de la liste ?', 'Supprimer', function () { UNITS.splice(UNITS.indexOf(u), 1); auditAdd('Configuration', 'Unités', 'Unité supprimée : ' + u); bkMsg('un-msg', 'Unité « ' + u + ' » supprimée.', 'ok'); unitesRender(); }); });
+      a.appendChild(bm); a.appendChild(bd); return [u, n ? pl(n, 'utilisation') : 'Non utilisée', a];
+    });
+    b.appendChild(dpMini(['Unité', 'Utilisation', ''], rows, [], 'Aucune unité.'));
+  }
   function dirLineOpen(r, ln) {
+
 
     var P = dirPerim(), isNew = !ln, ix = ln && ln.wk && ln.wk.inds && ln.wk.inds[0] ? ln.wk.inds[0] : null;
     var W = { act: '', lib: ln ? (ln.lib || ln.l) : '', nat: ln ? (ln.nat || '') : '', dem: ln && ln.dem != null ? String(ln.dem).replace('.', ',') : '', d1: ln && ln.wk ? (ln.wk.d1 || '') : '', d2: ln && ln.wk ? (ln.wk.d2 || '') : '', ind: ix ? ix.id : '', iLib: '', iUnit: '', vol: ix ? String(ix.contrib).replace('.', ',') : '', sites: ln && ln.sites ? JSON.parse(JSON.stringify(ln.sites)) : null, spread: ln && ln.spread ? ln.spread.slice() : null };
@@ -12782,9 +12827,9 @@ function fmAxes() {
     var ns = cvEl('select', 'field'); ns.style.width = '100%'; var on0 = cvEl('option', null, '— Nature de dépense —'); on0.value = ''; ns.appendChild(on0); Object.keys(NATL).forEach(function (k) { var o = cvEl('option', null, k + ' — ' + NATL[k]); o.value = k; ns.appendChild(o); }); ns.value = W.nat; ns.addEventListener('change', function () { W.nat = ns.value; }); fld('Nature de la dépense', ns);
     var mi = cvEl('input', 'field'); mi.type = 'text'; mi.setAttribute('inputmode', 'decimal'); mi.value = W.dem; mi.style.width = '100%'; mi.placeholder = '0'; mi.addEventListener('input', function () { W.dem = mi.value; }); /* Détail du montant : mêmes données que la collecte (quantité × coût unitaire, référence, justification) */
     var X = { calc: ln ? (ln.q != null && ln.p != null) : true }, num = function (s) { var v = parseFloat(String(s).replace(/[\s\u00A0\u202F]/g, '').replace(',', '.')); return isNaN(v) ? 0 : v; };
-    var sgm = cvEl('div', 'segmented'), bq = cvEl('input', 'field'), bu = cvEl('input', 'field'), bp = cvEl('input', 'field'), mr = cvEl('input', 'field'), ta = cvEl('textarea', 'field');
+    var sgm = cvEl('div', 'segmented'), bq = cvEl('input', 'field'), bu = unitSel(ln && ln.unit ? ln.unit : ''), bp = cvEl('input', 'field'), mr = cvEl('input', 'field'), ta = cvEl('textarea', 'field');
     [bq, bu, bp, mr, ta].forEach(function (e) { e.style.width = '100%'; if (e.tagName === 'INPUT') e.type = 'text'; }); bq.setAttribute('inputmode', 'decimal'); bp.setAttribute('inputmode', 'numeric'); mr.setAttribute('inputmode', 'numeric');
-    bq.value = ln && ln.q != null ? String(ln.q).replace('.', ',') : ''; bu.value = ln && ln.unit ? ln.unit : ''; bp.value = ln && ln.p != null ? fmt(ln.p) : ''; mr.value = ln && ln.ref ? fmt(ln.ref) : ''; ta.value = ln && ln.just ? ln.just : ''; ta.rows = 2; bu.placeholder = 'Ex. salles, enseignants'; bq.placeholder = 'Ex. 12'; bp.placeholder = 'Ex. 3 200 000';
+    bq.value = ln && ln.q != null ? String(ln.q).replace('.', ',') : ''; bp.value = ln && ln.p != null ? fmt(ln.p) : ''; mr.value = ln && ln.ref ? fmt(ln.ref) : ''; ta.value = ln && ln.just ? ln.just : ''; ta.rows = 2; bq.placeholder = 'Ex. 12'; bp.placeholder = 'Ex. 3 200 000';
     var dq, du, dpp;
     function syncM() {
       sgm.querySelectorAll('button').forEach(function (b) { b.classList.toggle('active', (b.dataset.value === 'calc') === X.calc); });
@@ -12802,7 +12847,7 @@ function fmAxes() {
     bmo.addEventListener('click', function () { var tot = parseFloat(String(W.dem).replace(/[\s\u00A0]/g, '').replace(',', '.')); if (isNaN(tot) || tot <= 0) { err.textContent = 'Saisissez d’abord le montant annuel.'; return; } err.textContent = ''; monthsAsk(tot, W.spread || bvSpread(tot, { wk: { d1: W.d1, d2: W.d2 } }, PLAN_EX), 'Répartition mensuelle de la ligne', function (v) { W.spread = v; bmo.textContent = 'Répartition mensuelle définie'; }); });
     fld('Répartition dans l’année', bmo, true);
     var si = cvEl('select', 'field'); si.style.width = '100%'; var oi0 = cvEl('option', null, '— Aucun indicateur —'); oi0.value = ''; si.appendChild(oi0); (P.inds || []).forEach(function (x) { var o = cvEl('option', null, x.lib + ' (' + x.unit + ')'); o.value = x.id; si.appendChild(o); }); var on = cvEl('option', null, '+ Nouvel indicateur…'); on.value = 'new'; si.appendChild(on); si.value = W.ind;
-    var nw = cvEl('div', 'fgrid'); nw.hidden = true; var il = cvEl('input', 'field'); il.type = 'text'; il.placeholder = 'Libellé de l’indicateur'; il.style.width = '100%'; il.addEventListener('input', function () { W.iLib = il.value; }); var iu = cvEl('input', 'field'); iu.type = 'text'; iu.placeholder = 'Unité (ex. salles)'; iu.style.width = '100%'; iu.addEventListener('input', function () { W.iUnit = iu.value; });
+    var nw = cvEl('div', 'fgrid'); nw.hidden = true; var il = cvEl('input', 'field'); il.type = 'text'; il.placeholder = 'Libellé de l’indicateur'; il.style.width = '100%'; il.addEventListener('input', function () { W.iLib = il.value; }); var iu = unitSel(''); iu.style.width = '100%'; iu.addEventListener('change', function () { W.iUnit = iu.value; });
     var d3 = cvEl('div'); d3.appendChild(il); nw.appendChild(d3); var d4 = cvEl('div'); d4.appendChild(iu); nw.appendChild(d4);
     var vo = cvEl('input', 'field'); vo.type = 'text'; vo.setAttribute('inputmode', 'decimal'); vo.value = W.vol; vo.style.width = '100%'; vo.addEventListener('input', function () { W.vol = vo.value; });
     si.addEventListener('change', function () { W.ind = si.value; nw.hidden = si.value !== 'new'; vv.hidden = !si.value; });
@@ -15842,7 +15887,7 @@ var EXEC_REC = [
       list.forEach(function (e) { var b = document.querySelector('.sub button[data-go="' + e[0] + '"]'); if (!b) return; sub.appendChild(b); if (e[1]) navSetBtn(b, e[1], e[2]); });
     }
     put('g-pcadre', [['bailleurs'], ['sources'], ['taux'], ['pad', 'Plan de financement (PAD)', 'Plan de financement du projet (PAD)'], ['avini','Avance et paiement direct', 'Avance initiale, compte spécial et paiement direct du bailleur'], ['resu'], ['list', 'Cadre budgétaire', 'Cadre budgétaire : nature, devise, périodicité, structure et circuit de validation']]);
-    put('g-params', [['sites', 'Sites', 'Sites : centres de saisie du projet'], ['ptech', 'Partenaires techniques', 'Partenaires techniques : comptes à valider et contributeurs des campagnes'], ['roles', 'Groupes de rôles', 'Groupes de rôles'], ['usr', 'Utilisateurs et droits', 'Utilisateurs et droits'], ['notifcfg', 'Notifications', 'Notifications'], ['echeanc', 'Échéances', 'Échéances'], ['alrt', 'Alertes et dépassements', 'Alertes et dépassements']]);
+    put('g-params', [['sites', 'Sites', 'Sites : centres de saisie du projet'], ['ptech', 'Partenaires techniques', 'Partenaires techniques : comptes à valider et contributeurs des campagnes'], ['unites', 'Unités', 'Unités de mesure proposées dans les listes déroulantes'], ['roles', 'Groupes de rôles', 'Groupes de rôles'], ['usr', 'Utilisateurs et droits', 'Utilisateurs et droits'], ['notifcfg', 'Notifications', 'Notifications'], ['echeanc', 'Échéances', 'Échéances'], ['alrt', 'Alertes et dépassements', 'Alertes et dépassements']]);
     put('g-budgets', [['camp'], ['collecte'], ['arb', 'Validation'], ['bud']]);
     put('g-plan', [['ptba'], ['pta'], ['ppm', 'PPM — Besoins identifiés', 'Plan de passation des marchés : besoins identifiés dans le PTBA'], ['ppmk', 'PPM — Marchés du plan', 'Plan de passation des marchés : marchés planifiés'], ['pdec', 'Plan de décaissement', 'Plan de décaissement et de réapprovisionnement du compte spécial']]);
     if (revCA) put('g-cadm', [['dpeng'], ['dpliq'], ['dpord'], ['dppay'], ['dptab'], ['dpclot'], ['cadint']]);
@@ -15873,6 +15918,7 @@ var EXEC_REC = [
     { t: 'Financement', d: 'Bailleurs, sources de financement et taux de change', m: [['bailleurs', 'Bailleurs'], ['sources', 'Sources de financement'], ['taux', 'Taux de change']] },
     { t: 'Sites', d: 'Centres de saisie du projet : coordination et antennes', m: [['sites', 'Sites']] },
     { t: 'Partenaires techniques', d: 'Comptes créés depuis le portail de services, validation et rattachement aux périmètres des campagnes', m: [['ptech', 'Partenaires techniques']] },
+    { t: 'Unités', d: 'Unités de mesure proposées dans les listes déroulantes', m: [['unites', 'Unités']] },
     { t: 'Groupes de rôles', d: 'Actions autorisées par groupe de rôles, circuit du compte administratif compris', m: [['roles', 'Groupes de rôles']] },
     { t: 'Utilisateurs et droits', d: 'Utilisateurs, permissions et privilèges', m: [['usr', 'Gestion des utilisateurs']] },
     { t: 'Notifications', d: 'Événements notifiés et destinataires', m: [['notifcfg', 'Notifications']] },
@@ -17365,7 +17411,7 @@ var EXEC_REC = [
     resuEdit = i || null;
     var g = function (id) { return document.getElementById(id); }, acts = ppmActs();
     g('resu-form-title').textContent = i ? 'Modifier l’indicateur ' + i.id : 'Nouvel indicateur';
-    g('ri-lib').value = i ? i.lib : ''; g('ri-unit').value = i ? i.unit : ''; g('ri-base').value = i ? i.base : '0'; g('ri-cible').value = i ? i.final : ''; g('ri-fin').value = i ? i.finY : '2028';
+    g('ri-lib').value = i ? i.lib : ''; unitFill(g('ri-unit'), i ? i.unit : ''); g('ri-base').value = i ? i.base : '0'; g('ri-cible').value = i ? i.final : ''; g('ri-fin').value = i ? i.finY : '2028';
     g('ri-err').textContent = '';
     g('resu-form').hidden = false;
   }
@@ -19567,7 +19613,7 @@ var EXEC_REC = [
     { key: 'g-cadm', label: 'Compte administratif', kids: [['dpeng', 'Engagements', 'adm'], ['dpliq', 'Liquidations', 'adm'], ['dpord', 'Ordonnancement', 'adm'], ['dppay', 'Paiements', 'adm'], ['dptab', 'Tableau de restitution', 'adm'], ['dpclot', 'Clôture de l’exercice', 'adm'], ['cadint', 'Interface comptable', 'adm']] },
     { key: 'g-suivi', label: 'Exécution', kids: [['sxeng', 'Engagements', 'ecr'], ['sxliq', 'Liquidations', 'ecr'], ['sxpay', 'Paiements', 'ecr'], ['sxenc', 'Encaissements', 'ecr'], ['sxphy', 'Avancement physique', 'ecr']] },
     { key: 'g-rapports', label: 'Analyses', kids: [['anfin', 'Vue d’ensemble', 'ana'], ['aneng', 'Engagements et PPM', 'ana'], ['anrea', 'Réalisations et PTBA', 'ana'], ['andec', 'Décaissements et plan', 'ana'], ['anphy', 'Physique et PTA', 'ana'], ['anfp', 'Finances et physique', 'ana'], ['ansit', 'Par site', 'ana'], ['anplu', 'Pluriannuel', 'ana'], ['anale', 'Alertes', 'ana']] },
-    { key: 'g-params', label: 'Paramètres', kids: [['regime', 'Général', 'prm'], ['sites', 'Sites', 'prm'], ['ptech', 'Partenaires techniques', 'prm'], ['roles', 'Groupes de rôles', 'prm'], ['usr', 'Utilisateurs et droits', 'prm'], ['alrt', 'Alertes et dépassements', 'prm'], ['notifcfg', 'Notifications', 'prm']] }
+    { key: 'g-params', label: 'Paramètres', kids: [['regime', 'Général', 'prm'], ['sites', 'Sites', 'prm'], ['ptech', 'Partenaires techniques', 'prm'], ['unites', 'Unités', 'prm'], ['roles', 'Groupes de rôles', 'prm'], ['usr', 'Utilisateurs et droits', 'prm'], ['alrt', 'Alertes et dépassements', 'prm'], ['notifcfg', 'Notifications', 'prm']] }
   ];
   var GU_PRIV = [
     ['export', 'Exporter des données', 'Peut exporter les listes et les analyses en CSV, Excel et PDF', 2], ['toutes_sites', 'Tous les sites', 'Voit les écritures de tous les sites (sinon : son propre site)', 3],
@@ -25373,7 +25419,7 @@ var EXEC_REC = [
     function inds() { ni.innerHTML = '<option value="">Aucun</option>'; var pr = bvData(r).c.perims.filter(function (p) { return p.p === np.value; })[0] || {}; (pr.inds || []).forEach(function (i) { var o = cvEl('option', null, i.lib + ' (' + i.unit + ')'); o.value = i.id; ni.appendChild(o); }); }
     inds(); np.onchange = function () { inds(); revCodeFill(np.value, null); document.getElementById('revpl-nl').value = ''; revCodeChange(); };
     revCodeFill(np.value, ch ? ch.code : null); document.getElementById('revpl-nc').onchange = revCodeChange; document.getElementById('revpl-nl').value = ch ? ch.lib : ''; if (!ch) revCodeChange(); document.getElementById('revpl-nt').value = ch ? ch.task : '';
-    document.getElementById('revpl-nd1').value = ch ? ch.d1 : ''; document.getElementById('revpl-nd2').value = ch ? ch.d2 : ''; document.getElementById('revpl-nv').value = ch && ch.vol != null ? fmt(ch.vol) : ''; document.getElementById('revpl-nu').value = ch ? ch.unit : ''; if (ch) ni.value = ch.ind || '';
+    document.getElementById('revpl-nd1').value = ch ? ch.d1 : ''; document.getElementById('revpl-nd2').value = ch ? ch.d2 : ''; document.getElementById('revpl-nv').value = ch && ch.vol != null ? fmt(ch.vol) : ''; unitFill(document.getElementById('revpl-nu'), ch ? ch.unit : ''); if (ch) ni.value = ch.ind || '';
     document.getElementById('revpl-cn').value = ch ? fmt(ch.to) : (REVC.add ? fmt(REVC.add) : '');
   }
   function revChgSync() {
@@ -26631,6 +26677,7 @@ function pcRenderSaisie(){
   document.getElementById('pc-s-saved').textContent = ed ? (p.saved?('Brouillon enregistré à '+p.saved):'') : (p.st==='Clôturé'?'Contribution clôturée — lecture seule':(p.st==='Brouillon'&&p.inv?(PC.actor==='guest'?'Saisie envoyée pour validation — lecture seule':'Périmètre verrouillé : en cours de saisie ou de validation par '+p.inv.nom):'Contribution soumise — en attente de validation'));
   pcRecalcBud();
 }
+function pcUnitOpts(cur){ var l=(window.__UNITS||[]).slice(); if(cur&&l.indexOf(cur)<0) l.push(cur); return '<option value="">—</option>'+l.map(function(u){ return '<option'+(u===cur?' selected':'')+'>'+pcEsc(u)+'</option>'; }).join(''); }
 function pcNum(s){ var t=String(s==null?'':s).replace(/[\s ]/g,'').replace(',','.'); if(t==='') return ''; var n=parseFloat(t); return isNaN(n)?null:n; }
 function pcDec(n){ return (n===''||n==null)?'':String(n).replace('.',','); }
 function pcLTot(l){ return (Number(l.qte)||0)*(Number(l.pu)||0); }
@@ -26688,7 +26735,7 @@ function pcLigneRow(l,i,ed){
   var pjCell=(ed?'<label class="pc-btn sm" style="cursor:pointer" title="Joindre une pièce à cette ligne">＋ PJ<input type="file" hidden onchange="pcPjAdd('+i+',this)"></label>':'')+(pjn?' <span class="pc-cnt" title="'+pcEsc(l.pjs.join(', '))+'">'+pjn+'</span>'+(ed?' <button type="button" class="pc-btn sm" onclick="pcPjDel('+i+')" aria-label="Retirer la dernière pièce" title="Retirer la dernière pièce">✕</button>':''):(ed?'':'—'));
   return '<tr data-i="'+i+'"><td>'+libCell+'</td>'+
    '<td><select'+d+' onchange="pcSetL('+i+',\'cat\',this.value)" aria-label="Catégorie" style="min-width:150px">'+cats+'</select></td>'+
-   '<td><input type="text" value="'+pcEsc(l.unite)+'" placeholder="Ex. kit"'+d+' oninput="pcSetL('+i+',\'unite\',this.value)" style="min-width:90px" aria-label="Unité"></td>'+
+   '<td><select'+d+' onchange="pcSetL('+i+',\'unite\',this.value)" style="min-width:110px" aria-label="Unité">'+pcUnitOpts(l.unite)+'</select></td>'+
    '<td class="r"><input type="text" inputmode="decimal" value="'+pcDec(l.qte)+'"'+d+' oninput="pcSetL('+i+',\'qte\',this.value)" style="min-width:90px" aria-label="Quantité"></td>'+
    '<td class="r"><input type="text" inputmode="decimal" value="'+pcDec(l.pu)+'"'+d+' oninput="pcSetL('+i+',\'pu\',this.value)" style="min-width:130px" aria-label="Montant unitaire (virgule acceptée)"></td>'+
    '<td class="r" id="pc-lt-'+i+'"></td>'+

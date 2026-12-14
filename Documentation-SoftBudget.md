@@ -355,6 +355,13 @@ Cette partie est le **circuit de la dépense**. Elle alimente l'Exécution, les 
 - **Affiché** : onglets Tous · En attente · Validés · Rejetés · Suspendus (avec les effectifs) ; tableau Nom · Organisation · E-mail · Téléphone · Demande du · Statut · Périmètres rattachés · Traité par. Cliquer une ligne la sélectionne.
 - **Boutons** (sur la ligne sélectionnée ; grisés sinon) : **Valider** (principal, comptes en attente ; observation facultative) · **Actions ▾** : *Consulter* (fiche : coordonnées, périmètres de campagne rattachés, historique) · *Rejeter* (motif obligatoire, comptes en attente) · *Suspendre* (motif obligatoire ; indique combien de périmètres devront être réaffectés) · *Réactiver* (comptes suspendus).
 
+### 9.2 ter Unités
+
+- **Sert à** : gérer la liste unique des **unités de mesure** (salle, kit, enseignant, hectare…). Partout où une unité est demandée (ligne du PTBA, travail du PTA, indicateur, cadre de résultats, collecte des partenaires), elle se choisit dans une **liste déroulante** alimentée par cette liste.
+- **Tableau** : unité, nombre d'utilisations, actions.
+- **Boutons** : **+ Nouvelle unité** · **Renommer** (le nouveau nom est repris partout où l'unité est utilisée) · **Supprimer** (impossible tant que l'unité est utilisée ; l'infobulle indique le nombre d'utilisations).
+- Une unité déjà présente dans une donnée mais absente de la liste reste affichée dans la liste de cette donnée.
+
 ### 9.3 Groupes de rôles
 - **Sert à** : fixer ce que peut faire chaque groupe (préparamétré), y compris son **rôle dans le circuit du compte administratif** (visa, ordonnancement, paiement).
 - **Alimente** : les droits visibles dans Utilisateurs et droits, les boutons actifs ou grisés dans tous les écrans, les tâches proposées.
