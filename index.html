@@ -608,7 +608,7 @@
   .af .af-row > div { flex: 1 1 210px; min-width: 0; }
   .af .af-row > div:has(input[type=date]) { flex: 1 1 150px; }
   .af .af-row > div:has(> div > input[type=date]), .af .af-row > div:has(> div > div > input[type=date]) { flex: 2 1 320px; }
-  .af .af-row.af-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 26px; }
+  .af .af-row.af-2 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 16px; }
   .af-off { opacity: .38; pointer-events: none; }
   .af input.field[type=date], .af select.field { width: 100%; }
   .af .seg button { min-height: 28px; padding: 3px 12px; font-size: 13px; }
@@ -24512,7 +24512,7 @@ var EXEC_REC = [
       var defD = function () { var y = sx.value; if (sa) sa.value = dSom(y, 0); if (sb) sb.value = y === cadToday().slice(0, 4) ? cadToday() : dEom(y, 11); };
       var bnd = function () { var y = sx.value; [sa, sb, shz].forEach(function (x) { if (x) { x.min = y + '-01-01'; x.max = y + '-12-31'; } }); };
       if (pk) {
-        sa = cvEl('input', 'field'); sb = cvEl('input', 'field'); sa.type = sb.type = 'date'; var wdu = cvEl('div'); wdu.style.cssText = 'display:flex;gap:14px'; wdu.appendChild(guField('Du (début de la période)', sa, true)); wdu.appendChild(guField('Au (situation à cette date)', sb, true)); g.appendChild(wdu);
+        sa = cvEl('input', 'field'); sb = cvEl('input', 'field'); sa.type = sb.type = 'date'; var wdu = cvEl('div'); wdu.style.cssText = 'display:flex;gap:14px'; wdu.appendChild(guField('Du', sa, true)); wdu.appendChild(guField('Au', sb, true)); g.appendChild(wdu);
       }
       if (!pk && /^(eng|phy|fp)$/.test(kind)) { sb = cvEl('input', 'field'); sb.type = 'date'; wsb = cvEl('div'); wsb.style.cssText = 'display:flex;gap:14px'; wsb.appendChild(guField('Situation au (date)', sb, true)); g.appendChild(wsb); }
       if (/^(eng|rea|dec)$/.test(kind)) { shz = cvEl('input', 'field'); shz.type = 'date'; shz.value = F.hz && F.hz.slice(0, 4) === exv ? F.hz : ''; var hz = guField('Projeter jusqu’au', shz); if (wsb) wsb.appendChild(hz); else g.appendChild(hz); shz.title = 'Facultatif : date jusqu’à laquelle estimer la situation (vide : fin de l’exercice)'; }
@@ -24547,8 +24547,8 @@ var EXEC_REC = [
       };
       s.style.display = 'none'; s.parentNode.appendChild(box); MIR.push(rf); rf();
     }
-    [sx, sc, sp1, sp2, ssite, sper, sthr, ssit, srep, sniv].forEach(function (s) { if (s && s.parentNode) mirror(s, false); });
-    if (sview) mirror(sview, true);
+    /* Listes déroulantes conservées ; seuls les filtres sans effet sur l'affichage choisi sont grisés */
+    [sview, sx, sc].forEach(function (s) { if (s) s.addEventListener('change', function () { setTimeout(offDraw, 0); }); });
     /* Les filtres qui ne servent pas à l'affichage choisi sont grisés (leurs valeurs sont conservées) */
     function offDraw() {
       var v = sview.value, tab = v === 'tab', pj = v === 'proj';
@@ -24556,7 +24556,7 @@ var EXEC_REC = [
     }
     MIR.push(offDraw);
     /* Quatre blocs : ce qu'on veut voir, la période, le périmètre, la lecture des résultats */
-    var BL = [['Que voulez-vous voir ?', /^Affichage/, 1], ['Période et comparaison', /^(Exercice analysé|Du |Situation au \(|Premier exercice|Dernier exercice|Comparer avec|Projeter)/], ['Périmètre', /^(Cadre|Site|Périmètre)/], ['Lecture des résultats', /^(Écart|Situation à afficher|Répartition|Niveau)/, 1]], kids = Array.prototype.slice.call(g.children);
+    var BL = [['Que voulez-vous voir ?', /^Affichage/, 1], ['Période et comparaison', /^(Exercice analysé|Du\b|Au\b|Situation au \(|Premier exercice|Dernier exercice|Comparer avec|Projeter)/], ['Périmètre', /^(Cadre|Site|Périmètre)/], ['Lecture des résultats', /^(Écart|Situation à afficher|Répartition|Niveau)/, 1]], kids = Array.prototype.slice.call(g.children);
     BL.forEach(function (d) {
       var mine = kids.filter(function (k) { var l = k.querySelector('label'); return l && d[1].test(l.textContent.trim()); }); if (!mine.length) return;
       var bx = cvEl('div', d[2] ? 'af-blk wide' : 'af-blk'), row = cvEl('div', 'af-row'); bx.appendChild(cvEl('div', 'af-t', d[0])); if (d[2] && d[0] !== 'Que voulez-vous voir ?') row.classList.add('af-2');
