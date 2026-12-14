@@ -10851,7 +10851,7 @@ function fmAxes() {
   function prjObsAttach() { if (!prjObs) return; document.querySelectorAll('.view > .head > .actions').forEach(function (a) { prjObs.observe(a, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'style'] }); }); }
   /* ----- Entité publique : avant d'afficher les données, une fenêtre demande l'exercice (et le site pour l'exécution) ----- */
   var GATE = { par: '', ex: '', site: '', camp: false, ok: '', skip: false };
-  var GATE_K = { ptba: 'plan', pta: 'plan', ppm: 'plan', ppmk: 'plan', pdec: 'plan', revpl: 'plan', rep: 'plan', camp: 'camp', collecte: 'camp', arb: 'camp', bud: 'camp', dpeng: 'ca', dpliq: 'ca', dpord: 'ca', dppay: 'ca', dptab: 'ca', dpclot: 'ca', cadint: 'ca', sxeng: 'ex', sxliq: 'ex', sxpay: 'ex', sxenc: 'ex', sxphy: 'ex' };
+  var GATE_K = { ptba: 'plan', pta: 'plan', ppm: 'plan', ppmk: 'plan', pdec: 'plan', revpl: 'plan', rep: 'plan', camp: 'camp', collecte: 'camp', arb: 'camp', bud: 'camp' };
   function gateYears(k) { if (k === 'ca') return [CPB.ex]; var a = ['2025', '2026', '2027', '2028']; exYears().forEach(function (y) { if (a.indexOf(y) < 0) a.push(y); }); return a.sort(); }
   function gateCadres() { return PARAMS.filter(function (x) { return x.prof === 'Entité publique' && x.st === 'Actif'; }); }
   function gateCadreLbl(id) { var p = parById(id), t = p ? p.lib : id; return t.length > 32 ? t.slice(0, 30) + "…" : t; }
@@ -10925,17 +10925,13 @@ function fmAxes() {
   function tfBuild(t) {
     var hr = t.tHead.rows[0], n = hr.cells.length, anchor = t.closest('.card') || t.closest('.scroll') || t, bar = document.createElement('div'); bar.className = 'tf-bar'; bar.__t = t;
     var bf = document.createElement('button'); bf.type = 'button'; bf.className = 'btn'; bf.innerHTML = TF_FUN + '<span>Filtrer les colonnes</span>';
-    var bs = document.createElement('button'); bs.type = 'button'; bs.className = 'btn'; bs.innerHTML = TF_SRCH + '<span>Recherche avancée</span>';
-    var qi = document.createElement('input'); qi.type = 'search'; qi.className = 'field tf-q'; qi.placeholder = 'Rechercher dans toutes les colonnes'; qi.hidden = true; qi.setAttribute('aria-label', 'Recherche avancée');
-    bar.appendChild(bf); bar.appendChild(bs); bar.appendChild(qi); anchor.parentNode.insertBefore(bar, anchor);
+    bar.appendChild(bf); anchor.parentNode.insertBefore(bar, anchor);
     t.__tfc = []; var fr = null;
     bf.addEventListener('click', function () {
       if (fr) { fr.hidden = !fr.hidden; bf.classList.toggle('on', !fr.hidden); if (fr.hidden) { t.__tfc = []; fr.querySelectorAll('input').forEach(function (x) { x.value = ''; }); tfApply(t); } return; }
       fr = document.createElement('tr'); fr.className = 'tf-row'; for (var i = 0; i < n; i++) { (function (i) { var th = document.createElement('th'), inp = document.createElement('input'); inp.type = 'text'; inp.placeholder = 'Filtrer'; inp.setAttribute('aria-label', 'Filtrer ' + (hr.cells[i].textContent || 'la colonne').trim()); inp.addEventListener('input', function () { t.__tfc[i] = inp.value; tfApply(t); }); th.appendChild(inp); fr.appendChild(th); })(i); }
       t.tHead.appendChild(fr); bf.classList.add('on');
     });
-    bs.addEventListener('click', function () { qi.hidden = !qi.hidden; bs.classList.toggle('on', !qi.hidden); if (qi.hidden) { qi.value = ''; t.__tfq = ''; tfApply(t); } else qi.focus(); });
-    qi.addEventListener('input', function () { t.__tfq = qi.value; tfApply(t); });
     var dir = 0, cur = -1; Array.prototype.forEach.call(hr.cells, function (th, i) {
       if (!th.textContent.trim()) return; th.classList.add('tf-th'); var sp = document.createElement('span'); sp.className = 'tf-s'; sp.textContent = '⇅'; th.appendChild(sp);
       th.addEventListener('click', function () { dir = cur === i ? -dir : 1; cur = i; Array.prototype.forEach.call(hr.cells, function (c) { var s = c.querySelector('.tf-s'); if (s) s.textContent = '⇅'; }); sp.textContent = dir > 0 ? '▲' : '▼'; tfSort(t, i, dir); });
