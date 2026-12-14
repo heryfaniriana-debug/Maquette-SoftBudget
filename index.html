@@ -24965,13 +24965,16 @@ var EXEC_REC = [
       var nv = cvEl('div', 'rev-nav'), go = function (d) { REVT = tabs[stepIx + d][0]; revDetPaint(); };
       var bpv = cvEl('button', 'btn', '← Précédent'); bpv.type = 'button'; bpv.disabled = stepIx === 0; bpv.addEventListener('click', function () { go(-1); }); nv.appendChild(bpv);
       nv.appendChild(cvEl('span', 'rev-pos', 'Étape ' + (stepIx + 1) + ' sur ' + tabs.length));
-      var bnx = cvEl('button', 'btn primary', 'Suivant →'); bnx.type = 'button'; bnx.disabled = stepIx === tabs.length - 1; bnx.addEventListener('click', function () { go(1); }); nv.appendChild(bnx);
+      var last = stepIx === tabs.length - 1, bnx;
+      if (last && draft) { bnx = cvEl('button', 'btn primary', 'Soumettre'); bnx.type = 'button'; bnx.disabled = !rev.changes.length || !!(I && I.block); bnx.addEventListener('click', function () { rev.st = 'Soumise'; revStamp(rev, 'Soumise à la validation'); revDetPaint(); }); }
+      else { bnx = cvEl('button', 'btn primary', 'Suivant →'); bnx.type = 'button'; bnx.disabled = last; bnx.addEventListener('click', function () { go(1); }); }
+      nv.appendChild(bnx);
       body.appendChild(nv);
     }
     var ft = cvEl('div', 'form-foot'); ft.style.cssText = 'margin-top:4px;padding-top:12px';
     function btn(txt, cls, fn, dis) { var b = cvEl('button', 'btn' + (cls ? ' ' + cls : ''), txt); b.type = 'button'; b.disabled = !!dis; b.addEventListener('click', fn); ft.appendChild(b); return b; }
     btn('Fermer', '', function () { document.getElementById('revpl-det').hidden = true; revRender(); });
-    if (draft) { btn('Supprimer le brouillon', '', function () { REV.items = REV.items.filter(function (x) { return x !== rev; }); document.getElementById('revpl-det').hidden = true; revRender(); }); btn('Soumettre', 'primary', function () { rev.st = 'Soumise'; revStamp(rev, 'Soumise à la validation'); revDetPaint(); }, !rev.changes.length || (I && I.block)); }
+    if (draft) { btn('Supprimer le brouillon', '', function () { REV.items = REV.items.filter(function (x) { return x !== rev; }); document.getElementById('revpl-det').hidden = true; revRender(); }); if (activeCode() !== 'prj') btn('Soumettre', 'primary', function () { rev.st = 'Soumise'; revStamp(rev, 'Soumise à la validation'); revDetPaint(); }, !rev.changes.length || (I && I.block)); }
     if (rev.st === 'Soumise') { btn('Rejeter', '', function () { revReject(rev); }); btn('Valider', 'primary', function () { cvAsk({ title: 'Valider ' + rev.id, ok: 'Valider', required: false, placeholder: 'Observation de la direction' }, function (m) { rev.st = 'Validée'; revStamp(rev, 'Validée par la direction' + (m ? ' — ' + m : '')); revDetPaint(); }); }); }
     if (rev.st === 'Validée') { btn('Rejeter', '', function () { revReject(rev); }); btn('Préparer le dossier du bailleur', 'primary', function () { revDosOpen(rev); }); }
     if (rev.st === 'Envoyée au bailleur') { btn('Rejeter', '', function () { revReject(rev); }); btn('Dossier du bailleur', '', function () { revDosOpen(rev); }); btn('Correction demandée', '', function () { revCorr(rev); }); btn('Enregistrer l’approbation du bailleur', 'primary', function () { document.getElementById('revpl-aref').value = ''; document.getElementById('revpl-adoc').value = ''; document.getElementById('revpl-adate').value = cadToday(); document.getElementById('revpl-aerr').textContent = ''; document.getElementById('revpl-ano').hidden = false; }); }
