@@ -314,6 +314,8 @@ Cette partie est le **circuit de la dépense**. Elle alimente l'Exécution, les 
 
 **Filtre (commun).** Le bouton **Filtrer** ouvre une fenêtre : **Cadre budgétaire**, **Exercice**, **Comparer avec** (un autre exercice ; absent pour Alertes), **Affichage** (le tableau ou graphique à montrer). L'écran **n'affiche qu'un seul bloc à la fois**, choisi dans le filtre, pour éviter un chargement lent.
 
+**Filtres avancés (facultatifs, selon l'écran).** Sous « Affichage », la fenêtre propose : **Site** (Réalisations, Engagements) ; **Périmètre (composante)** (Vue d'ensemble, Réalisations, Physique, Finances et physique : limite l'analyse aux lignes du PTBA de ce périmètre) ; **Écart toléré (%)** (remplace pour cette analyse le seuil des règles d'alerte) ; **Situation à afficher** (Engagements, Réalisations, Décaissements : retards, conformes ou au-dessus du prévu — seul le tableau est filtré, pas les totaux). Le résumé en haut de l'écran rappelle les filtres actifs. Trois boutons en bas : **Réinitialiser** (efface les filtres avancés, la comparaison et la période), **Enregistrer cette vue** (donne un nom à la combinaison de filtres) et, en haut de la fenêtre, la liste **Vues enregistrées** qui réapplique une vue en un clic (les vues sont propres à chaque écran et perdues au rechargement).
+
 | Entrée | Question à laquelle l'écran répond | Compare |
 |---|---|---|
 | Vue d'ensemble | Du financement prévu aux encaissements, où en est l'exercice ? | Financement, PTBA, encaissements, engagements, paiements |

@@ -23972,7 +23972,7 @@ var EXEC_REC = [
   var DP_RENDER = { dpeng: dpEngRender, dpliq: dpLiqRender, dpord: dpOrdRender, dppay: dpPayRender };
   /* ----- Analyses du projet : écarts entre les plans et l'exécution, commentaires, décisions de glissement, alertes, pluriannuel et versions ----- */
   var ANA = { kind: 'fin', ex: null, com: {}, dec: [], ver: 0, rules: null, seq: 0 };
-  var ANA_F = { ok: false, ex: '', cmp: '', a: 0, b: null, p1: '', p2: '' }, ANA_P = null, ANA_MARK = 'Aujourd’hui', ANA_PK = { fin: 1, rea: 1, dec: 1 }, ANA_FK = { fin: 1, eng: 1, rea: 1, dec: 1, phy: 1, fp: 1, sit: 1, plu: 1, ale: 1, ver: 1 }, ANA_VW = null, ANA_NOCMP = { ale: 1, ver: 1, sit: 0 };
+  var ANA_F = { ok: false, ex: '', cmp: '', a: 0, b: null, p1: '', p2: '', site: '', perim: '', thr: '', sit: '' }, ANA_PERIM = '', ANA_SAVED = [], ANA_P = null, ANA_MARK = 'Aujourd’hui', ANA_PK = { fin: 1, rea: 1, dec: 1 }, ANA_FK = { fin: 1, eng: 1, rea: 1, dec: 1, phy: 1, fp: 1, sit: 1, plu: 1, ale: 1, ver: 1 }, ANA_VW = null, ANA_NOCMP = { ale: 1, ver: 1, sit: 0 };
   /* Chaque analyse propose plusieurs tableaux ou graphiques : le filtre choisit celui qui s'affiche, les autres ne sont pas construits à l'écran */
   var ANA_CUM = [['cum', 'Graphique : prévu et réalisé cumulés', /^Prévu et réalisé cumulés/]], ANA_GL = ['gl', 'Décisions de glissement', /^Décisions de glissement/];
   var ANA_VIEWS = {
@@ -24010,7 +24010,7 @@ var EXEC_REC = [
   function anaExs() { var o = []; bvList().forEach(function (r) { var e = cvCamp(r).ex; if (o.indexOf(e) < 0) o.push(e); }); return o; }
   function anaEx() { var l = anaExs(); if (ANA.ex && l.indexOf(ANA.ex) >= 0) return ANA.ex; return l.indexOf('2026') >= 0 ? '2026' : (l[0] || '2026'); }
   function anaLots(ex) { return bvList().filter(function (r) { return cvCamp(r).ex === ex; }); }
-  function anaLines(ex) { return dpLines().filter(function (z) { return cvCamp(z.r).ex === ex; }); }
+  function anaLines(ex) { return dpLines().filter(function (z) { return cvCamp(z.r).ex === ex && (!ANA_PERIM || z.perim === ANA_PERIM); }); }
   function anaCm(ex) { if (ANA_P && ANA_P.b != null) return ANA_P.b; return anaCm0(ex); }
   function anaCm0(ex) { var t = cadToday(), y = t.slice(0, 4); return y === ex ? +t.slice(5, 7) - 1 : (y > ex ? 11 : -1); }
   function anaSnap(z) { if (!ANA.ver) return null; var v = bvVers(z.r)[ANA.ver - 1]; return v ? v.snap[z.perim + '|' + z.l.c] : null; }
@@ -24072,6 +24072,7 @@ var EXEC_REC = [
     return R;
   }
   function anaThr(kind) {
+    if (ANA_F.ok && ANA_F.thr !== '' && !isNaN(+ANA_F.thr)) return +ANA_F.thr;
     var m = { eng: ['eng', 'ppm'], rea: ['liq', 'ptba'], dec: ['pay', 'pdcCs'], phy: ['phy', 'pta'] }[kind], r = m && anaRules().filter(function (q) { return q.real === m[0] && q.plan === m[1]; })[0];
     return r ? r.seuil : 15;
   }
@@ -24204,7 +24205,8 @@ var EXEC_REC = [
     else if (kind === 'fp') { head = ['Ligne', 'Dépensé', 'Réalisé physique', 'Attendu au vu des dépenses', 'Écart', 'Reste à réaliser', 'Situation', 'Commentaire', '']; num = [1, 2, 3, 4, 5]; }
     else if (kind === 'phy') { head = ['Travail', 'Cible annuelle', 'Cible à date', 'Réalisé', 'Écart', 'Taux', 'Situation', 'Commentaire', '']; num = [1, 2, 3, 4, 5]; }
     else { head = [kind === 'eng' ? 'Marché' : (kind === 'rea' ? 'Ligne du PTBA' : 'Étape'), kind === 'eng' ? 'Prévu au PPM' : (kind === 'rea' ? 'PTBA' : 'Prévu sur l’exercice'), 'Prévu à date', kind === 'eng' ? 'Engagé' : 'Réalisé', 'Écart', 'Taux', 'Situation', 'Commentaire', '']; num = [1, 2, 3, 4, 5]; }
-    trs = rows.map(function (x) {
+    var trows = rows.filter(function (x) { if (!ANA_F.ok || !ANA_F.sit || !/^(eng|rea|dec)$/.test(kind)) return true; var c = anaState(x, thr)[1]; return ANA_F.sit === 'retard' ? (c === 'b-ko' || c === 'b-warn') : (ANA_F.sit === 'conf' ? c === 'b-ok' : c === 'b-info'); });
+    trs = trows.map(function (x) {
       var st, u = x.unit, sb;
       if (kind === 'fp') {
         var tp = x.plan ? x.real / x.plan : 0, gp = tp - x.tf, att = Math.round(x.plan * x.tf); x.planTo = att; x.ecart = x.real - att;
@@ -24319,7 +24321,7 @@ var EXEC_REC = [
   function anaRender() {
     var fk = !!ANA_FK[ANA.kind], pk = !!ANA_PK[ANA.kind], ex = fk ? anaFEx() : anaEx(), K = ANA_K[ANA.kind], b = document.getElementById('ana-body'); if (!b) return; b.innerHTML = '';
     document.querySelector('#v-ana > .head h1').textContent = K[0]; document.querySelector('#v-ana > .head p').textContent = K[1] + (fk && ANA_F.ok ? ' — ' + anaFSum() : '');
-    document.getElementById('ana-new').style.display = ANA.kind === 'ale' ? '' : 'none'; ANA_SITE = (ANA.kind === 'rea' || ANA.kind === 'eng') ? (ANA.site || '') : ''; var asl = document.getElementById('ana-site'); asl.style.display = ANA.kind === 'rea' && !SITE_CTX ? '' : 'none'; if (ANA.kind === 'rea') { siteFill(asl, true); asl.value = ANA.site || ''; asl.onchange = function () { ANA.site = asl.value; anaRender(); }; }
+    document.getElementById('ana-new').style.display = ANA.kind === 'ale' ? '' : 'none'; if (fk && ANA_F.ok && !SITE_CTX && (ANA.kind === 'rea' || ANA.kind === 'eng')) ANA.site = ANA_F.site || ''; ANA_PERIM = fk && ANA_F.ok && /^(fin|rea|phy|fp)$/.test(ANA.kind) ? (ANA_F.perim || '') : ''; ANA_SITE = (ANA.kind === 'rea' || ANA.kind === 'eng') ? (ANA.site || '') : ''; var asl = document.getElementById('ana-site'); asl.style.display = ANA.kind === 'rea' && !SITE_CTX ? '' : 'none'; if (ANA.kind === 'rea') { siteFill(asl, true); asl.value = ANA.site || ''; asl.onchange = function () { ANA.site = asl.value; ANA_F.site = asl.value; anaRender(); }; }
     if (fk && !ANA_F.ok) { var wt = cvEl('div', 'callout', 'Aucune donnée n’est affichée pour le moment : choisissez d’abord l’exercice et la période à analyser.'); wt.style.marginBottom = '12px'; b.appendChild(wt); var wb = cvEl('button', 'btn primary', 'Choisir l’exercice et la période'); wb.type = 'button'; wb.addEventListener('click', anaFilter); b.appendChild(wb); anaFilter(); return; }
     var vl = anaViews(ANA.kind, ANA_F.cmp), vv = vl.filter(function (x) { return x[0] === ANA_F.view; })[0] || vl[0]; ANA_VW = fk && vv ? vv[2] : null;
     ANA_P = fk ? { a: pk ? ANA_F.a : 0, b: pk ? ANA_F.b : null } : null; ANA_MARK = pk && ANA_F.b !== anaCm0(ex) ? 'Fin de la période' : 'Aujourd’hui';
@@ -24327,7 +24329,7 @@ var EXEC_REC = [
       b.appendChild(anaBar(fk));
       if (fk && ANA_F.cmp && ANA.kind !== 'plu' && !ANA_NOCMP[ANA.kind]) anaCmpBlock(b, ANA.kind, ex, ANA_F.cmp);
       if (ANA.kind === 'ale') anaAle(b, ex); else if (ANA.kind === 'sit') anaSite(b, ex); else if (ANA.kind === 'plu') anaPlu(b); else if (ANA.kind === 'ver') anaVer(b, ex); else anaCompare(b, ANA.kind, ex);
-    } finally { ANA_P = null; ANA_VW = null; ANA_MARK = 'Aujourd’hui'; }
+    } finally { ANA_P = null; ANA_VW = null; ANA_PERIM = ''; ANA_MARK = 'Aujourd’hui'; }
     expAuto();
   }
   (function () {
@@ -24364,6 +24366,10 @@ var EXEC_REC = [
     t = 'Exercice ' + anaFEx();
     if (ANA_PK[k]) t += ' · ' + (F.a === 0 && F.b === 11 ? 'exercice entier' : (F.a === F.b ? PDC_MOIS[F.a] : PDC_MOIS[F.a] + ' à ' + PDC_MOIS[F.b])); else t += ' · situation au ' + isoToFr(cadToday());
     if (F.cmp) t += ' · comparé à l’exercice ' + F.cmp;
+    if (F.site && (k === 'rea' || k === 'eng')) t += ' · site ' + F.site;
+    if (F.perim && /^(fin|rea|phy|fp)$/.test(k)) t += ' · ' + F.perim;
+    if (F.thr !== '' && !isNaN(+F.thr)) t += ' · écart toléré ' + F.thr + ' %';
+    if (F.sit && /^(eng|rea|dec)$/.test(k)) t += ' · ' + ({ retard: 'retards seulement', conf: 'conformes seulement', dessus: 'au-dessus du prévu seulement' }[F.sit] || '');
     return t;
   }
   /* Fenêtre de filtre : exercice, comparaison, période, avant tout affichage de données */
@@ -24393,12 +24399,33 @@ var EXEC_REC = [
     }
     sview = cvEl('select', 'field'); function fillV() { var cur = sview.value || F.view; sview.innerHTML = ''; anaViews(kind, sc ? sc.value : '').forEach(function (o) { var p = cvEl('option', null, o[1]); p.value = o[0]; sview.appendChild(p); }); sview.value = qa(sview, 'option').some(function (o) { return o.value === cur; }) ? cur : sview.options[0].value; } fillV();
     var vf = guField('Affichage', sview, true); vf.className = 'full'; g.appendChild(vf);
+    /* Filtres avancés : site, périmètre, écart toléré, situation */
+    var ssite = null, sper = null, sthr = null, ssit = null;
+    if (!plu) {
+      var hd = cvEl('div', 'kb-h', 'Filtres avancés (facultatifs)'), hf = cvEl('div', 'full'); hd.style.marginTop = '8px'; hf.appendChild(hd); g.appendChild(hf);
+      if ((kind === 'rea' || kind === 'eng') && !SITE_CTX) { ssite = sel([['', 'Tous les sites']].concat(SITES.filter(function (s) { return s.on; }).map(function (s) { return [s.code, s.nom]; })), F.site || ''); g.appendChild(guField('Site', ssite)); }
+      if (/^(fin|rea|phy|fp)$/.test(kind)) { var per = []; dpLines().forEach(function (z) { if (per.indexOf(z.perim) < 0) per.push(z.perim); }); sper = sel([['', 'Tous les périmètres']].concat(per.map(function (p) { return [p, p]; })), per.indexOf(F.perim) >= 0 ? F.perim : ''); g.appendChild(guField('Périmètre (composante)', sper)); }
+      if (/^(eng|rea|dec|phy)$/.test(kind)) { sthr = cvEl('input', 'field'); sthr.type = 'text'; sthr.setAttribute('inputmode', 'numeric'); sthr.placeholder = 'Règle d’alerte en vigueur'; sthr.value = F.thr; g.appendChild(guField('Écart toléré (%)', sthr)); }
+      if (/^(eng|rea|dec)$/.test(kind)) { ssit = sel([['', 'Toutes les situations'], ['retard', 'En retard ou léger retard'], ['conf', 'Conformes'], ['dessus', 'Au-dessus du prévu']], F.sit || ''); g.appendChild(guField('Situation à afficher', ssit)); }
+    }
+    function collect() {
+      var o = { view: sview.value }; if (scad) o.par = scad.value;
+      if (plu) { o.p1 = sp1.value; o.p2 = sp2.value; } else { o.ex = sx.value; o.cmp = sc.value; if (pk) { o.a = +sa.value; o.b = +sb.value; } o.site = ssite ? ssite.value : ''; o.perim = sper ? sper.value : ''; o.thr = sthr ? sthr.value.trim() : ''; o.sit = ssit ? ssit.value : ''; }
+      return o;
+    }
+    /* Vues enregistrées de cet écran */
+    var mine = ANA_SAVED.filter(function (q) { return q.kind === kind; });
+    if (mine.length) { var sv = sel([['', 'Choisir une vue enregistrée…']].concat(mine.map(function (q, i) { return [String(i), q.n]; })), ''), vw = guField('Vues enregistrées', sv); vw.className = 'full'; w.insertBefore(vw, w.firstChild.nextSibling); sv.addEventListener('change', function () { var q = mine[+sv.value]; if (!q) return; Object.keys(q.v).forEach(function (k) { F[k] = q.v[k]; }); if (q.v.par) { PT.par = q.v.par; GATE.par = q.v.par; } F.ok = true; guModalClose(); anaRender(); }); }
     w.appendChild(g); w.appendChild(err);
-    var ft = cvEl('div', 'form-foot'), bc = cvEl('button', 'btn', 'Annuler'), bo = cvEl('button', 'btn primary', 'Afficher l’analyse'); bc.type = bo.type = 'button'; ft.appendChild(bc); ft.appendChild(bo); w.appendChild(ft); bc.addEventListener('click', guModalClose);
+    var ft = cvEl('div', 'form-foot'), bc = cvEl('button', 'btn', 'Annuler'), bo = cvEl('button', 'btn primary', 'Afficher l’analyse'), br = cvEl('button', 'btn', 'Réinitialiser'), bs = cvEl('button', 'btn', 'Enregistrer cette vue'); bc.type = bo.type = br.type = bs.type = 'button'; br.style.marginRight = 'auto'; ft.appendChild(br); ft.appendChild(bs); ft.appendChild(bc); ft.appendChild(bo); w.appendChild(ft); bc.addEventListener('click', guModalClose);
+    br.addEventListener('click', function () { if (sc) sc.value = ''; if (pk && sa) { sa.value = '0'; sb.value = String(anaNat(sx.value)); } [ssite, sper, ssit].forEach(function (s) { if (s) s.value = ''; }); if (sthr) sthr.value = ''; err.textContent = ''; });
+    bs.addEventListener('click', function () { var o = collect(); if (sthr && o.thr !== '' && (isNaN(+o.thr) || +o.thr < 0 || +o.thr > 100)) { err.textContent = 'L’écart toléré doit être un pourcentage entre 0 et 100.'; return; } cvAsk({ title: 'Enregistrer cette vue', ok: 'Enregistrer', required: true, cLabel: 'Nom de la vue', placeholder: 'Ex. : Retards de l’antenne de Toliara' }, function (nm) { ANA_SAVED.push({ n: nm, kind: kind, v: o }); bkMsg('ana-msg', 'Vue « ' + nm + ' » enregistrée : retrouvez-la en haut de cette fenêtre de filtre.', 'ok'); }); });
     bo.addEventListener('click', function () {
+      if (sthr && sthr.value.trim() !== '' && (isNaN(+sthr.value) || +sthr.value < 0 || +sthr.value > 100)) { err.textContent = 'L’écart toléré doit être un pourcentage entre 0 et 100.'; return; }
       if (plu) { if (sp1.value > sp2.value) { err.textContent = 'Le premier exercice doit précéder le dernier.'; return; } F.p1 = sp1.value; F.p2 = sp2.value; }
       else { var a = pk ? +sa.value : 0, b2 = pk ? +sb.value : null; if (pk && a > b2) { err.textContent = 'Le mois de début doit précéder le mois de fin.'; return; } F.ex = sx.value; F.cmp = sc.value; F.a = a; F.b = b2; }
       F.view = sview.value; if (scad) { F.par = scad.value; PT.par = scad.value; GATE.par = scad.value; }
+      if (!plu) { F.site = ssite ? ssite.value : ''; F.perim = sper ? sper.value : ''; F.thr = sthr ? sthr.value.trim() : ''; F.sit = ssit ? ssit.value : ''; }
       F.ok = true; guModalClose(); anaRender();
     });
     guModal('Filtre de l’analyse — ' + ANA_K[kind][0], w, 620);
