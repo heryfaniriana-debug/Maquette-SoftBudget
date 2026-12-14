@@ -24422,9 +24422,6 @@ var EXEC_REC = [
       var bnd = function () { var y = sx.value; [sa, sb, shz].forEach(function (x) { if (x) { x.min = y + '-01-01'; x.max = y + '-12-31'; } }); };
       if (pk) {
         sa = cvEl('input', 'field'); sb = cvEl('input', 'field'); sa.type = sb.type = 'date'; var wdu = cvEl('div'); wdu.style.cssText = 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;grid-column:span 2'; wdu.appendChild(guField('Du (début de la période)', sa, true)); wdu.appendChild(guField('Au (situation à cette date)', sb, true)); g.appendChild(wdu);
-        var chips = cvEl('div'); chips.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap';
-        [['À ce jour', null], ['Exercice entier', [0, 11]], ['T1', [0, 2]], ['T2', [3, 5]], ['T3', [6, 8]], ['T4', [9, 11]], ['S1', [0, 5]], ['S2', [6, 11]]].forEach(function (p) { var c = cvEl('button', 'btn small', p[0]); c.type = 'button'; c.addEventListener('click', function () { if (!p[1]) { defD(); return; } sa.value = dSom(sx.value, p[1][0]); sb.value = dEom(sx.value, p[1][1]); }); chips.appendChild(c); });
-        var cf = guField('Période rapide', chips); cf.className = 'full'; g.appendChild(cf);
       }
       if (!pk && /^(eng|phy|fp)$/.test(kind)) { sb = cvEl('input', 'field'); sb.type = 'date'; wsb = cvEl('div'); wsb.style.cssText = 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;grid-column:span 2'; wsb.appendChild(guField('Situation au (date)', sb, true)); g.appendChild(wsb); }
       if (/^(eng|rea|dec)$/.test(kind)) { shz = cvEl('input', 'field'); shz.type = 'date'; shz.value = F.hz && F.hz.slice(0, 4) === exv ? F.hz : ''; var hz = guField('Projeter jusqu’au', shz); if (wsb) wsb.appendChild(hz); else g.appendChild(hz); shz.title = 'Facultatif : date jusqu’à laquelle estimer la situation (vide : fin de l’exercice)'; }
