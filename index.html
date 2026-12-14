@@ -602,14 +602,21 @@
   .af .af-row { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: flex-end; }
   .af label { display: block; font-size: 12.5px; font-weight: 500; color: #474C58; margin-bottom: 5px; }
   .af label em { color: #BE123C; font-style: normal; }
-  .af .seg { flex-wrap: wrap; padding: 2px; }
+  .af .seg { display: flex; width: 100%; padding: 2px; }
+  .af .seg button { flex: 1 1 auto; white-space: nowrap; padding: 3px 8px; }
+  .af .af-blk.wide .af-row > div { flex: 1 1 300px; }
+  .af .af-row > div { flex: 1 1 210px; min-width: 0; }
+  .af .af-row > div:has(input[type=date]) { flex: 1 1 150px; }
+  .af .af-row > div:has(> div > input[type=date]), .af .af-row > div:has(> div > div > input[type=date]) { flex: 2 1 320px; }
+  .af .af-row.af-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 26px; }
+  .af-off { opacity: .38; pointer-events: none; }
+  .af input.field[type=date], .af select.field { width: 100%; }
   .af .seg button { min-height: 28px; padding: 3px 12px; font-size: 13px; }
   .af label { margin-bottom: 3px !important; }
-  .af input.field[type=date] { width: 146px; }
-  .af select.field { min-width: 230px; }
+    .af select.field { min-width: 0; }
   .af input.field[type=date] { height: 34px; }
-  .af-cards { display: flex; flex-wrap: wrap; gap: 8px; }
-  .af-cards button { border: 1px solid var(--border); background: #fff; border-radius: 8px; padding: 5px 12px; text-align: left; cursor: pointer; min-width: 150px; font-family: inherit; }
+  .af-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+  .af-cards button { border: 1px solid var(--border); background: #fff; border-radius: 8px; padding: 5px 12px; text-align: center; cursor: pointer; font-family: inherit; }
   .af-cards button b { display: block; font-size: 13.5px; color: #1F2430; }
   .af-cards button span { display: block; font-size: 12px; color: #5B606D; margin-top: 1px; }
   .af-cards button.on { border-color: var(--navy-700, #2E427B); background: var(--navy-50, #F4F7FE); box-shadow: 0 0 0 1px var(--navy-700, #2E427B) inset; }
@@ -24506,13 +24513,20 @@ var EXEC_REC = [
     }
     [sx, sc, sp1, sp2, ssite, sper, sthr, ssit, srep, sniv].forEach(function (s) { if (s && s.parentNode) mirror(s, false); });
     if (sview) mirror(sview, true);
+    /* Les filtres qui ne servent pas à l'affichage choisi sont grisés (leurs valeurs sont conservées) */
+    function offDraw() {
+      var v = sview.value, tab = v === 'tab', pj = v === 'proj';
+      [[sthr, tab || pj], [ssit, tab], [srep, tab], [sniv, tab], [shz, pj]].forEach(function (p) { if (p[0] && p[0].parentNode) { p[0].parentNode.classList.toggle('af-off', !p[1]); p[0].parentNode.title = p[1] ? '' : 'Sans effet sur cet affichage'; } });
+    }
+    MIR.push(offDraw);
     /* Quatre blocs : ce qu'on veut voir, la période, le périmètre, la lecture des résultats */
     var BL = [['Que voulez-vous voir ?', /^Affichage/, 1], ['Période et comparaison', /^(Exercice analysé|Du |Situation au \(|Premier exercice|Dernier exercice|Comparer avec|Projeter)/], ['Périmètre', /^(Cadre|Site|Périmètre)/], ['Lecture des résultats', /^(Écart|Situation à afficher|Répartition|Niveau)/, 1]], kids = Array.prototype.slice.call(g.children);
     BL.forEach(function (d) {
       var mine = kids.filter(function (k) { var l = k.querySelector('label'); return l && d[1].test(l.textContent.trim()); }); if (!mine.length) return;
-      var bx = cvEl('div', d[2] ? 'af-blk wide' : 'af-blk'), row = cvEl('div', 'af-row'); bx.appendChild(cvEl('div', 'af-t', d[0]));
+      var bx = cvEl('div', d[2] ? 'af-blk wide' : 'af-blk'), row = cvEl('div', 'af-row'); bx.appendChild(cvEl('div', 'af-t', d[0])); if (d[2] && d[0] !== 'Que voulez-vous voir ?') row.classList.add('af-2');
       mine.forEach(function (k) { k.className = ''; row.appendChild(k); }); bx.appendChild(row); w.appendChild(bx);
     });
+    offDraw();
     var half = qa(w, ':scope > .af-blk:not(.wide)'); if (half.length === 1) half[0].classList.add('wide');
     w.appendChild(err);
     var ft = cvEl('div', 'form-foot'), bc = cvEl('button', 'btn', 'Annuler'), bo = cvEl('button', 'btn primary', 'Afficher l’analyse'), br = cvEl('button', 'btn', 'Réinitialiser'); bc.type = bo.type = br.type = 'button'; br.style.marginRight = 'auto'; ft.appendChild(br); ft.appendChild(bc); ft.appendChild(bo); w.appendChild(ft); bc.addEventListener('click', guModalClose);
