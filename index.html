@@ -777,6 +777,14 @@
   body.sb-prj .view:not(#v-dashboard) .card, body.sb-prj .view:not(#v-dashboard) .panel, body.sb-prj .view:not(#v-dashboard) .kpi, body.sb-prj .view:not(#v-dashboard) .dp-tile, body.sb-prj .view:not(#v-dashboard) .co-blk, body.sb-prj .view:not(#v-dashboard) .inner-panel, body.sb-prj .view:not(#v-dashboard) .param-card, body.sb-prj .view:not(#v-dashboard) .env-card { border: 0; border-radius: 0; box-shadow: none; background: transparent; }
   body.sb-prj .view:not(#v-dashboard) .dp-tile { padding-left: 0; padding-right: 0; }
   .view.gate-wait > *:not(.head) { visibility: hidden; }
+  .rev-steps { display: flex; gap: 8px; margin: 0 0 16px; flex-wrap: wrap }
+  .rev-step { flex: 1 1 140px; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line, #d9dde7); border-radius: 10px; background: #fff; cursor: pointer; font: inherit; color: #5b6477; text-align: left }
+  .rev-step .rev-n { flex: none; width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: #E6EAF3; color: #3b4660; font-weight: 700; font-size: 13px }
+  .rev-step.on { border-color: #2f4b9a; background: #EAEFFA; color: #1b2a5c; font-weight: 600 }
+  .rev-step.on .rev-n { background: #2f4b9a; color: #fff }
+  .rev-step.done .rev-n { background: #1f8a5b; color: #fff }
+  .rev-nav { display: flex; align-items: center; justify-content: space-between; margin: 16px 0 4px; padding-top: 12px; border-top: 1px solid var(--line, #e3e6ee) }
+  .rev-pos { color: #5b6477; font-size: 13px }
   .row-toolbar:has(+ [hidden]) { display: none !important; }
   /* Tableaux : barre Filtrer les colonnes / Recherche avancée, en-têtes triables */
   .tf-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; }
@@ -24914,7 +24922,14 @@ var EXEC_REC = [
     var done = rev.st === 'Approuvée' || rev.st === 'Rejetée', I = done ? null : revImpact(rev), alerts = I ? I.out.filter(function (x) { return x[0] === 'warn' || x[0] === 'ko'; }).length : 0;
     var tabs = [['mod', 'Modifications (' + rev.changes.length + ')']]; if (!done) { tabs.push(['imp', 'Impact' + (alerts ? ' (' + alerts + ' alerte' + (alerts > 1 ? 's' : '') + ')' : '')]); tabs.push(['rep', 'Répartition']); } tabs.push(['ver', 'Versions des plans']); tabs.push(['his', 'Historique']);
     if (!tabs.some(function (t) { return t[0] === REVT; })) REVT = 'mod';
-    var tb = cvEl('div', 'seg dp-tabs'); tb.style.marginBottom = '14px'; tabs.forEach(function (t) { var b = cvEl('button', REVT === t[0] ? 'on' : '', t[1]); b.type = 'button'; b.addEventListener('click', function () { REVT = t[0]; revDetPaint(); }); tb.appendChild(b); }); body.appendChild(tb);
+    var stepIx = 0; tabs.forEach(function (t, i) { if (t[0] === REVT) stepIx = i; });
+    if (activeCode() === 'prj') {
+      var stp = cvEl('div', 'rev-steps');
+      tabs.forEach(function (t, i) { var b = cvEl('button', 'rev-step' + (i === stepIx ? ' on' : (i < stepIx ? ' done' : '')), ''); b.type = 'button'; b.appendChild(cvEl('span', 'rev-n', i < stepIx ? '✓' : String(i + 1))); b.appendChild(cvEl('span', 'rev-l', t[1])); b.addEventListener('click', function () { REVT = t[0]; revDetPaint(); }); stp.appendChild(b); });
+      body.appendChild(stp);
+    } else {
+      var tb = cvEl('div', 'seg dp-tabs'); tb.style.marginBottom = '14px'; tabs.forEach(function (t) { var b = cvEl('button', REVT === t[0] ? 'on' : '', t[1]); b.type = 'button'; b.addEventListener('click', function () { REVT = t[0]; revDetPaint(); }); tb.appendChild(b); }); body.appendChild(tb);
+    }
     if (REVT === 'mod') {
       if (draft) { var ab = cvEl('div'); ab.style.marginBottom = '10px'; var ba = cvEl('button', 'btn', 'Modifier une ligne ou un marché'), bn = cvEl('button', 'btn primary', '+ Créer une nouvelle ligne'); ba.type = bn.type = 'button'; bn.style.marginLeft = '8px'; ba.addEventListener('click', function () { revChgOpen(rev, null); }); bn.addEventListener('click', function () { revChgOpen(rev, null, { type: 'N' }); }); ab.appendChild(ba); ab.appendChild(bn); body.appendChild(ab); }
       var rows = rev.changes.map(function (c) {
@@ -24938,6 +24953,13 @@ var EXEC_REC = [
       if (!cs.length) { var nm = cvEl('div', 'card', 'Aucune ligne modifiée ou créée : la répartition du nouveau montant apparaît ici.'); nm.style.padding = '14px 16px'; body.appendChild(nm); }
       cs.forEach(function (c) { revDistBlock(body, rev, c, draft); });
     } else if (REVT === 'ver') { revVersionsTab(body, rev); } else body.appendChild(dpMini(['Date', 'Événement', 'Par'], rev.hist.map(function (h) { return [h.on, h.t, h.by]; }), [], ''));
+    if (activeCode() === 'prj') {
+      var nv = cvEl('div', 'rev-nav'), go = function (d) { REVT = tabs[stepIx + d][0]; revDetPaint(); };
+      var bpv = cvEl('button', 'btn', '← Précédent'); bpv.type = 'button'; bpv.disabled = stepIx === 0; bpv.addEventListener('click', function () { go(-1); }); nv.appendChild(bpv);
+      nv.appendChild(cvEl('span', 'rev-pos', 'Étape ' + (stepIx + 1) + ' sur ' + tabs.length));
+      var bnx = cvEl('button', 'btn primary', 'Suivant →'); bnx.type = 'button'; bnx.disabled = stepIx === tabs.length - 1; bnx.addEventListener('click', function () { go(1); }); nv.appendChild(bnx);
+      body.appendChild(nv);
+    }
     var ft = cvEl('div', 'form-foot'); ft.style.cssText = 'margin-top:4px;padding-top:12px';
     function btn(txt, cls, fn, dis) { var b = cvEl('button', 'btn' + (cls ? ' ' + cls : ''), txt); b.type = 'button'; b.disabled = !!dis; b.addEventListener('click', fn); ft.appendChild(b); return b; }
     btn('Fermer', '', function () { document.getElementById('revpl-det').hidden = true; revRender(); });
