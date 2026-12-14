@@ -606,8 +606,8 @@
   .af .seg button { flex: 1 1 auto; white-space: nowrap; padding: 3px 8px; }
   .af .af-blk.wide .af-row > div { flex: 1 1 300px; }
   .af .af-row > div { flex: 1 1 170px; min-width: 0; }
-  .af .af-row > div:has(input[type=date]) { flex: 1 1 120px; }
-  .af .af-row > div:has(> div > input[type=date]), .af .af-row > div:has(> div > div > input[type=date]) { flex: 2 1 230px; }
+  .af .af-row > div:has(input[type=date]) { flex: 0 0 calc(50% - 11px); }
+  .af .af-row > div:has(> div > input[type=date]), .af .af-row > div:has(> div > div > input[type=date]) { flex: 1 1 100%; }
   .af .af-row.af-2 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 16px; }
   .af-off { opacity: .38; pointer-events: none; }
   .af input.field[type=date], .af select.field { width: 100%; }
@@ -24558,9 +24558,9 @@ var EXEC_REC = [
       var defD = function () { var y = sx.value; if (sa) sa.value = dSom(y, 0); if (sb) sb.value = y === cadToday().slice(0, 4) ? cadToday() : dEom(y, 11); };
       var bnd = function () { var y = sx.value; [sa, sb, shz].forEach(function (x) { if (x) { x.min = y + '-01-01'; x.max = y + '-12-31'; } }); };
       if (pk) {
-        sa = cvEl('input', 'field'); sb = cvEl('input', 'field'); sa.type = sb.type = 'date'; var wdu = cvEl('div'); wdu.style.cssText = 'display:flex;gap:14px'; wdu.appendChild(guField('Du', sa, true)); wdu.appendChild(guField('Au', sb, true)); g.appendChild(wdu);
+        sa = cvEl('input', 'field'); sb = cvEl('input', 'field'); sa.type = sb.type = 'date'; var wdu = cvEl('div'); wdu.style.cssText = 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 22px'; wdu.appendChild(guField('Du', sa, true)); wdu.appendChild(guField('Au', sb, true)); g.appendChild(wdu);
       }
-      if (!pk && /^(eng|phy|fp)$/.test(kind)) { sb = cvEl('input', 'field'); sb.type = 'date'; wsb = cvEl('div'); wsb.style.cssText = 'display:flex;gap:14px'; wsb.appendChild(guField('Situation au (date)', sb, true)); g.appendChild(wsb); }
+      if (!pk && /^(eng|phy|fp)$/.test(kind)) { sb = cvEl('input', 'field'); sb.type = 'date'; wsb = cvEl('div'); wsb.style.cssText = 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 22px'; wsb.appendChild(guField('Situation au (date)', sb, true)); g.appendChild(wsb); }
       if (/^(eng|rea|dec)$/.test(kind)) { shz = cvEl('input', 'field'); shz.type = 'date'; shz.value = F.hz && F.hz.slice(0, 4) === exv ? F.hz : ''; var hz = guField('Projeter jusqu’au', shz); if (wsb) wsb.appendChild(hz); else g.appendChild(hz); shz.title = 'Facultatif : date jusqu’à laquelle estimer la situation (vide : fin de l’exercice)'; }
       if (pk) { if (F.d1 && F.d2 && F.d1.slice(0, 4) === exv && F.d2.slice(0, 4) === exv) { sa.value = F.d1; sb.value = F.d2; } else defD(); } else if (sb) { if (F.d2 && F.d2.slice(0, 4) === exv) sb.value = F.d2; else defD(); }
       bnd();
