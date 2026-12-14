@@ -2206,6 +2206,7 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
           <button data-go="bkacc">Comptes bancaires</button>
           <button data-go="bkdec" title="Plan de trésorerie prévisionnel">Plan de trésorerie</button>
                                         <button data-go="sites" title="Sites : centres de saisie du projet" style="display:none">Sites</button>
+                                        <button data-go="ptech" title="Partenaires techniques : comptes à valider et contributeurs des campagnes" style="display:none">Partenaires techniques</button>
           <button data-go="orga" title="Organisation : directions, services et centres de responsabilité" style="display:none">Organisation</button>
           <button data-go="roles" title="Groupes de rôles" style="display:none">Groupes de rôles</button>
           <button data-go="echeanc" title="Échéances" style="display:none">Échéances</button>
@@ -5817,6 +5818,12 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
         <div id="orga-body"></div>
       </section>
 
+      <section class="view" id="v-ptech">
+        <div class="head"><div><h1>Partenaires techniques</h1><p>Les partenaires techniques qui ont créé leur compte depuis le portail de services. Une fois validés, ils peuvent être rattachés comme contributeurs aux périmètres d’une campagne.</p></div>
+          <div class="actions"><button class="btn" id="pth-fiche" disabled>Consulter</button><button class="btn" id="pth-rej" disabled>Rejeter</button><button class="btn" id="pth-sus" disabled>Suspendre</button><button class="btn" id="pth-rea" disabled>Réactiver</button><button class="btn primary" id="pth-val" disabled>Valider</button></div></div>
+        <div class="callout" id="ptech-msg" hidden style="margin-bottom:12px"></div>
+        <div id="ptech-body"></div>
+      </section>
       <section class="view" id="v-sites">
         <div class="head"><div><h1>Sites</h1><p>Les centres de saisie du projet : la coordination et les antennes. Chaque écriture porte le site qui l’a saisie.</p></div>
           <div class="actions"><button class="btn primary" id="site-new">+ Nouveau site</button></div></div>
@@ -6986,7 +6993,7 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
 
 <script>
 (function () {
-  var views = ['cvu', 'bex', 'chn', 'typc', 'exe', 'taux', 'bailleurs', 'list', 'create', 'detail', 'dashboard', 'params', 'struct', 'saisie', 'valid', 'versions', 'real', 'corresp', 'engage', 'dispo', 'alertes', 'synth', 'ecarts', 'compare', 'parcours', 'camp', 'collecte', 'arb', 'ptba', 'revis', 'trev', 'prev', 'rapports', 'exports', 'droits', 'audit', 'taches', 'notifcfg', 'cloture', 'rclot', 'interfaces', 'appr', 'ctrl', 'ctpl', 'bud', 'vcmp', 'pluri', 'cash', 'bkacc', 'bkdec', 'bkrel', 'bkrap', 'bkdvr', 'cadm', 'dpeng', 'dpliq', 'dpord', 'dppay', 'dptab', 'dpclot', 'dprap', 'sx', 'ana', 'rep', 'revpl', 'plana', 'sites', 'usr', 'roles', 'alrt', 'trpos', 'cadint', 'pubcred', 'pubeng', 'publiq', 'pubord', 'pubpay', 'pubtab', 'pubclot', 'ppm', 'pad', 'avini', 'resu', 'avanc', 'inv', 'pdec', 'dfon', 'pubrect', 'pubdot', 'pubpep', 'pubrec', 'regime', 'circuits', 'sources', 'soon', 'envl', 'hypo', 'ccom', 'repc', 'fina', 'tres', 'etcr', 'etbi', 'etfl', 'etra', 'crea', 'orga', 'cadr', 'perso', 'cles', 'conso', 'scen', 'roll', 'ddir', 'clot'];
+  var views = ['cvu', 'ptech', 'bex', 'chn', 'typc', 'exe', 'taux', 'bailleurs', 'list', 'create', 'detail', 'dashboard', 'params', 'struct', 'saisie', 'valid', 'versions', 'real', 'corresp', 'engage', 'dispo', 'alertes', 'synth', 'ecarts', 'compare', 'parcours', 'camp', 'collecte', 'arb', 'ptba', 'revis', 'trev', 'prev', 'rapports', 'exports', 'droits', 'audit', 'taches', 'notifcfg', 'cloture', 'rclot', 'interfaces', 'appr', 'ctrl', 'ctpl', 'bud', 'vcmp', 'pluri', 'cash', 'bkacc', 'bkdec', 'bkrel', 'bkrap', 'bkdvr', 'cadm', 'dpeng', 'dpliq', 'dpord', 'dppay', 'dptab', 'dpclot', 'dprap', 'sx', 'ana', 'rep', 'revpl', 'plana', 'sites', 'usr', 'roles', 'alrt', 'trpos', 'cadint', 'pubcred', 'pubeng', 'publiq', 'pubord', 'pubpay', 'pubtab', 'pubclot', 'ppm', 'pad', 'avini', 'resu', 'avanc', 'inv', 'pdec', 'dfon', 'pubrect', 'pubdot', 'pubpep', 'pubrec', 'regime', 'circuits', 'sources', 'soon', 'envl', 'hypo', 'ccom', 'repc', 'fina', 'tres', 'etcr', 'etbi', 'etfl', 'etra', 'crea', 'orga', 'cadr', 'perso', 'cles', 'conso', 'scen', 'roll', 'ddir', 'clot'];
   var titles = {
     list: ['Budgets', 'Paramétrage des budgets'],
     bud: ['Budgets', 'Budgets'],
@@ -7064,6 +7071,7 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
     inv: ['Élaboration', 'Budget d’investissement'],
     plana: ['Paramètres', 'Plan analytique'],
     sites: ['Paramètres', 'Sites'],
+    ptech: ['Paramètres', 'Partenaires techniques'],
     orga: ['Paramètres', 'Organisation'],
     cadr: ['Cadre de l’entreprise', 'Objectifs de l’exercice'],
     perso: ['Budgets annuels', 'Plan des salaires'],
@@ -7119,7 +7127,7 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
     'nav-etats': ['etcr', 'etbi', 'etfl', 'etra'],
     'nav-treso': ['bkacc', 'bkdec', 'dfon', 'bkrel', 'bkrap'],
     'nav-rapports': ['chn', 'ansit', 'anfin', 'aneng', 'anrea', 'andec', 'anphy', 'anfp', 'anplu', 'anale', 'anver', 'synth', 'ecarts', 'dispo', 'alertes', 'prev', 'roll', 'ddir', 'bkdvr', 'cadm', 'cash', 'pluri', 'vcmp', 'compare', 'rapports', 'exports'],
-    'nav-params': ['params', 'usr', 'roles', 'echeanc', 'alrt', 'plana', 'sites', 'orga', 'regime', 'circuits', 'bailleurs', 'sources', 'taux', 'struct', 'corresp', 'parcours', 'trev', 'droits', 'audit', 'notifcfg', 'rclot', 'interfaces', 'ctrl', 'ctpl']
+    'nav-params': ['params', 'usr', 'roles', 'echeanc', 'alrt', 'plana', 'sites', 'ptech', 'orga', 'regime', 'circuits', 'bailleurs', 'sources', 'taux', 'struct', 'corresp', 'parcours', 'trev', 'droits', 'audit', 'notifcfg', 'rclot', 'interfaces', 'ctrl', 'ctpl']
   };
   var GROUPBOX = { 'nav-pcadre': 'g-pcadre', 'nav-budgets': 'g-budgets', 'nav-plan': 'g-plan', 'nav-etats': 'g-etats', 'nav-cadm': 'g-cadm', 'nav-suivi': 'g-suivi', 'nav-treso': 'g-treso', 'nav-rapports': 'g-rapports', 'nav-params': 'g-params' };
   var MENU_OF = { create: 'list', detail: 'bud', saisie: 'bud', valid: 'arb' };
@@ -7169,6 +7177,7 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
     if (/^an(fin|eng|rea|dec|phy|fp|plu|ale|ver|sit)$/.test(name) && typeof anaRender === 'function') { ANA.kind = name.slice(2); ANA_F.ok = false; anaRender(); }
     if (name === 'plana' && typeof planaRender === 'function') planaRender();
     if (name === 'sites' && typeof sitesRender === 'function') sitesRender();
+    if (name === 'ptech') ptechRender();
     if (name === 'orga' && typeof orgaRender === 'function') orgaRender();
     if (typeof persLink === 'function') persLink('2027');
     if (typeof exReset === 'function') exReset(name);
@@ -10387,6 +10396,27 @@ function fmAxes() {
 
   /* ---------- Campagnes budgétaires (SB-06-US-001, SB-06-US-002) ---------- */
   var CONTRIB = ['RAKOTO Hanta', 'RANDIMBIARISON Maminirina', 'RASOARIMALALA Voahangy Lalao', 'Hery Rasoanaivo', 'ANDRIA Tiana', 'RABE Solofo'];
+  var CONTRIB_ENT = CONTRIB.slice();
+  /* Partenaires techniques : comptes créés depuis le portail de services (espace « Partenaire technique »), à valider par l'administration.
+     Seuls les partenaires validés peuvent être rattachés comme contributeurs aux périmètres d'une campagne (profil Entité publique). */
+  var PTECH = [
+    { id: 'PT-001', nom: 'RAKOTO Hanta', org: 'Cabinet Aina Conseil', email: 'hanta.rakoto@softwell.mg', tel: '034 11 222 33', on: '02/09/2026', st: 'Validé', by: 'Super Administrateur', hist: [{ t: 'Validé', by: 'Super Administrateur', on: '03/09/2026 09:10' }, { t: 'Compte créé depuis le portail de services', by: 'RAKOTO Hanta', on: '02/09/2026 15:42' }] },
+    { id: 'PT-002', nom: 'RANDIMBIARISON Maminirina', org: 'Bureau d’études Fanamby', email: 'm.randimbiarison@fanamby.mg', tel: '032 45 678 90', on: '04/09/2026', st: 'Validé', by: 'Super Administrateur', hist: [{ t: 'Validé', by: 'Super Administrateur', on: '04/09/2026 14:20' }, { t: 'Compte créé depuis le portail de services', by: 'RANDIMBIARISON Maminirina', on: '04/09/2026 11:05' }] },
+    { id: 'PT-003', nom: 'RASOARIMALALA Voahangy Lalao', org: 'ONG Santé pour Tous', email: 'voahangy@santepourtous.mg', tel: '033 12 345 67', on: '05/09/2026', st: 'Validé', by: 'Super Administrateur', hist: [{ t: 'Validé', by: 'Super Administrateur', on: '06/09/2026 08:30' }, { t: 'Compte créé depuis le portail de services', by: 'RASOARIMALALA Voahangy Lalao', on: '05/09/2026 16:12' }] },
+    { id: 'PT-004', nom: 'Hery Rasoanaivo', org: 'Institut Mahefa', email: 'hery@mahefa.mg', tel: '034 98 765 43', on: '08/09/2026', st: 'Validé', by: 'Super Administrateur', hist: [{ t: 'Validé', by: 'Super Administrateur', on: '08/09/2026 17:00' }, { t: 'Compte créé depuis le portail de services', by: 'Hery Rasoanaivo', on: '08/09/2026 10:30' }] },
+    { id: 'PT-005', nom: 'ANDRIA Tiana', org: 'Cabinet Tiana & Associés', email: 'tiana@tiana-associes.mg', tel: '032 22 333 44', on: '10/09/2026', st: 'Validé', by: 'Super Administrateur', hist: [{ t: 'Validé', by: 'Super Administrateur', on: '10/09/2026 15:45' }, { t: 'Compte créé depuis le portail de services', by: 'ANDRIA Tiana', on: '10/09/2026 09:20' }] },
+    { id: 'PT-006', nom: 'RABE Solofo', org: 'ONG Vatsy', email: 'solofo@vatsy.mg', tel: '033 55 666 77', on: '12/09/2026', st: 'Validé', by: 'Super Administrateur', hist: [{ t: 'Validé', by: 'Super Administrateur', on: '12/09/2026 16:10' }, { t: 'Compte créé depuis le portail de services', by: 'RABE Solofo', on: '12/09/2026 13:00' }] },
+    { id: 'PT-007', nom: 'RAVELOSON Miora', org: 'Cabinet Miora Études', email: 'miora@miora-etudes.mg', tel: '034 77 888 99', on: '11/12/2026', st: 'En attente', by: '', hist: [{ t: 'Compte créé depuis le portail de services', by: 'RAVELOSON Miora', on: '11/12/2026 10:15' }] },
+    { id: 'PT-008', nom: 'ANDRIAMASY Tahiry', org: 'Agence Tanjona', email: 'tahiry@tanjona.mg', tel: '032 10 203 04', on: '12/12/2026', st: 'En attente', by: '', hist: [{ t: 'Compte créé depuis le portail de services', by: 'ANDRIAMASY Tahiry', on: '12/12/2026 08:50' }] },
+    { id: 'PT-009', nom: 'RANDRIANASOLO Fenitra', org: 'ONG Hasina', email: 'fenitra@hasina.mg', tel: '033 40 50 60', on: '13/12/2026', st: 'En attente', by: '', hist: [{ t: 'Compte créé depuis le portail de services', by: 'RANDRIANASOLO Fenitra', on: '13/12/2026 14:35' }] },
+    { id: 'PT-010', nom: 'RAKOTOMALALA Jean', org: 'Société Tsara', email: 'jean@tsara.mg', tel: '034 31 41 51', on: '20/11/2026', st: 'Rejeté', by: 'Super Administrateur', motif: 'Organisation non reconnue comme partenaire du projet.', hist: [{ t: 'Rejeté — Organisation non reconnue comme partenaire du projet.', by: 'Super Administrateur', on: '21/11/2026 09:00' }, { t: 'Compte créé depuis le portail de services', by: 'RAKOTOMALALA Jean', on: '20/11/2026 17:25' }] }
+  ];
+  /* Contributeurs proposés pour les périmètres : partenaires techniques validés (Entité publique), personnel habituel (Entreprise) */
+  function contribList() { return activeCode() === 'prj' ? PTECH.filter(function (x) { return x.st === 'Validé'; }).map(function (x) { return x.nom; }) : CONTRIB_ENT; }
+  function contribOpts(cur) {
+    var l = contribList().slice(); if (cur && l.indexOf(cur) < 0) l.push(cur);
+    return [['', '— Non affecté —']].concat(l.map(function (x) { return [x, x + (contribList().indexOf(x) < 0 ? ' (non actif)' : '')]; }));
+  }
   /* Plan d'activité unique de toute la maquette : un projet « Écoles et Santé » à deux composantes, avec leurs sous-activités */
   var PERIMS = {
     'Entité publique': ['Composante 1 — Éducation', 'Composante 2 — Santé'],
@@ -10599,7 +10629,7 @@ function fmAxes() {
       var tr = document.createElement('tr');
       cell(tr, p.p, 'name');
       var t = document.createElement('td');
-      var sel = mkSelect([['', '— Non affecté —']].concat(CONTRIB.map(function (x) { return [x, x]; })), p.who, 'stepsel', 'Contributeur du périmètre ' + p.p, function (v) {
+      var sel = mkSelect(contribOpts(p.who), p.who, 'stepsel', 'Contributeur du périmètre ' + p.p, function (v) {
         var old = p.who;
         p.who = v;
         c.hist.unshift({ t: 'Périmètre ' + p.p + ' : ' + (old || 'non affecté') + ' → ' + (v || 'non affecté'), by: ME, on: nowStr() });
@@ -10844,7 +10874,7 @@ function fmAxes() {
       var grid = document.createElement('div'); grid.className = 'env-fields';
       function fld(label, el, cls) { var d = document.createElement('div'); if (cls) d.className = cls; var s = document.createElement('span'); s.className = 'env-l'; s.textContent = label; d.appendChild(s); d.appendChild(el); grid.appendChild(d); return el; }
       function txt(aria, ph, val, onin, num) { var i = document.createElement('input'); i.type = 'text'; i.className = 'cellin'; i.setAttribute('aria-label', aria); i.placeholder = ph; i.value = val; if (num) i.setAttribute('inputmode', 'numeric'); i.addEventListener('input', function () { onin(i); }); i.disabled = !ck.checked; return i; }
-      var wsel = mkSelect([['', '— Non affecté —']].concat(CONTRIB.map(function (x) { return [x, x]; })), cmWho[p] || '', 'stepsel', 'Contributeur du périmètre ' + p, function (v) { cmWho[p] = v; });
+      var wsel = mkSelect(contribOpts(cmWho[p] || ''), cmWho[p] || '', 'stepsel', 'Contributeur du périmètre ' + p, function (v) { cmWho[p] = v; });
       wsel.disabled = !ck.checked; fld('Contributeur', wsel);
       var mi = txt('Enveloppe minimale de ' + p, 'Sans minimum', cmMin[p] != null ? fmt(cmMin[p]) : '', function (i) { cmMin[p] = parseInt0(i.value); }, true);
       mi.addEventListener('blur', function () { mi.value = cmMin[p] != null ? fmt(cmMin[p]) : ''; }); fld('Minimum (MGA)', mi);
@@ -13628,7 +13658,7 @@ function fmAxes() {
     PT_RES.forEach(function (r) { var o = document.createElement('option'); o.value = r.id; o.textContent = r.lib; rs.appendChild(o); });
     var rp = document.getElementById('pt-add-resp');
     rp.innerHTML = '';
-    CONTRIB.forEach(function (c) { var o = document.createElement('option'); o.textContent = c; rp.appendChild(o); });
+    contribList().forEach(function (c) { var o = document.createElement('option'); o.textContent = c; rp.appendChild(o); });
     document.getElementById('pt-add').hidden = false;
   });
   document.getElementById('pt-add-cancel').addEventListener('click', function () { document.getElementById('pt-add').hidden = true; });
@@ -15711,7 +15741,7 @@ var EXEC_REC = [
       list.forEach(function (e) { var b = document.querySelector('.sub button[data-go="' + e[0] + '"]'); if (!b) return; sub.appendChild(b); if (e[1]) navSetBtn(b, e[1], e[2]); });
     }
     put('g-pcadre', [['bailleurs'], ['sources'], ['taux'], ['pad', 'Plan de financement (PAD)', 'Plan de financement du projet (PAD)'], ['avini','Avance et paiement direct', 'Avance initiale, compte spécial et paiement direct du bailleur'], ['resu'], ['list', 'Cadre budgétaire', 'Cadre budgétaire : nature, devise, périodicité, structure et circuit de validation']]);
-    put('g-params', [['sites', 'Sites', 'Sites : centres de saisie du projet'], ['roles', 'Groupes de rôles', 'Groupes de rôles'], ['usr', 'Utilisateurs et droits', 'Utilisateurs et droits'], ['notifcfg', 'Notifications', 'Notifications'], ['echeanc', 'Échéances', 'Échéances'], ['alrt', 'Alertes et dépassements', 'Alertes et dépassements']]);
+    put('g-params', [['sites', 'Sites', 'Sites : centres de saisie du projet'], ['ptech', 'Partenaires techniques', 'Partenaires techniques : comptes à valider et contributeurs des campagnes'], ['roles', 'Groupes de rôles', 'Groupes de rôles'], ['usr', 'Utilisateurs et droits', 'Utilisateurs et droits'], ['notifcfg', 'Notifications', 'Notifications'], ['echeanc', 'Échéances', 'Échéances'], ['alrt', 'Alertes et dépassements', 'Alertes et dépassements']]);
     put('g-budgets', [['camp'], ['collecte'], ['arb', 'Validation'], ['bud']]);
     put('g-plan', [['ptba'], ['pta'], ['ppm', 'PPM — Besoins identifiés', 'Plan de passation des marchés : besoins identifiés dans le PTBA'], ['ppmk', 'PPM — Marchés du plan', 'Plan de passation des marchés : marchés planifiés'], ['pdec', 'Plan de décaissement', 'Plan de décaissement et de réapprovisionnement du compte spécial']]);
     if (revCA) put('g-cadm', [['dpeng'], ['dpliq'], ['dpord'], ['dppay'], ['dptab'], ['dpclot'], ['cadint']]);
@@ -15741,6 +15771,7 @@ var EXEC_REC = [
     { t: 'Général', d: 'Profil, mode de gestion, régime et modules', m: [['regime', 'Général']] },
     { t: 'Financement', d: 'Bailleurs, sources de financement et taux de change', m: [['bailleurs', 'Bailleurs'], ['sources', 'Sources de financement'], ['taux', 'Taux de change']] },
     { t: 'Sites', d: 'Centres de saisie du projet : coordination et antennes', m: [['sites', 'Sites']] },
+    { t: 'Partenaires techniques', d: 'Comptes créés depuis le portail de services, validation et rattachement aux périmètres des campagnes', m: [['ptech', 'Partenaires techniques']] },
     { t: 'Groupes de rôles', d: 'Actions autorisées par groupe de rôles, circuit du compte administratif compris', m: [['roles', 'Groupes de rôles']] },
     { t: 'Utilisateurs et droits', d: 'Utilisateurs, permissions et privilèges', m: [['usr', 'Gestion des utilisateurs']] },
     { t: 'Notifications', d: 'Événements notifiés et destinataires', m: [['notifcfg', 'Notifications']] },
@@ -15763,7 +15794,7 @@ var EXEC_REC = [
         else { delete MENU_OF[e[0]]; var o = JSON.parse(b.dataset.o0); if (!i && !(code === 'ent' && (e[0] === 'regime' || e[0] === 'notifcfg'))) navSetBtn(b, o[0], o[1]); }
       });
     });
-    if (!prj) PRM_SECT.forEach(function (s) { s.m.forEach(function (e, i) { var b = document.querySelector('#g-params .sub button[data-go="' + e[0] + '"]'); if (b && i && ['circuits', 'regime', 'bailleurs', 'sources', 'taux', 'plana', 'sites'].indexOf(e[0]) < 0) b.style.display = ''; }); });
+    if (!prj) PRM_SECT.forEach(function (s) { s.m.forEach(function (e, i) { var b = document.querySelector('#g-params .sub button[data-go="' + e[0] + '"]'); if (b && i && ['circuits', 'regime', 'bailleurs', 'sources', 'taux', 'plana', 'sites', 'ptech'].indexOf(e[0]) < 0) b.style.display = ''; }); });
   }
   function prmTabs(name, vn) {
     document.querySelectorAll('.prm-tabs').forEach(function (e) { e.remove(); });
@@ -17336,7 +17367,7 @@ var EXEC_REC = [
       var e = cell(tr, ''); if (i.cible == null) e.appendChild(badge('Cibles de l’exercice à définir', 'b-warn')); else if (s.ok == null) e.appendChild(badge('Pas de mesure', 'b-neutral')); else e.appendChild(badge(s.ok ? 'À jour · ' + s.taux + ' % de la cible' : 'En retard sur la cible ' + s.q, s.ok ? 'b-ok' : 'b-ko'));
       var act = cell(tr, '');
       [['Désigner le responsable du suivi', function () {
-        cvAsk({ title: 'Responsable du suivi — ' + i.id, ok: 'Enregistrer', required: false, optLabel: 'Responsable *', options: CONTRIB, placeholder: 'Précisions éventuelles' }, function (com, who) { i.resp = who; avancRender(); avMsg('Responsable du suivi de ' + i.id + ' : ' + who + '.', 'ok'); }); }],
+        cvAsk({ title: 'Responsable du suivi — ' + i.id, ok: 'Enregistrer', required: false, optLabel: 'Responsable *', options: contribList(), placeholder: 'Précisions éventuelles' }, function (com, who) { i.resp = who; avancRender(); avMsg('Responsable du suivi de ' + i.id + ' : ' + who + '.', 'ok'); }); }],
        ['Définir les cibles du projet', function () { avCibles(i); }], ['Mesurer l’indicateur du projet', function () { resuAvance(i); }]].forEach(function (a) { var b = cvEl('button', 'btn small', a[0]); b.type = 'button'; b.addEventListener('click', a[1]); act.appendChild(b); });
       body.appendChild(tr);
     });
@@ -19433,7 +19464,7 @@ var EXEC_REC = [
     { key: 'g-cadm', label: 'Compte administratif', kids: [['dpeng', 'Engagements', 'adm'], ['dpliq', 'Liquidations', 'adm'], ['dpord', 'Ordonnancement', 'adm'], ['dppay', 'Paiements', 'adm'], ['dptab', 'Tableau de restitution', 'adm'], ['dpclot', 'Clôture de l’exercice', 'adm'], ['cadint', 'Interface comptable', 'adm']] },
     { key: 'g-suivi', label: 'Exécution', kids: [['sxeng', 'Engagements', 'ecr'], ['sxliq', 'Liquidations', 'ecr'], ['sxpay', 'Paiements', 'ecr'], ['sxenc', 'Encaissements', 'ecr'], ['sxphy', 'Avancement physique', 'ecr']] },
     { key: 'g-rapports', label: 'Analyses', kids: [['anfin', 'Vue d’ensemble', 'ana'], ['aneng', 'Engagements et PPM', 'ana'], ['anrea', 'Réalisations et PTBA', 'ana'], ['andec', 'Décaissements et plan', 'ana'], ['anphy', 'Physique et PTA', 'ana'], ['anfp', 'Finances et physique', 'ana'], ['ansit', 'Par site', 'ana'], ['anplu', 'Pluriannuel', 'ana'], ['anale', 'Alertes', 'ana']] },
-    { key: 'g-params', label: 'Paramètres', kids: [['regime', 'Général', 'prm'], ['sites', 'Sites', 'prm'], ['roles', 'Groupes de rôles', 'prm'], ['usr', 'Utilisateurs et droits', 'prm'], ['alrt', 'Alertes et dépassements', 'prm'], ['notifcfg', 'Notifications', 'prm']] }
+    { key: 'g-params', label: 'Paramètres', kids: [['regime', 'Général', 'prm'], ['sites', 'Sites', 'prm'], ['ptech', 'Partenaires techniques', 'prm'], ['roles', 'Groupes de rôles', 'prm'], ['usr', 'Utilisateurs et droits', 'prm'], ['alrt', 'Alertes et dépassements', 'prm'], ['notifcfg', 'Notifications', 'prm']] }
   ];
   var GU_PRIV = [
     ['export', 'Exporter des données', 'Peut exporter les listes et les analyses en CSV, Excel et PDF', 2], ['toutes_sites', 'Tous les sites', 'Voit les écritures de tous les sites (sinon : son propre site)', 3],
@@ -25441,6 +25472,88 @@ var EXEC_REC = [
   }
   /* ----- Sites : centres de saisie, répartition des lignes du PTBA et suivi par site ----- */
   var SITES = [{ code: 'COO', nom: 'Coordination — Antananarivo', resp: 'Coordonnateur du projet', on: true }, { code: 'TOL', nom: 'Antenne de Toliara', resp: 'RAKOTONDRAVAO Jean', on: true }, { code: 'FIA', nom: 'Antenne de Fianarantsoa', resp: 'RASOLOFO Miora', on: true }];
+  /* ----- Partenaires techniques (back office) : validation des comptes créés depuis le portail de services ----- */
+  var PTSEL = null, PTF = 'all';
+  function ptFind(id) { return PTECH.filter(function (x) { return x.id === id; })[0]; }
+  function ptPerims(nom) {
+    var out = []; camps.forEach(function (c) { if (c.prof !== 'Entité publique') return; c.perims.forEach(function (p) { if (p.who === nom) out.push({ camp: c.code, lib: c.lib, p: p.p, st: p.st, cst: c.st }); }); }); return out;
+  }
+  function ptActivePerims(nom) { return ptPerims(nom).filter(function (x) { return x.cst !== 'Clôturée'; }); }
+  function ptBadge() {
+    var n = PTECH.filter(function (x) { return x.st === 'En attente'; }).length, b = document.querySelector('.sub button[data-go="ptech"]'); if (b) b.textContent = 'Partenaires techniques' + (n ? ' (' + n + ')' : '');
+  }
+  var PT_CLS = { 'Validé': 'b-ok', 'En attente': 'b-warn', 'Rejeté': 'b-ko', 'Suspendu': 'b-neutral' };
+  function ptMsg(t, ok) { var m = document.getElementById('ptech-msg'); if (!m) return; m.hidden = !t; m.textContent = t || ''; m.style.background = ok === false ? 'var(--ko-bg)' : 'var(--ok-bg)'; m.style.color = ok === false ? 'var(--ko)' : 'var(--ok)'; }
+  function ptBtns() {
+    var s = ptFind(PTSEL), st = s ? s.st : null;
+    function set(id, on) { var b = document.getElementById(id); if (b) b.disabled = !on; }
+    set('pth-fiche', !!s); set('pth-val', st === 'En attente'); set('pth-rej', st === 'En attente'); set('pth-sus', st === 'Validé'); set('pth-rea', st === 'Suspendu');
+  }
+  function ptLog(x, t) { x.hist.unshift({ t: t, by: ME, on: nowStr() }); x.by = ME; }
+  function ptechRender() {
+    var body = document.getElementById('ptech-body'); if (!body) return; body.innerHTML = ''; if (PTSEL && !ptFind(PTSEL)) PTSEL = null;
+    var cnt = function (st) { return PTECH.filter(function (x) { return st === 'all' || x.st === st; }).length; };
+    var seg = cvEl('div', 'seg dp-tabs'); seg.style.marginBottom = '14px';
+    [['all', 'Tous'], ['En attente', 'En attente'], ['Validé', 'Validés'], ['Rejeté', 'Rejetés'], ['Suspendu', 'Suspendus']].forEach(function (t) { var b = cvEl('button', PTF === t[0] ? 'on' : '', t[1] + ' (' + cnt(t[0]) + ')'); b.type = 'button'; b.addEventListener('click', function () { PTF = t[0]; ptechRender(); }); seg.appendChild(b); });
+    body.appendChild(seg);
+    var rows = PTECH.filter(function (x) { return PTF === 'all' || x.st === PTF; });
+    var card = cvEl('div', 'card'), sc = cvEl('div', 'scroll'), tb = cvEl('table'); tb.style.minWidth = '900px';
+    tb.innerHTML = '<thead><tr><th>Nom</th><th>Organisation</th><th>E-mail</th><th>Téléphone</th><th>Demande du</th><th>Statut</th><th>Périmètres rattachés</th><th>Traité par</th></tr></thead>';
+    var tbd = cvEl('tbody');
+    if (!rows.length) { var t0 = cvEl('tr'), c0 = cvEl('td', null, 'Aucun partenaire technique dans cette liste.'); c0.colSpan = 8; t0.appendChild(c0); tbd.appendChild(t0); }
+    rows.forEach(function (x) {
+      var tr = cvEl('tr'); tr.style.cursor = 'pointer'; tr.tabIndex = 0; tr.setAttribute('data-pt', x.id); if (x.id === PTSEL) tr.style.background = 'var(--brand-50, #E0ECFF)';
+      function td(v) { var c = cvEl('td'); if (v && v.nodeType) c.appendChild(v); else c.textContent = v == null || v === '' ? '—' : v; tr.appendChild(c); return c; }
+      td(x.nom).className = 'name'; td(x.org); td(x.email); td(x.tel); td(x.on); td(badge(x.st, PT_CLS[x.st])); var np = ptActivePerims(x.nom).length; td(np ? pl(np, 'périmètre') : '—'); td(x.by);
+      function pick() { PTSEL = PTSEL === x.id ? null : x.id; Array.prototype.forEach.call(tbd.querySelectorAll('tr[data-pt]'), function (r) { r.style.background = r.getAttribute('data-pt') === PTSEL ? 'var(--brand-50, #E0ECFF)' : ''; }); ptBtns(); }
+      tr.addEventListener('click', pick); tr.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+      tbd.appendChild(tr);
+    });
+    tb.appendChild(tbd); sc.appendChild(tb); card.appendChild(sc); body.appendChild(card);
+    ptBtns(); ptBadge();
+  }
+  function ptDecide(kind) {
+    var x = ptFind(PTSEL); if (!x) return;
+    if (kind === 'val') cvAsk({ title: 'Valider le compte de ' + x.nom, ok: 'Valider', required: false, cLabel: 'Observation', placeholder: 'Observation (facultatif)' }, function (m) {
+      x.st = 'Validé'; ptLog(x, 'Validé' + (m ? ' — ' + m : '')); auditAdd('Validation', 'Partenaire technique ' + x.nom, 'Compte validé : ' + x.org, 'Entité publique'); ptechRender();
+      ptMsg('Compte validé : ' + x.nom + ' peut se connecter à l’espace Partenaire technique et être rattaché comme contributeur à un périmètre de campagne.');
+    });
+    else if (kind === 'rej') cvAsk({ title: 'Rejeter la demande de ' + x.nom, ok: 'Rejeter', required: true, cLabel: 'Motif du rejet', placeholder: 'Pourquoi la demande est-elle rejetée ?' }, function (m) {
+      x.st = 'Rejeté'; x.motif = m; ptLog(x, 'Rejeté — ' + m); auditAdd('Rejet', 'Partenaire technique ' + x.nom, 'Demande rejetée : ' + m, 'Entité publique'); ptechRender(); ptMsg('Demande de ' + x.nom + ' rejetée.');
+    });
+    else if (kind === 'sus') {
+      var n = ptActivePerims(x.nom).length;
+      cvAsk({ title: 'Suspendre ' + x.nom, ok: 'Suspendre', required: true, cLabel: 'Motif de la suspension', placeholder: n ? pl(n, 'périmètre') + ' de campagne ' + (n > 1 ? 'sont' : 'est') + ' rattaché' + (n > 1 ? 's' : '') + ' à ce partenaire : ' + (n > 1 ? 'ils devront être réaffectés.' : 'il devra être réaffecté.') : 'Pourquoi suspendre ce compte ?' }, function (m) {
+        x.st = 'Suspendu'; x.motif = m; ptLog(x, 'Suspendu — ' + m); auditAdd('Suspension', 'Partenaire technique ' + x.nom, 'Compte suspendu : ' + m, 'Entité publique'); ptechRender();
+        ptMsg('Compte suspendu : ' + x.nom + ' ne peut plus se connecter et n’est plus proposé pour les nouveaux rattachements.' + (n ? ' ' + pl(n, 'périmètre') + ' à réaffecter dans les campagnes.' : ''));
+      });
+    }
+    else if (kind === 'rea') cvAsk({ title: 'Réactiver le compte de ' + x.nom, ok: 'Réactiver', required: false, cLabel: 'Observation', placeholder: 'Observation (facultatif)' }, function (m) {
+      x.st = 'Validé'; delete x.motif; ptLog(x, 'Réactivé' + (m ? ' — ' + m : '')); auditAdd('Réactivation', 'Partenaire technique ' + x.nom, 'Compte réactivé', 'Entité publique'); ptechRender(); ptMsg('Compte réactivé : ' + x.nom + ' peut de nouveau se connecter.');
+    });
+  }
+  function ptFiche() {
+    var x = ptFind(PTSEL); if (!x) return; var f = cvEl('div'), pp = ptPerims(x.nom);
+    f.appendChild(dpDl([['Nom', x.nom], ['Organisation', x.org], ['E-mail', x.email], ['Téléphone', x.tel], ['Demande du', x.on], ['Statut', x.st + (x.motif ? ' — ' + x.motif : '')]]));
+    var h = cvEl('div', 'kb-h', 'Périmètres de campagne rattachés'); h.style.margin = '14px 0 6px'; f.appendChild(h);
+    if (!pp.length) f.appendChild(cvEl('div', 'hint', x.st === 'Validé' ? 'Aucun périmètre pour le moment : rattachez ce partenaire depuis Élaboration › Campagnes (champ « Contributeur » de chaque périmètre).' : 'Aucun périmètre rattaché.'));
+    pp.forEach(function (p) { var r = cvEl('div', 'list-row'); r.appendChild(cvEl('b', null, p.p)); var s = cvEl('span', 'when', p.camp + ' · ' + p.st); s.style.marginLeft = 'auto'; r.appendChild(s); f.appendChild(r); });
+    var h2 = cvEl('div', 'kb-h', 'Historique'); h2.style.margin = '14px 0 6px'; f.appendChild(h2);
+    x.hist.forEach(function (e) { var r = cvEl('div', 'list-row'), l = cvEl('div'); l.appendChild(cvEl('b', null, e.t)); l.appendChild(cvEl('div', 'hby', e.by)); r.appendChild(l); r.appendChild(cvEl('span', 'when', e.on)); f.appendChild(r); });
+    var ft = cvEl('div', 'form-foot'); ft.style.cssText = 'margin-top:14px;padding-top:12px'; var bc = cvEl('button', 'btn', 'Fermer'); bc.type = 'button'; bc.addEventListener('click', guModalClose); ft.appendChild(bc); f.appendChild(ft);
+    guModal('Partenaire technique — ' + x.nom, f, 600);
+  }
+  [['pth-val', 'val'], ['pth-rej', 'rej'], ['pth-sus', 'sus'], ['pth-rea', 'rea']].forEach(function (p) { var b = document.getElementById(p[0]); if (b) b.addEventListener('click', function () { ptDecide(p[1]); }); });
+  (function () { var b = document.getElementById('pth-fiche'); if (b) b.addEventListener('click', ptFiche); })();
+  /* Création d'un compte depuis le portail de services */
+  function ptCreateFromPortal(nom, email, tel, org) {
+    var ex = PTECH.filter(function (x) { return x.email.toLowerCase() === email.toLowerCase(); })[0]; if (ex) return ex;
+    var n = PTECH.length + 1, x = { id: 'PT-' + ('00' + n).slice(-3), nom: nom, org: org || '', email: email, tel: tel || '', on: nowStr().slice(0, 10), st: 'En attente', by: '', hist: [{ t: 'Compte créé depuis le portail de services', by: nom, on: nowStr() }] };
+    PTECH.push(x); ptBadge(); return x;
+  }
+  window.sbPtCreate = ptCreateFromPortal;
+  window.sbPtFind = function (email) { return PTECH.filter(function (x) { return x.email.toLowerCase() === String(email).toLowerCase(); })[0] || null; };
+  setTimeout(ptBadge, 0);
   var SITEMAP = { 'ENG-2026-0004': 'TOL', 'ENG-2026-0012': 'TOL', 'ENG-2026-0014': 'TOL', 'ENG-2026-0005': 'FIA', 'ENG-2026-0010': 'FIA', 'ENG-2026-0015': 'FIA', 'ENG-2026-0016': 'FIA' }, SITEV = { tab: 'sites', edit: null, rep: null };
   function siteOf(c) { return SITES.filter(function (s) { return s.code === c; })[0]; }
   function siteLbl(c) { var s = siteOf(c || 'COO'); return s ? s.nom : (c || '—'); }
@@ -25908,12 +26021,11 @@ var ESPACES_PORTAIL_SERVICES = [
     ] }
   ,{ id:'collecte', nom:'Partenaire technique', accent:'#0F766E', description:"Vous renseignez des données pour le compte de l'organisation.",
     services:["Budget : saisir mes budgets à collecter et suivre mes envois","Indicateur : en attente de SoftMeal"],
-    guideDesc:"l'accès à l'espace Partenaire technique : vos accès sont communiqués par votre responsable, la saisie des contributions budgétaires par périmètre et le suivi de vos envois. Les indicateurs seront disponibles avec SoftMeal.",
-    champSpecifiqueLabel:"Identifiant de partenaire",
-    accesDirect:false, validationRequise:true, badge:'Identifiants fournis',
-    pasDeCreationCompte:true, shellCible:'screen-portail-collecte',
-    sousTitreGate:"Vos accès vous sont communiqués par votre responsable — aucune création de compte de votre part.",
-    aideConnexion:"Connectez-vous avec l'e-mail et le mot de passe communiqués par votre responsable.",
+    guideDesc:"la création de votre compte (validé ensuite par l'organisation), l'accès à l'espace Partenaire technique, la saisie des contributions budgétaires par périmètre et le suivi de vos envois. Les indicateurs seront disponibles avec SoftMeal.",
+    champSpecifiqueLabel:"Organisation (cabinet, ONG, institution)",
+    accesDirect:false, validationRequise:true, badge:'Compte validé par l\'organisation',
+    shellCible:'screen-portail-collecte',
+    aideConnexion:"Connectez-vous avec l'e-mail et le mot de passe de votre compte, une fois celui-ci validé par l'organisation.",
     note:"Partenaires techniques : saisissez vos données budgétaires directement en ligne." }
 ];
 var espaceActuelPortail = null;
@@ -25987,7 +26099,15 @@ function validerConnexionSalarieSR(){
   var email = document.getElementById('login-salarie-email').value.trim();
   var mdp = document.getElementById('login-salarie-mdp').value.trim();
   if(!email || !mdp){ sbPortalNotice('Merci de renseigner votre e-mail et votre mot de passe.'); return; }
-  if(espaceActuelPortail==='collecte'){ ouvrirPortailCollecte(); return; }
+  if(espaceActuelPortail==='collecte'){ 
+    var pt = window.sbPtFind ? window.sbPtFind(email) : null;
+    if(!pt){ sbPortalNotice('Aucun compte Partenaire technique avec cet e-mail : créez d\'abord votre compte.'); return; }
+    if(pt.st==='En attente'){ sbPortalNotice('Votre compte est en attente de validation par l\'organisation.'); return; }
+    if(pt.st==='Rejeté'){ sbPortalNotice('Votre demande de compte a été rejetée' + (pt.motif ? ' : ' + pt.motif : '.')); return; }
+    if(pt.st==='Suspendu'){ sbPortalNotice('Votre compte est suspendu' + (pt.motif ? ' : ' + pt.motif : '.')); return; }
+    var mots = pt.nom.split(' '), pre = mots.filter(function(w){ return w !== w.toUpperCase(); }).join(' ') || mots[0];
+    PC.user = { nom: pt.nom, prenom: pre, init: mots.slice(0,2).map(function(w){ return w.charAt(0).toUpperCase(); }).join('') };
+    ouvrirPortailCollecte(); return; }
   sbPortalNotice('Le Portail Employé est fourni par SoftGRH — non simulé dans la maquette SoftBudget.');
 }
 
@@ -26092,6 +26212,11 @@ function soumettreCreationCompte(){
   var nom = document.getElementById('cc-nom').value.trim();
   var email = document.getElementById('cc-email').value.trim();
   if(!nom || !email){ sbPortalNotice('Merci de renseigner au moins votre nom et votre e-mail.'); return; }
+  if(espaceActuelPortail==='collecte' && window.sbPtCreate){
+    if(window.sbPtFind(email)){ sbPortalNotice('Un compte existe déjà avec cet e-mail : connectez-vous, ou attendez la validation de votre demande.'); return; }
+    var ch=document.getElementById('cc-champ-espace');
+    window.sbPtCreate(nom, email, document.getElementById('cc-telephone').value.trim(), ch?ch.value.trim():'');
+  }
   finaliserCreationCompteSR();
 }
 
