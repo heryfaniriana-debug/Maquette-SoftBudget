@@ -31570,7 +31570,7 @@ function simplePrune(root){ if(!root) return; const ids=new Set(menu().flatMap(g
   V.conventions = function(){
     var plans=cvPlans(); if(!plans.find(function(p){ return p.id===CVPL; })) CVPL=plans[0].id;
     var totM=CONV.reduce(function(a,x){ return a+x.mt; },0), totR=CONV.reduce(function(a,x){ return a+cvSum(x,'bud'); },0);
-    var rows=CONV.map(function(x){ var r=cvSum(x,'bud'), rest=x.mt-r; return '<tr><td><b>'+x.lib+'</b><div class="muted" style="font-size:12px">'+FIN_LIB[x.fin]+'</div></td><td>'+x.sig+'</td><td>'+x.clo+'</td><td class="n">'+mga(x.mt)+'</td><td class="n">'+mga(r)+'</td><td class="n" style="color:'+(rest===0?'var(--ok)':'var(--ko)')+'">'+mga(rest)+'</td><td style="text-align:right"><button class="btn sm" data-ev="cv-open" data-id="'+x.id+'">Répartir</button></td></tr>'; }).join('');
+    var rows=CONV.map(function(x){ var r=cvSum(x,'bud'), rest=x.mt-r, al=cvAlert(x); return '<tr><td><b>'+x.lib+'</b> <span class="muted" style="font-size:12px">V'+(x.revs.length)+(x.revs.length>1?' · '+x.revs[x.revs.length-1].motif.toLowerCase():'')+'</span><div class="muted" style="font-size:12px">'+FIN_LIB[x.fin]+'</div>'+(al?'<div style="font-size:12px;color:var(--ko)">'+al+'</div>':'')+'</td><td>'+x.sig+'</td><td>'+x.clo+'</td><td class="n">'+mga(x.mt)+'</td><td class="n">'+mga(r)+'</td><td class="n" style="color:'+(rest===0?'var(--ok)':'var(--ko)')+'">'+mga(rest)+'</td><td style="text-align:right;white-space:nowrap"><button class="btn sm" data-ev="cv-rev" data-id="'+x.id+'">Réviser</button> <button class="btn sm" data-ev="cv-open" data-id="'+x.id+'">Répartir</button></td></tr>'; }).join('');
     return page('conventions','Conventions et dotations','','<button class="btn pri" data-ev="cv-new">+ Nouvelle convention ou dotation</button>')
       +'<div class="card"><div class="tw"><table><thead><tr><th>Convention ou dotation</th><th>Signature</th><th>Clôture</th><th class="n">Montant (MGA)</th><th class="n">Réparti par composante</th><th class="n">Reste à répartir</th><th></th></tr></thead><tbody>'+rows+'<tr class="tot"><td colspan="3">Total</td><td class="n">'+mga(totM)+'</td><td class="n">'+mga(totR)+'</td><td class="n">'+mga(totM-totR)+'</td><td></td></tr></tbody></table></div></div>';
   };
@@ -31584,6 +31584,29 @@ function simplePrune(root){ if(!root) return; const ids=new Set(menu().flatMap(g
       +'<div class="tw"><table><thead><tr><th>Poste du plan</th><th class="n">Montant (MGA)</th><th class="n">%</th></tr></thead><tbody>'+lines+'<tr class="tot"><td>Total réparti</td><td class="n">'+mga(sum)+'</td><td class="n">'+(CVD.mt?(sum/CVD.mt*100).toFixed(1).replace('.',','):'0')+' %</td></tr><tr class="sub"><td>Reste à répartir</td><td class="n" style="color:'+(rest===0?'var(--ok)':'var(--ko)')+'">'+mga(rest)+'</td><td></td></tr></tbody></table></div></div>'
       +'<div class="md-f" style="justify-content:space-between"><button class="btn" data-ev="cvm-del">Supprimer</button><span style="display:flex;gap:8px"><button class="btn" data-act="close-md">Annuler</button><button class="btn pri" data-ev="cvm-save">Enregistrer</button></span></div>', true);
   }
+  function cvDec(c){ return CATS.filter(function(k){ return k.fin===c.fin; }).reduce(function(a,k){ return a+k.ant+paidBy(k.fin,k.match); },0); }
+  function cvAlert(c){ var d=cvDec(c); if(c.mt<d) return 'Montant inférieur au décaissé'; var p27=CATS.filter(function(k){ return k.fin===c.fin; }).reduce(function(a,k){ return a+cat27(k); },0); return (c.fin!=='RPI'&&p27>c.mt-d)?'PTBA 2027 supérieur au solde de la convention':''; }
+  var CVR=null;
+  function cvRevModal(id, err){
+    var c=CONV.find(function(x){ return x.id===id; }); if(!c) return; CVR=CVR&&CVR.id===id?CVR:{id:id, mt:c.mt, date:'20/12/2026', motif:'Avenant', ref:''};
+    var hist=c.revs.slice().reverse().map(function(r){ var rep=r.v?Object.keys(r.v.bud||{}).reduce(function(a,k){ return a+(r.v.bud[k]||0); },0):null; return '<tr><td>V'+(r.n+1)+'</td><td>'+r.date+'</td><td>'+r.motif+(r.ref?' · '+r.ref:'')+'</td><td class="n">'+mga(r.mt)+'</td><td class="n">'+(r.avant==null?'—':(r.mt-r.avant>=0?'+':'')+mga(r.mt-r.avant))+'</td></tr>'; }).join('');
+    var ec=CVR.mt-c.mt;
+    showModal('<div class="md-h"><h3>Réviser — '+c.lib+'</h3><button class="x" data-act="close-md">'+ico('x')+'</button></div><div class="md-b scroll"><div class="gate-g2"><div class="fld"><label>Montant actuel (MGA)</label><input value="'+fmt(c.mt)+'" disabled style="text-align:right"></div><div class="fld"><label>Nouveau montant (MGA)</label><input id="rv-mt" value="'+fmt(CVR.mt)+'" style="text-align:right"></div><div class="fld"><label>Date</label><input id="rv-d" value="'+CVR.date+'"></div><div class="fld"><label>Motif</label><select id="rv-m">'+['Avenant','Annulation partielle','Effet de change','Réallocation entre catégories','Autre'].map(function(m){ return '<option'+(m===CVR.motif?' selected':'')+'>'+m+'</option>'; }).join('')+'</select></div><div class="fld" style="grid-column:1/-1"><label>Référence du document signé</label><input id="rv-r" value="'+CVR.ref+'"></div></div>'
+      +'<p style="margin:4px 0 14px">Écart : <b style="color:'+(ec<0?'var(--ko)':'var(--ok)')+'">'+(ec>=0?'+':'')+mga(ec)+' MGA</b></p><div id="rv-err" style="color:var(--ko);font-size:13px;margin-bottom:8px">'+(err||'')+'</div>'
+      +'<div class="tw"><table><thead><tr><th>Version</th><th>Date</th><th>Motif</th><th class="n">Montant (MGA)</th><th class="n">Écart</th></tr></thead><tbody>'+hist+'</tbody></table></div></div><div class="md-f"><button class="btn" data-act="close-md">Annuler</button><button class="btn pri" data-ev="rv-ok">Appliquer la révision</button></div>', true);
+  }
+  function cvRevRead(){ if(!CVR) return; CVR.mt=cvDig(document.getElementById('rv-mt').value); CVR.date=document.getElementById('rv-d').value.trim(); CVR.motif=document.getElementById('rv-m').value; CVR.ref=document.getElementById('rv-r').value.trim(); }
+  document.addEventListener('click', function(e){
+    var b=e.target.closest('[data-ev]'); if(!b) return; var ev=b.dataset.ev;
+    if(ev==='cv-rev'){ CVR=null; cvRevModal(b.dataset.id); }
+    else if(ev==='rv-ok'&&CVR){ cvRevRead(); var c=CONV.find(function(x){ return x.id===CVR.id; });
+      if(!CVR.mt||CVR.mt===c.mt){ cvRevModal(CVR.id,'Indiquez un nouveau montant différent du montant actuel.'); return; }
+      if(!/^\d\d\/\d\d\/\d{4}$/.test(CVR.date)){ cvRevModal(CVR.id,'La date doit être au format JJ/MM/AAAA.'); return; }
+      var dec=cvDec(c); if(CVR.mt<dec){ cvRevModal(CVR.id,'Le nouveau montant est inférieur au montant déjà décaissé ('+mga(dec)+' MGA).'); return; }
+      c.revs[c.revs.length-1].v=JSON.parse(JSON.stringify(c.v));
+      c.revs.push({n:c.revs.length, date:CVR.date, motif:CVR.motif, ref:CVR.ref, avant:c.mt, mt:CVR.mt}); c.mt=CVR.mt; var id=CVR.id; CVR=null; closeAll(); render(); cvOpen(id); }
+  });
+  document.addEventListener('change', function(e){ if(e.target.id==='rv-mt'||e.target.id==='rv-d'||e.target.id==='rv-m'||e.target.id==='rv-r'){ cvRevRead(); cvRevModal(CVR.id); } });
   function cvNew(){
     var fo=Object.keys(FIN_LIB).filter(function(k){ return ['IDA','IDAD','BAD','RPI','AUT'].indexOf(k)>=0; }).map(function(k){ return '<option value="'+k+'">'+FIN_LIB[k]+'</option>'; }).join('');
     showModal('<div class="md-h"><h3>Nouvelle convention ou dotation</h3><button class="x" data-act="close-md">'+ico('x')+'</button></div><div class="md-b scroll"><div class="gate-g2"><div class="fld"><label>Intitulé</label><input id="cn-lib"></div><div class="fld"><label>Financeur</label><select id="cn-fin">'+fo+'</select></div><div class="fld"><label>Montant (MGA)</label><input id="cn-mt" style="text-align:right"></div><div class="fld"><label>Date de signature</label><input id="cn-sig" placeholder="jj/mm/aaaa"></div><div class="fld"><label>Date de clôture</label><input id="cn-clo" placeholder="jj/mm/aaaa"></div></div><div id="cn-err" style="color:var(--ko);font-size:13px"></div></div><div class="md-f"><button class="btn" data-act="close-md">Annuler</button><button class="btn pri" data-ev="cv-add">Enregistrer</button></div>');
@@ -31593,7 +31616,7 @@ function simplePrune(root){ if(!root) return; const ids=new Set(menu().flatMap(g
     var b=e.target.closest('[data-ev]'); if(!b) return; var ev=b.dataset.ev;
     if(ev==='cv-open'){ cvOpen(b.dataset.id); }
     else if(ev==='cv-new'){ cvNew(); }
-    else if(ev==='cv-add'){ var lib=document.getElementById('cn-lib').value.trim(), mt=cvDig(document.getElementById('cn-mt').value); if(!lib||!mt){ document.getElementById('cn-err').textContent='Renseignez l’intitulé et le montant.'; return; } CVN++; CONV.push({id:'CV'+CVN, lib:lib, fin:document.getElementById('cn-fin').value, mt:mt, sig:document.getElementById('cn-sig').value||'—', clo:document.getElementById('cn-clo').value||'—', v:{}}); closeAll(); render(); cvOpen('CV'+CVN); }
+    else if(ev==='cv-add'){ var lib=document.getElementById('cn-lib').value.trim(), mt=cvDig(document.getElementById('cn-mt').value); if(!lib||!mt){ document.getElementById('cn-err').textContent='Renseignez l’intitulé et le montant.'; return; } CVN++; var sg=document.getElementById('cn-sig').value||'20/12/2026'; CONV.push({id:'CV'+CVN, lib:lib, fin:document.getElementById('cn-fin').value, mt:mt, sig:sg, clo:document.getElementById('cn-clo').value||'—', v:{}, revs:[{n:0,date:sg,motif:'Convention initiale',ref:'',avant:null,mt:mt}]}); closeAll(); render(); cvOpen('CV'+CVN); }
     else if(ev==='cvm-eq'){ var ps=cvPostes(CVD.plan); if(!ps.length) return; var o={}, part=Math.floor(CVD.mt/ps.length/1e6)*1e6, acc=0; ps.forEach(function(x,j){ o[x.code]=j<ps.length-1?part:CVD.mt-acc; acc+=part; }); CVD.v[CVD.plan]=o; cvModal(); }
     else if(ev==='cvm-save'){ var c=CONV.find(function(x){ return x.id===CVD.id; }); c.mt=CVD.mt; c.v=CVD.v; CVPL=CVD.plan; CVD=null; closeAll(); render(); }
     else if(ev==='cvm-del'){ CONV=CONV.filter(function(x){ return x.id!==CVD.id; }); CVD=null; closeAll(); render(); }
@@ -31604,6 +31627,8 @@ function simplePrune(root){ if(!root) return; const ids=new Set(menu().flatMap(g
     else if(ev==='cvm-mt'){ CVD.mt=cvDig(t.value); cvModal(); }
     else if(ev==='cvm-val'){ (CVD.v[CVD.plan]=CVD.v[CVD.plan]||{})[t.dataset.code]=cvDig(t.value); cvModal(); }
   });
+  CONV.forEach(function(c){ c.revs=[{n:0,date:c.sig,motif:'Convention initiale',ref:'',avant:null,mt:c.mt}]; });
+  CONV[2].revs=[{n:0,date:'20/09/2022',motif:'Convention initiale',ref:'',avant:null,mt:10000000000},{n:1,date:'14/02/2025',motif:'Avenant',ref:'Avenant n°1',avant:10000000000,mt:11100000000}];
   cvSeed();
   var _sai2 = V.saisie;
   function svCamp(){ return adv() ? (DB.camps||[]).find(function(c){ return c.ex===2027 && c.st!=='Abandonnée'; }) : null; }
