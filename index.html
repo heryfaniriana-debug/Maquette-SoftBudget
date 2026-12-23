@@ -31833,13 +31833,13 @@ function simplePrune(root){ if(!root) return; const ids=new Set(menu().flatMap(g
   function openGate(){
     var opt=function(a,v){ return a.map(function(x){ return '<option value="'+x[0]+'"'+(x[0]===v?' selected':'')+'>'+x[1]+'</option>'; }).join(''); };
     var list=gateControls(), h='<div class="md-h"><h3>Choisir les données à afficher</h3><button class="x" data-act="close-md">'+ico('x')+'</button></div><div class="md-b scroll">';
-    h+='<div class="gate-blk"><h4>Cadre et exercice</h4><div class="gate-g2"><div class="fld"><label>1. Cadre budgétaire</label><select id="gt-cad">'+opt(GCAD,G.cadre)+'</select></div><div class="fld"><label>2. Exercice</label><select id="gt-ex">'+opt(GEX,G.ex)+'</select></div></div></div>';
+    h+='<div class="gate-blk"><h4>Exercice</h4><div class="gate-g2"><div class="fld"><label>Exercice</label><select id="gt-ex">'+opt(GEX,G.ex)+'</select></div></div></div>';
     if(list.length){ h+='<div class="gate-blk"><h4>Affichage</h4><div class="gate-g2">'; list.forEach(function(o,i){ h+= o.card ? '<div style="grid-column:1/-1" data-gtc="'+i+'"></div>' : '<div class="fld"><label>'+o.l+'</label><div data-gtc="'+i+'"></div></div>'; }); h+='</div></div>'; }
     h+='</div><div class="md-f"><button class="btn" data-act="close-md">Annuler</button><button class="btn pri" id="gt-ok">Afficher</button></div>';
     showModal(h, list.some(function(o){return o.card})); G.pending=true;
     list.forEach(function(o,i){ var slot=document.querySelector('#modal [data-gtc="'+i+'"]'); if(!slot) return; if(o.card){ var cl=o.card.cloneNode(true); cl.classList.remove('enh-off'); cl.style.cssText='border:0;padding:0;margin:0'; slot.appendChild(cl); } else slot.appendChild(o.c.cloneNode(true)); });
     document.getElementById('gt-ok').addEventListener('click', function(){
-      G.cadre=document.getElementById('gt-cad').value; G.ex=document.getElementById('gt-ex').value; G.ok=true; G.pending=false; document.body.dataset.gate=''; _ca(); render(); enhance();
+      G.ex=document.getElementById('gt-ex').value; G.ok=true; G.pending=false; document.body.dataset.gate=''; _ca(); render(); enhance();
     });
   }
   function eyebrow(c){ var ph=c.querySelector('.ph'); if(!ph||ph.querySelector('.eyebrow')) return; var on=document.querySelector('#nav .nav-it.on'), g=on&&on.closest('.grp'), h=g&&g.querySelector('.grp-h'), lab=h&&h.childNodes[1]?h.childNodes[1].textContent.trim():''; if(!lab) return; var d=ph.firstElementChild; if(!d) return; var e=document.createElement('div'); e.className='eyebrow'; e.textContent=lab.replace(/^\d+\.\s*/,''); d.insertBefore(e,d.firstChild); }
