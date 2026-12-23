@@ -28008,6 +28008,7 @@ tr.tot td{background:var(--n50)!important;border-top:1px solid var(--n200)!impor
 .tabs button,.tab,.ux-tabs button{min-height:44px;padding:0 16px;font:600 14px 'Inter',sans-serif;color:var(--n600)}
 .tabs button.on,.tab.on,.ux-tabs button.on{color:var(--navy-700);border-bottom:2px solid var(--navy-700)}
 .modal{border-radius:16px;width:min(672px,94vw)}.modal.lg{width:min(896px,94vw)}
+#modal.lg:has(.svf){width:min(1000px,96vw)}#modal:has(.svf) .md-b.scroll{max-height:78vh;padding:14px 20px}#modal .svf-ck{margin:2px 0 0!important}#modal .svf{grid-template-columns:repeat(6,1fr);gap:12px}#modal .svf-g{grid-column:span 2}#modal .svf-g:nth-child(3){grid-column:1/-1;order:5;display:grid;grid-template-columns:1fr 1fr;gap:0 16px}#modal .svf-g:nth-child(3)>.svf-h,#modal .svf-g:nth-child(3)>.svf-note{grid-column:1/-1}#modal .svf-g:nth-child(3) .svf-note{display:none}#modal .svf-g{padding:10px 14px 12px}#modal .svf .fld{margin:0 0 8px}#modal .svf .fld:last-child{margin-bottom:0}#modal .svf select{height:38px}#modal .svf-h{margin-bottom:6px}#modal .md-b .gate-blk{margin-bottom:10px}#modal .svf-seg button{white-space:normal;line-height:1.2;padding:8px 6px}#modal .svf select{padding:6px 8px;font-size:13.5px}#modal .svf-foot{margin-top:16px}#modal .gate-blk .fld select{max-width:100%}
 .md-h{padding:20px 24px;border-bottom:0}.md-h h3{font:600 18px var(--fh);color:var(--navy-950)!important}
 .md-b{padding:0 24px 8px}.md-f{padding:16px 24px 20px;border-top:1px solid var(--n100);justify-content:flex-end}
 .md-h .x{width:44px;height:44px;border-radius:8px}
@@ -31436,7 +31437,7 @@ const AX_ALIAS = {pub:{fin:'pl:fin:0',prog:'pl:bud:0',sub:'pl:bud:1',line:'pl:bu
 const _axes0 = axes;
 // rattachement d'une imputation (ligne, financier, site) au poste de plus bas niveau de chaque plan
 function planLeaf(p, c){ const l=lineOf(c.line)||{};
-  switch(p.id){ case 'bud': return c.line; case 'cpt': return l.cpt; case 'fin': return c.fin; case 'geo': return geoOf(c);
+  switch(p.id){ case 'bud': return c.line; case 'cpt': return l.cpt; case 'fin': { const FM={IDA:'05',IDAD:'05',BAD:'07',RPI:'03'}, k=FM[c.fin]; return (k&&p.postes.some(z=>z.code===k))?k:c.fin; } case 'geo': return geoOf(c);
     case 'cat': { const y=p.postes.find(z=>z.lib===l.cat); return y?y.code:null; } default: return null; } }
 function planUp(p, code, i){ let y=p.postes.find(z=>z.code===code), n=0; if(!y) return null;
   while(y && p.niv.indexOf(y.niv)>i && n++<8) y=p.postes.find(z=>z.code===y.parent);
