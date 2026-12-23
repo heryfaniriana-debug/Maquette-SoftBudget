@@ -28079,7 +28079,7 @@ const NICO = {
 };
 const nSvg = (k,c) => `<svg class="${c||''}" viewBox="0 0 24 24">${NICO[k]||NICO.doc}</svg>`;
 function gIco(l){ const k = /^Accueil/.test(l)?'home':/^Préparer/.test(l)?'prep':/^Suivre/.test(l)?'track':/^Exécuter/.test(l)?'exec':/^Financement/.test(l)?'fin':/^Compte administratif/.test(l)?'ca':/^Analyser/.test(l)?'ana':/^Clôturer/.test(l)?'close':/AI$/.test(l)?'ai':/^Paramètres/.test(l)?'set':'doc'; return nSvg(k); }
-function sIco(l){ const k = {'Organisation':'org','Plans et référentiels':'layers','Intégration SoftAppli':'link','Circuits et règles':'flow','Utilisateurs et accès':'users','États personnalisés':'doc','Élaboration par campagne':'flow','Saisie directe':'doc','Paramètres':'tune','Édition':'print'}[l]||'doc'; return nSvg(k,'si'); }
+function sIco(l){ const k = {'Organisation':'org','Plans et référentiels':'layers','Gestion des plans':'layers','Saisie des plans':'layers','Intégration SoftAppli':'link','Circuits et règles':'flow','Utilisateurs et accès':'users','États personnalisés':'doc','Élaboration par campagne':'flow','Saisie directe':'doc','Paramètres':'tune','Édition':'print'}[l]||'doc'; return nSvg(k,'si'); }
 
 /* ============ Utilitaires ============ */
 const $ = s => document.querySelector(s);
@@ -28446,7 +28446,7 @@ function menu(){
       : [['synthese','Synthèse du contrôleur de gestion'],['cr','Compte de résultat budgétaire'],['alertes','Écarts et alertes'],['atterrissage','Atterrissage et prévisions'],['etats','États prévisionnels'],['pluri','Analyse pluriannuelle'],['rapports','Rapports et exports']]},
     {label:'Clôturer l’exercice',items:[['reports','Report des crédits'],['cloture','Clôture de l’exercice']]},
     {label:'Budget AI',items:[['ai-bud','Assistance budgétaire AI'],['ai-fin','Assistance financière AI'],['ai-fon','Assistance fonctionnelle AI']]},
-    {label:'Paramètres',items:[['modes','Profil et mode de gestion','Organisation'],['sites','Sites et autorisations','Organisation'],['plansconf','Configuration des plans','Plans et référentiels'],['plans','Saisie des plans','Plans et référentiels'],['structure','Structure budgétaire','Plans et référentiels'],['devises','Devises et cours','Plans et référentiels'],['liaisons','Liaisons SoftAppli','Intégration SoftAppli'],['coherence','Cohérence avec Soft Accounting','Intégration SoftAppli'],['circuits','Circuits de visa','Circuits et règles'],['trev','Types de révision','Circuits et règles'],['seuils','Seuils d’alerte et relances','Circuits et règles'],['utilisateurs','Utilisateurs et droits','Utilisateurs et accès'],...(adv()?[['ptacc','Comptes du portail et affectations','Utilisateurs et accès']]:[]),['audit','Historique des actions','Utilisateurs et accès']]}
+    {label:'Paramètres',items:[['modes','Profil et mode de gestion','Organisation'],['sites','Sites et autorisations','Organisation'],['plansconf','Configuration des plans','Gestion des plans'],...((DB&&DB.plans)||[]).filter(p=>p.used).sort((a,b)=>['cpt','bud','cat','geo','fin'].concat(['prod','inv']).indexOf(a.id)-['cpt','bud','cat','geo','fin'].concat(['prod','inv']).indexOf(b.id)).map(p=>['pl_'+p.id,p.saName,'Gestion des plans › Saisie des plans']),['structure','Structure budgétaire','Plans et référentiels'],['devises','Devises et cours','Plans et référentiels'],['liaisons','Liaisons SoftAppli','Intégration SoftAppli'],['coherence','Cohérence avec Soft Accounting','Intégration SoftAppli'],['circuits','Circuits de visa','Circuits et règles'],['trev','Types de révision','Circuits et règles'],['seuils','Seuils d’alerte et relances','Circuits et règles'],['utilisateurs','Utilisateurs et droits','Utilisateurs et accès'],...(adv()?[['ptacc','Comptes du portail et affectations','Utilisateurs et accès']]:[]),['audit','Historique des actions','Utilisateurs et accès']]}
   ].filter(Boolean);
   return G.map((g,i)=>({...g, id:'g'+(i+1), n:i+1}));
 }
@@ -30850,20 +30850,26 @@ const posteSt = (p,y) => { if(!(p.sync&&CONN.SA)) return '<span class="b b-neu">
 function orderPostes(p){ const o=[]; const add=par=>p.postes.filter(y=>(y.parent||'')===par).forEach(y=>{ if(o.includes(y)) return; o.push(y); add(y.code); }); add(''); p.postes.forEach(y=>{ if(!o.includes(y)) o.push(y); }); return o; }
 const behLast = y => [y.imput?'Imputable':'',y.budg?'Budgétisable':'',y.qte?'Quantités':''].filter(Boolean).join(', ')||'—';
 const behAna = y => [y.ventil?'Ventilation obligatoire':'', y.ctrl&&y.ctrl!=='Aucun'?'Contrôle '+y.ctrl.toLowerCase():''].filter(Boolean).join(', ')||'—';
-V.plans = () => { respSeed();
+V.plans = (pid) => { respSeed(); if(pid){ if(S.psLast!==pid){ S.psFilt={}; S.psPage=0; S.psSel=null; S.psDraft=null; S.psMode='Liste'; S.psLast=pid; } S.planOpen=pid; }
   const used = DB.plans.filter(p=>p.used);
   if(!used.find(p=>p.id===S.planOpen)) S.planOpen = (used.find(p=>p.principal)||used[0]).id;
   const p=curPlan(), mode=S.psMode||'Liste', d=S.psDraft, selY=p.postes.find(y=>y.code===S.psSel), sync=false;
-  const head = page('plans','','Même écran que Soft Accounting (Paramétrages › Gestion des plans › Saisie des plans). Choisissez le plan, puis ajoutez ou modifiez ses postes..');
-  const tabs = `<div class="p-tabs" style="margin-bottom:12px">${used.map(q=>`<button class="${q===p?'on':''}" data-act="ps-plan" data-id="${q.id}">${q.saName}${q.saName!==q.lib?`<span class="muted" style="font-weight:400;font-size:11.5px;margin-left:5px">${q.lib.replace(/ \(.*\)$/,'')}</span>`:''}</button>`).join('')}</div>`;
+  const head = page('pl_'+p.id,'','');
+  const tabs = '';
   const bar = `<div class="card" style="padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">${saBar([['+ Ajouter','ps-add','',!!d],[ico('edit')+'Modifier','ps-mod','',!!d||!selY],['Supprimer','ps-del','',!!d||!selY],[ico('check')+'Enregistrer','ps-save','pri',!d],['Annuler','ps-cancel','',!d],null,[ico('dl')+'Importer','ps-imp','',!!d||!canPlan()],['Imprimer','pc-print'],[ico('dl')+'Exporter','pc-exp']])}${sync?`<button class="btn sm" data-entry="plan|sync">${ico('sync')}Synchroniser avec Soft Accounting</button>`:''}${saModes(mode,'ps-mode')}</div>`;
   const info = `<div class="muted" style="font-size:12.5px;margin:-6px 0 12px">${p.lib} · code ${p.code} · ${p.lv.map(l=>`${l.lib} (${l.fmt.toLowerCase()}, ${l.nb} car.)`).join(' › ')} · base commune Soft Accounting / SoftBudget</div>`;
   if(mode==='Liste'){
-    const O=orderPostes(p), extra = sync ? saOf(p.id).filter(x=>!p.postes.find(y=>y.code===x.code)) : [];
-    return head + tabs + info + bar + `<div class="card">${O.length?`<div class="muted" style="font-size:12px;margin-bottom:8px">Double-clic ou « Modifier » pour ouvrir la ligne en saisie.</div><div class="tw"><table><thead><tr><th>Niveau</th><th>Code parent</th><th>Code</th><th>Libellé</th><th>Racine de compte rattachée</th><th>Comportements du dernier niveau</th><th>Comportements analytiques</th>${p.principal?`<th>${isPub()?'Responsable de l’activité':'Responsable de la ligne'}</th>`:''}<th>Actif</th></tr></thead><tbody>
-      ${O.map(y=>{const lvl=p.niv.indexOf(y.niv); return `<tr class="click ${y.code===S.psSel?'selr':''} ${lvl===0&&p.niv.length>1?'sub':''}" data-prow="${y.code}"><td>${lvl+1} — ${y.niv}</td><td class="code">${y.parent||''}</td><td class="code" style="padding-left:${10+lvl*14}px">${y.code}</td><td style="min-width:230px">${y.lib}${y.man?' <span class="src src-MAN" style="cursor:default">Saisie manuelle</span>':''}</td><td class="code">${y.racine||''}</td><td style="font-size:12px">${behLast(y)}</td><td style="font-size:12px">${behAna(y)}</td>${p.principal?`<td style="font-size:12.5px">${lvl===p.niv.length-1?`<b>${respOfAct(y.code)}</b>${y.resp?'':'<div class="muted" style="font-size:11px">par défaut</div>'}`:''}</td>`:''}<td>${y.actif!==false?'<span class="b b-ok">Oui</span>':'<span class="b b-neu">Non</span>'}</td></tr>`;}).join('')}
-      ${extra.map(x=>`<tr class="dupr"><td>${p.niv.indexOf(x.niv)+1} — ${x.niv}</td><td class="code">${x.parent||''}</td><td class="code">${x.code}</td><td>${x.lib}</td><td class="code">${x.racine||''}</td><td></td><td></td><td></td><td><span class="b b-warn">Absent de SoftBudget</span> <button class="btn sm" data-act="coh-fix" data-k="${p.id}|sb|${x.code}" data-a="a">Créer</button></td></tr>`).join('')}
-      </tbody></table></div>`:'<p class="muted">Aucune ligne dans ce plan : utilisez « Ajouter ».</p>'}</div>`;
+    const F=S.psFilt||{}, sz=S.psSize||10, spec=p.id==='fin'?'Bailleur':p.id==='cpt'?'Sens habituel':'';
+    const cl = y => ({code:y.code, lib:y.lib, niv:String(p.niv.indexOf(y.niv)+1), par:y.parent||'', spec:p.id==='fin'?finBail(p,y):p.id==='cpt'?(y.sens||(/^[79]/.test(y.code)?'Crédit':'Débit')):'', st:y.actif!==false?'Actif':'Inactif'});
+    const rows=orderPostes(p).filter(y=>{ const c=cl(y); return Object.keys(F).every(k=>!F[k]||(k==='st'?c.st===F[k]:String(c[k]).toLowerCase().includes(F[k].toLowerCase()))); });
+    const pages=Math.max(1,Math.ceil(rows.length/sz)), pg=Math.min(S.psPage||0,pages-1), vis=rows.slice(pg*sz,pg*sz+sz);
+    const fi=(k,l)=>`<td><input class="pin" data-psfilt="${k}" value="${(F[k]||'').replace(/"/g,'&quot;')}" placeholder="Filtrer ${l}"></td>`, nc=spec?6:5;
+    return head + info + bar + `<div class="card"><div class="muted" style="font-size:12px;margin-bottom:8px">Double-clic ou « Modifier » pour ouvrir la ligne en saisie.</div><div class="tw"><table><thead><tr><th>Code</th><th>Libellé</th><th>Niveau</th><th>Code parent</th>${spec?`<th>${spec}</th>`:''}<th>Statut</th></tr>
+      <tr>${fi('code','Code')}${fi('lib','Libellé')}${fi('niv','Niveau')}${fi('par','Code parent')}${spec?fi('spec',spec):''}<td><select class="pin" data-psfilt="st"><option value="">Tous</option><option ${F.st==='Actif'?'selected':''}>Actif</option><option ${F.st==='Inactif'?'selected':''}>Inactif</option></select></td></tr></thead><tbody>
+      <tr class="click" data-act="ps-add1"><td colspan="${nc}"><b>+ Nouvel élément de niveau 1</b></td></tr>
+      ${vis.map(y=>{const c=cl(y), lvl=p.niv.indexOf(y.niv); return `<tr class="click ${y.code===S.psSel?'selr':''} ${lvl===0&&p.niv.length>1?'sub':''}" data-prow="${y.code}"><td class="code" style="padding-left:${10+lvl*14}px">${y.code}</td><td style="min-width:230px">${y.lib}${y.man?' <span class="src src-MAN" style="cursor:default">Saisie manuelle</span>':''}</td><td>${c.niv}</td><td class="code">${c.par}</td>${spec?`<td>${c.spec}</td>`:''}<td>${y.actif!==false?'<span class="b b-ok">Actif</span>':'<span class="b b-neu">Inactif</span>'}</td></tr>`;}).join('')}
+      </tbody></table></div>
+      <div style="display:flex;align-items:center;gap:8px;justify-content:flex-end;margin-top:10px;font-size:13px">Lignes par page <select class="pin" data-pssize style="width:auto">${[10,25,50,100].map(n=>`<option ${n===sz?'selected':''}>${n}</option>`).join('')}</select><button class="btn sm" data-pspage="${pg-1}" ${pg?'':'disabled'}>Précédent</button><span>${pg+1} / ${pages}</span><button class="btn sm" data-pspage="${pg+1}" ${pg<pages-1?'':'disabled'}>Suivant</button></div></div>`;
   }
   const y = d || selY;
   if(!y) return head + tabs + info + bar + `<div class="card"><p class="muted">Sélectionnez une ligne dans la liste, ou utilisez « Ajouter ».</p></div>`;
@@ -30883,6 +30889,8 @@ V.plans = () => { respSeed();
     ${ro?`<div style="margin-top:10px">${posteSt(p,y)}</div>`:''}<div id="ps-err" style="color:var(--ko);font-size:13px;margin-top:8px"></div></div>`;
 };
 const canPlan = () => true;
+function finBail(p,y){ const r=y.parent?(p.postes.find(z=>z.code===y.parent)||y):y, l=r.lib; return /FIDA/.test(l)?'FIDA':/ASAP/.test(l)?'ASAP':/IDA/.test(l)?'IDA':/BAD/.test(l)?'BAD':/Gouvernement/.test(l)?'Gouvernement malagasy':/bénéficiaires/i.test(l)?'Bénéficiaires':''; }
+['cpt','bud','cat','geo','fin','prod','inv','rci'].forEach(id=>{ V['pl_'+id]=()=>V.plans(id); });
 function psCheck(p, y){
   const k=p.niv.indexOf(y.niv), lv=p.lv[k]||{nb:20,fmt:'Alphanumérique'};
   if(!y.code||!y.lib||!y.niv||!y.racine) return 'Les champs Niveau, Code, Libellé et Racine de compte rattachée sont obligatoires.';
@@ -31613,6 +31621,13 @@ function simplePrune(root){ if(!root) return; const ids=new Set(menu().flatMap(g
   function cvSum(c,pid){ var o=(c.v[pid]||{}); return Object.keys(o).reduce(function(a,k){ return a+(o[k]||0); },0); }
   var CVD = null;
   function cvRep(c){ return cvPlans().reduce(function(a,p){ return Math.max(a,cvSum(c,p.id)); },0); }
+  var go0=window.go; window.go=function(id){ if(id==='plans') id='pl_'+(S.planOpen||'bud'); return go0.apply(this,arguments.length?[id].concat([].slice.call(arguments,1)):arguments); };
+  document.addEventListener('change', function(e){ var t=e.target;
+    if(t.dataset&&t.dataset.psfilt!==undefined){ S.psFilt=S.psFilt||{}; S.psFilt[t.dataset.psfilt]=t.value; S.psPage=0; render(); enhance&&0; }
+    else if(t.dataset&&t.dataset.pssize!==undefined){ S.psSize=+t.value; S.psPage=0; render(); } });
+  document.addEventListener('click', function(e){ var b=e.target.closest('[data-pspage],[data-act="ps-add1"]'); if(!b) return;
+    if(b.dataset.pspage!==undefined){ S.psPage=+b.dataset.pspage; render(); }
+    else { var p=curPlan(); S.psDraft={isNew:true,code:'',lib:'',niv:p.niv[0],parent:'',racine:p.id==='cpt'?'6':'2, 6',imput:true,budg:true,qte:false,ventil:false,ctrl:'Aucun',actif:true}; S.psMode='Saisie'; render(); } });
   function cvList(){ var p=DB.plans.find(function(x){ return x.id==='fin'; }); if(!p) return CONV; return p.postes.filter(function(x){ return !x.parent; }).sort(function(a,b){ return a.code<b.code?-1:a.code>b.code?1:0; }).map(function(po){ var c0=CONV.find(function(x){ return x.id===po.code; }); if(po.actif===false&&!(c0&&c0.mt>0)) return null; return po; }).filter(Boolean).map(function(po){ var c=CONV.find(function(x){ return x.id===po.code; }); if(!c){ c={id:po.code, lib:po.lib, fin:po.code, mt:0, sig:'—', clo:'—', v:{}, revs:[]}; CONV.push(c); } c.lib=po.lib; c.off=po.actif===false; return c; }); }
   V.conventions = function(){
     var list=cvList(), totM=list.reduce(function(a,x){ return a+x.mt; },0), totR=list.reduce(function(a,x){ return a+cvRep(x); },0);
