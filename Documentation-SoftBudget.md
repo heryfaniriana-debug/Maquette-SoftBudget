@@ -472,7 +472,7 @@ En mode Simple, un exercice sans donnée affiche : « Pas de collecte. Ajoutez d
 
 **Où** : le sélecteur en haut à gauche propose **SoftBudget EP V2**, **SoftBudget Entité publique** et **SoftBudget Entreprise**. EP V2 s'ouvre au démarrage ; les deux autres restent disponibles et inchangés.
 
-**Fonctionnement** : la barre latérale et le fil d'Ariane sont ceux de la maquette ; le contenu est celui de la version V3 (données simulées du projet PAEPA : lignes budgétaires, engagements, mandats, devises et cours). Un bandeau fin au-dessus de chaque écran donne le choix **Simple / Avancé** (Avancé selon la licence), le **site** de saisie et les exercices.
+**Fonctionnement** : la barre latérale et le fil d'Ariane sont ceux de la maquette ; le contenu est celui de la version V3 (données simulées du projet PAEPA : lignes budgétaires, engagements, mandats, devises et cours). Un bandeau fin au-dessus de chaque écran donne le choix **Simple / Avancé** (Avancé selon la licence), le **site** de saisie et les exercices. Les filtres s'ouvrent dans une fenêtre (bouton **Filtrer**, à droite) ; les boutons d'action (Saisie manuelle, Import Excel, Synchronisation, Exporter) sont alignés à droite de l'en-tête ; il n'y a pas de texte explicatif sous les titres.
 
 **Simple et Avancé** : en Simple, le PTBA se saisit directement (« Saisie du PTBA 2027 »). En Avancé, la saisie directe disparaît : le PTBA passe par la campagne, les propositions des responsables et partenaires, l'arbitrage puis la demande d'ANO du bailleur. « Compte administratif et RFI » n'apparaît qu'en Avancé.
 
