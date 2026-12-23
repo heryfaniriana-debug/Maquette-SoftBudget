@@ -28455,12 +28455,13 @@ const S = {screen:'accueil', open:'g1'};
 const MODE = {pub:'Avancé', ent:'Simple'}, LIC = {pub:'Avancée', ent:'Avancée'};
 const MODE_TXT = {'Simple':'Préparation directe : vous saisissez le budget ligne par ligne et le validez en une étape, sans campagne ni collecte.', 'Avancé':'Parcours structuré : campagne budgétaire, collecte auprès des directions'+' et des partenaires, arbitrage, puis validation.'};
 const adv = () => MODE[DB.profil]==='Avancé';
+const camp = () => adv() && !(DB.profil==='pub' && DB.prepMode==='saisie');
 let SAP='5';
 const SAISIE = {pub:{st:'Brouillon',v:{}}, ent:{st:'Brouillon',v:{}}};
 function menu(){
   const pub=isPub(), A=adv();
   const prep = pub
-    ? (A ? [['campagne','Campagnes PTBA'],['propositions','Propositions'],['arbitrage','Arbitrage et ANO du bailleur'],...(((DB.camps||[]).some(c=>c.ex===2027&&c.st!=='Abandonnée')&&SAISIE[DB.profil].st!=='Validé'&&!Object.keys(SAISIE[DB.profil].v).length)?[]:[['saisie','Saisie du PTBA 2027','Saisie directe']])]
+    ? (camp() ? [['campagne','Campagnes PTBA'],['propositions','Propositions'],['arbitrage','Arbitrage et ANO du bailleur']]
          : [['saisie','Saisie du PTBA 2027']])
     : [['cadrage','Cadrage budgétaire'],...(A ? [['campagne','Campagnes budgétaires'],['propositions','Propositions des directions et partenaires'],['salaires','Plan des salaires'],['cles','Charges communes et clés de répartition'],['scenarios','Simulations et scénarios'],['arbitrage','Arbitrage et validation']]
          : [['saisie','Saisie du budget 2027'],['salaires','Plan des salaires'],['cles','Charges communes et clés de répartition'],['scenarios','Simulations et scénarios']]),['versions','Budget approuvé et versions'],['phasage','Budget par période']];
@@ -28489,8 +28490,8 @@ function counts(){
     mandats: DB.ops.filter(o=>o.t==='MAN'&&o.st==='Prêt à transmettre').length,
     concordance: DB.conc.length+(isPub()&&DB.plans?cohAnoms().length:0),
     coherence: DB.plans ? cohAnoms().length : 0,
-    propositions: adv()?ptAll().reduce((n,x)=>n+x.acts.filter(a=>x.ast[a]==='Soumis').length,0):0,
-    saisie: !adv()&&SAISIE[DB.profil].st!=='Validé'?1:0,
+    propositions: camp()?ptAll().reduce((n,x)=>n+x.acts.filter(a=>x.ast[a]==='Soumis').length,0):0,
+    saisie: !camp()&&SAISIE[DB.profil].st!=='Validé'?1:0,
     virements: DB.vir.filter(v=>v.st==='À approuver').length
   };
 }
@@ -28656,11 +28657,11 @@ function valStep(v, ok, com){
 function markDone(ref,act){ (DB.vals||[]).filter(v=>v.ref===ref&&!v.done&&(!act||!v.act||v.act===act)).forEach(v=>{ v.done=true; v.hist.push({k:v.step,user:DB.me,d:'20/12/2026',a:'Traité depuis l’écran'}); }); }
 function otherTasks(){
   const L=[];
-  if(!adv()&&SAISIE[DB.profil].st!=='Validé') L.push({c:'info',k:'edit',t:isPub()?'Saisir et valider le PTBA 2027':'Saisir et valider le budget 2027',s:'Mode Simple · saisie directe par ligne',go:'saisie'});
-  if(adv()) L.push({c:'info',k:'edit',t:isPub()?'Arbitrer les propositions du PTBA 2027':'Arbitrer les propositions 2027',s:'Échéance de l’arbitrage : 10/01/2027',go:'arbitrage'});
+  if(!camp()&&SAISIE[DB.profil].st!=='Validé') L.push({c:'info',k:'edit',t:isPub()?'Saisir et valider le PTBA 2027':'Saisir et valider le budget 2027',s:'Mode Simple · saisie directe par ligne',go:'saisie'});
+  if(camp()) L.push({c:'info',k:'edit',t:isPub()?'Arbitrer les propositions du PTBA 2027':'Arbitrer les propositions 2027',s:'Échéance de l’arbitrage : 10/01/2027',go:'arbitrage'});
   DB.conc.forEach(x=>L.push({c:'ko',k:'alert',t:`Écart de concordance : ${x.type.toLowerCase()} (${x.ref})`,s:`${lineLib(x.line)} · ${mga(Math.abs(x.ecart))} MGA`,go:'concordance'}));
   const ecs=ecartRows().filter(r=>r.hors&&!['Justifié','Validé'].includes(ECR.st[siteKey(r.l.code)])); if(ecs.length) L.push({c:'warn',k:'alert',t:`${ecs.length} écart(s) au-delà du seuil à justifier`,s:'Écarts commentés · fin '+MONTHS[ECR.mfin],go:'alertes#ecarts'});
-  const brou=adv()?ptAll().filter(x=>x.st==='Brouillon'||x.st==='Retourné'):[]; if(brou.length) L.push({c:'ep',k:'flow',t:`${brou.length} partenaire(s) n’ont pas encore soumis`,s:'Clôture de la collecte : 22/12/2026',go:'propositions'});
+  const brou=camp()?ptAll().filter(x=>x.st==='Brouillon'||x.st==='Retourné'):[]; if(brou.length) L.push({c:'ep',k:'flow',t:`${brou.length} partenaire(s) n’ont pas encore soumis`,s:'Clôture de la collecte : 22/12/2026',go:'propositions'});
   const coh=cohAnoms().length; if(coh) L.push({c:'ko',k:'alert',t:`${coh} anomalie(s) de cohérence des plans avec Soft Accounting`,s:'Paramètres › Cohérence avec Soft Accounting',go:'coherence'});
   if(ATT[DB.profil].st==='Brouillon') L.push({c:'info',k:'edit',t:'Soumettre l’atterrissage budgétaire',s:'Échéance : 31/12/2026',go:'atterrissage'});
   return L;
@@ -28697,7 +28698,7 @@ V.accueil = () => {
   </div>
   <div class="grid g2">
     <div class="card"><h2>Alertes <small>seuil ${DB.seuilA} %</small></h2>${alerts.length?alerts.map(t=>`<div class="callout ${t.taux>=DB.seuilB?'ko':'warn'}" style="margin-bottom:8px">${ico('alert')}<div><b>${t.l.lib}</b> — ${t.taux} % consommé, disponible ${mga(t.dispo)} MGA</div></div>`).join(''):'<p class="muted">Aucune alerte.</p>'}</div>
-    <div class="card"><h2>Préparation budgétaire <small>mode ${MODE[DB.profil]}</small></h2>${adv()?`<div class="muted" style="font-size:12.5px;margin-bottom:6px">Élaboration par campagne · ${curCamp().lib} · ${curCamp().st}</div>`+campSteps()+'<div style="margin-top:12px"><button class="btn sm" data-go="campagne">Voir les campagnes</button></div>':`<p class="muted" style="margin:0 0 12px;font-size:13px">Saisie directe par ligne, validation en une étape.</p>${stB(SAISIE[DB.profil].st==='Validé'?'Approuvé':'En cours de saisie')} <span class="muted" style="font-size:12.5px;margin-left:6px">Total saisi : ${mio(saisieTot())} MGA</span><div style="margin-top:12px"><button class="btn sm" data-go="saisie">Ouvrir la saisie</button></div>`}</div>
+    <div class="card"><h2>Préparation budgétaire <small>mode ${MODE[DB.profil]}</small></h2>${camp()?`<div class="muted" style="font-size:12.5px;margin-bottom:6px">Élaboration par campagne · ${curCamp().lib} · ${curCamp().st}</div>`+campSteps()+'<div style="margin-top:12px"><button class="btn sm" data-go="campagne">Voir les campagnes</button></div>':`<p class="muted" style="margin:0 0 12px;font-size:13px">Saisie directe par ligne, validation en une étape.</p>${stB(SAISIE[DB.profil].st==='Validé'?'Approuvé':'En cours de saisie')} <span class="muted" style="font-size:12.5px;margin-left:6px">Total saisi : ${mio(saisieTot())} MGA</span><div style="margin-top:12px"><button class="btn sm" data-go="saisie">Ouvrir la saisie</button></div>`}</div>
   </div>${pub?echCard():''}`;
 };
 function echCard(){ const E=echeances(); return `<div class="card"><h2>Échéances <small>relances : <a href="#" data-go="seuils">Seuils d’alerte et relances</a></small></h2><table><tbody>${E.map(e=>`<tr class="click" data-go="${e.go}"><td style="width:96px"><b>${e.d}</b></td><td>${e.lib}<div class="muted" style="font-size:12px">${e.qui}</div></td><td style="text-align:right"><span class="b ${e.j<0?'b-ko':e.j<=3?'b-warn':'b-neu'}">${e.j<0?'dépassée':e.j===0?'aujourd’hui':'J-'+e.j}</span></td></tr>`).join('')}</tbody></table></div>`; }
@@ -28943,7 +28944,7 @@ function renderPortal(){
   }
   P.innerHTML = top + `<div class="p-body">${body}</div>`;
 }
-function openPortal(){ if(!adv()){ toast('La collecte auprès des partenaires techniques fait partie du mode Avancé (Paramètres › Profil et mode de gestion).'); return; } PS.v='home'; PS.tab='todo'; renderPortal(); $('#portal').classList.add('show'); }
+function openPortal(){ if(!camp()){ toast('La collecte auprès des partenaires techniques fait partie du mode Avancé (Paramètres › Profil et mode de gestion).'); return; } PS.v='home'; PS.tab='todo'; renderPortal(); $('#portal').classList.add('show'); }
 const ptOn = code => ptAll().reduce((a,x)=>a+x.lines.filter(l=>actLine(l.act)===code&&x.ast[l.act]==='Validé').reduce((b,l)=>b+l.q*l.pu,0),0);
 const demOf = l => Math.round(l.vote*[1.1,1.04,1.2,1.05,1.15,1.12,0.9,1.08,1.18,1][DB.lines.indexOf(l)%10]/1e6)*1e6+ptOn(l.code);
 const arbOf = l => S['arb_'+siteKey(l.code)] ?? Math.round(demOf(l)*.96/1e6)*1e6;
@@ -29042,7 +29043,7 @@ const CATS = [
   {fin:'BAD', code:'B', lib:'Services de consultants', alloc:1600e6, ant:380e6, match:l=>l.cat!=='Travaux'}
 ];
 const paidBy = (fin, f, q) => DB.ops.filter(o=>o.t==='PAY' && ctxOf(o).fin===fin && (!f||f(lineOf(o.line))) && (q===undefined||Math.floor(mOf(o.date)/3)===q)).reduce((a,o)=>a+o.amt,0);
-function cat27(c){ return DB.lines.filter(c.match).reduce((a,l)=>a+(adv()?arbOf(l):saisieVal(l))*l.cells.filter(x=>x.fin===c.fin).reduce((s,x)=>s+x.share,0),0); }
+function cat27(c){ return DB.lines.filter(c.match).reduce((a,l)=>a+(camp()?arbOf(l):saisieVal(l))*l.cells.filter(x=>x.fin===c.fin).reduce((s,x)=>s+x.share,0),0); }
 V.categories = () => {
   const rows = CATS.map(c=>{const y=paidBy(c.fin,c.match); return {...c, y, cum:c.ant+y, p27:cat27(c)};});
   const tA=rows.reduce((a,r)=>a+r.alloc,0), tC=rows.reduce((a,r)=>a+r.cum,0), t27=rows.reduce((a,r)=>a+r.p27,0), tps=Math.round((new Date(2026,11,21)-new Date(2023,0,1))/(new Date(2029,5,30)-new Date(2023,0,1))*100), tab=tabOf('categories');
@@ -29369,7 +29370,7 @@ V.audit = () => {
 const NOTIF = {r:{pre:true, val:true, seuil:true, bail:true}, sent:''};
 function echeances(){
   const pub=isPub(), c=curCamp(), D=[];
-  if(adv()&&c) D.push([c.clo||'22/12/2026', `Clôture de la collecte — ${c.lib}`, 'Directions, responsables et partenaires', 'propositions']);
+  if(camp()&&c) D.push([c.clo||'22/12/2026', `Clôture de la collecte — ${c.lib}`, 'Directions, responsables et partenaires', 'propositions']);
   D.push(['22/12/2026', pub?'Soumission des propositions des partenaires techniques':'Soumission des propositions des partenaires', 'Partenaires du portail', 'propositions']);
   D.push(['31/12/2026', 'Soumission de l’atterrissage budgétaire', pub?'Coordonnateur du projet':'Contrôleur de gestion', 'atterrissage']);
   D.push(['31/12/2026', 'Clôture de l’exercice 2026', pub?'RAF et comptable':'DAF', 'cloture']);
@@ -29381,7 +29382,7 @@ function echeances(){
 /* ---------- 1. Comparaison de versions ---------- */
 const VC = {a:'V1', b:'V2.1'};
 function verList(){ const pub=isPub(); return [['V1',pub?'PTBA initial 2026 (ANO)':'Budget initial 2026'],['V2',pub?'PTBA révisé à mi-parcours':'Révision de mi-année'],['V2.1',pub?'Réaménagements approuvés (en vigueur)':'Réallocations approuvées (en vigueur)'],['P27',pub?'PTBA 2027 en préparation':'Budget 2027 en préparation']]; }
-function verVal(id,l){ if(id==='V2') return l.vote; if(id==='V2.1') return l.vote+l.vir; if(id==='P27') return adv()?arbOf(l):saisieVal(l);
+function verVal(id,l){ if(id==='V2') return l.vote; if(id==='V2.1') return l.vote+l.vir; if(id==='P27') return camp()?arbOf(l):saisieVal(l);
   const tgt=TOT().vote-(isPub()?160e6:120e6), raw=DB.lines.map(x=>x.vote*(0.93+0.12*hash(x.code+'v1'))), k=tgt/raw.reduce((a,b)=>a+b,0); return Math.round(l.vote*(0.93+0.12*hash(l.code+'v1'))*k/1e5)*1e5; }
 function verMotif(a,b,l){ const v=DB.vir.filter(x=>x.st==='Approuvé'&&(x.de===l.code||x.vers===l.code)); const m=[];
   if([a,b].includes('V1')&&[a,b].some(x=>x!=='V1')) { const d=verVal('V2',l)-verVal('V1',l); if(Math.abs(d)>1e6) m.push((isPub()?'Revue à mi-parcours : ':'Révision de mi-année : ')+(d>0?'besoin complémentaire':'ajustement à la baisse')); }
@@ -29538,7 +29539,7 @@ V.cadrage = () => {
     <tr><td>Plafond d’investissement (CAPEX)</td><td class="n"><input class="f n" data-a2c="cad-o" data-k="capex" value="${fmt(CAD.obj.capex)}" ${ro?'disabled':''} style="width:140px;text-align:right"></td></tr>
     <tr><td>Charges d’exploitation maximales (CA − EBE)</td><td class="n">${mga(ca27*(1-CAD.obj.marge/100))}</td></tr></tbody></table></div></div>
   <div class="card"><h2>Enveloppes par direction <small>proposées à 2026 × (1 + inflation), modifiables</small></h2><table><thead><tr><th>Direction</th><th>Responsable</th><th class="n">Budget 2026 révisé</th><th class="n">Enveloppe 2027</th><th class="n">Évolution</th><th class="n">Demandé par la direction</th></tr></thead><tbody>
-  ${D.map(d=>{ const b=DB.lines.filter(l=>l.prog===d).reduce((a,l)=>a+l.vote+l.vir,0), e=cadEnv(d), dem=DB.lines.filter(l=>l.prog===d).reduce((a,l)=>a+(adv()?demOf(l):saisieVal(l)),0); return `<tr><td>${DIRN()[d]}</td><td style="font-size:12.5px">${RESP.ent[d]||'—'}</td><td class="n">${mga(b)}</td><td class="n"><input class="f n" data-a2c="cad-e" data-d="${d}" value="${fmt(e)}" ${ro?'disabled':''} style="width:140px;text-align:right"></td><td class="n">${pctS(e-b,b)}</td><td class="n" style="color:${dem>e?'var(--ko)':'inherit'}">${mga(dem)}${dem>e?'<br><span class="b b-ko">au-dessus de l’enveloppe</span>':''}</td></tr>`; }).join('')}
+  ${D.map(d=>{ const b=DB.lines.filter(l=>l.prog===d).reduce((a,l)=>a+l.vote+l.vir,0), e=cadEnv(d), dem=DB.lines.filter(l=>l.prog===d).reduce((a,l)=>a+(camp()?demOf(l):saisieVal(l)),0); return `<tr><td>${DIRN()[d]}</td><td style="font-size:12.5px">${RESP.ent[d]||'—'}</td><td class="n">${mga(b)}</td><td class="n"><input class="f n" data-a2c="cad-e" data-d="${d}" value="${fmt(e)}" ${ro?'disabled':''} style="width:140px;text-align:right"></td><td class="n">${pctS(e-b,b)}</td><td class="n" style="color:${dem>e?'var(--ko)':'inherit'}">${mga(dem)}${dem>e?'<br><span class="b b-ko">au-dessus de l’enveloppe</span>':''}</td></tr>`; }).join('')}
   <tr class="tot"><td colspan="2">Total</td><td class="n">${mga(t26)}</td><td class="n">${mga(tEnv)}</td><td class="n">${pctS(tEnv-t26,t26)}</td><td></td></tr></tbody></table>
   <div class="legend"><span>C’est le seul endroit où se fixent les enveloppes des directions : la campagne et l’arbitrage les reprennent. Elles incluent l’investissement.</span></div></div>`;
 };
@@ -29551,7 +29552,7 @@ function salCalc(){ const aug=hyp('sal')/100, ch=SAL.ch/100, base=lineT('RH-6411
   const raw=SAL.rows.map(r=>r[2]*r[3]*12*(1+ch)), k=base/raw.reduce((a,b)=>a+b,0);
   return SAL.rows.map((r,i)=>{ const sm=r[3]*k*1e6/1e6, c26=r[2]*r[3]*k*12*(1+ch), c27=r[2]*r[3]*k*12*(1+aug)*(1+ch), emb=r[4]*r[3]*k*(1+aug)*(12-r[5]+1)*(1+ch); return {i,d:r[0],lib:r[1],eff:r[2],sm:r[3]*k,emb:r[4],mois:r[5],c26,c27,embC:emb,tot:c27+emb}; }); }
 V.salaires = () => {
-  const R=salCalc(), t=R.reduce((a,r)=>a+r.tot,0), t26=R.reduce((a,r)=>a+r.c26,0), eff=R.reduce((a,r)=>a+r.eff+r.emb,0), l=lineOf('RH-6411'), cur=adv()?arbOf(l):saisieVal(l);
+  const R=salCalc(), t=R.reduce((a,r)=>a+r.tot,0), t26=R.reduce((a,r)=>a+r.c26,0), eff=R.reduce((a,r)=>a+r.eff+r.emb,0), l=lineOf('RH-6411'), cur=camp()?arbOf(l):saisieVal(l);
   return page('salaires','Plan des salaires','La masse salariale 2027 calculée poste par poste : effectif actuel, salaire moyen, augmentation générale (cadrage), charges sociales et embauches prévues avec leur mois d’arrivée. Le total peut être reporté sur la ligne « Salaires et charges sociales » du budget 2027.',`${xlsBtn()}<button class="btn pri" data-a2="sal-rep">${ico('check')}Reporter dans le budget 2027</button>`)+
   `<div class="kpis"><div class="kpi"><div class="l">Masse salariale 2027</div><div class="v">${mio(t)}</div><div class="s">${pctS(t-t26,t26)} par rapport à 2026</div></div><div class="kpi"><div class="l">Effectif fin 2027</div><div class="v">${eff}</div><div class="s">${R.reduce((a,r)=>a+r.emb,0)} embauche(s)</div></div><div class="kpi"><div class="l">Augmentation générale</div><div class="v">${hyp('sal')} %</div><div class="s">issue du <a href="#" data-go="cadrage">cadrage</a></div></div><div class="kpi"><div class="l">Ligne RH-6411 au budget 2027</div><div class="v">${mio(cur)}</div><div class="s">${Math.abs(cur-t)<1e6?'à jour':'<span style="color:var(--warn)">écart de '+mio(t-cur)+'</span>'}${SAL.done?' · reporté le '+SAL.done:''}</div></div></div>
   <div class="card"><div class="toolbar" style="margin:0 0 10px"><label class="muted" style="font-size:12px;font-weight:600">Taux de charges sociales patronales</label><input class="f n" data-a2c="sal-ch" value="${SAL.ch}" style="width:60px;text-align:right"> %</div><div class="tw"><table><thead><tr><th>Direction</th><th>Catégorie de postes</th><th class="n">Effectif</th><th class="n">Salaire mensuel moyen (MGA)</th><th class="n">Coût 2026</th><th class="n">Coût 2027 (effectif actuel)</th><th class="n">Embauches</th><th>Mois d’arrivée</th><th class="n">Coût des embauches</th><th class="n">Total 2027</th></tr></thead><tbody>
@@ -29565,10 +29566,10 @@ const CLES = {ch:[['DG-6132','eff'],['DSI-6156','usr'],['DG-6226','ca']], base:{
 const CLE_L = {eff:'Effectif',surf:'Surface occupée (m²)',usr:'Utilisateurs informatiques',ca:'Chiffre d’affaires (directions opérationnelles)',eg:'Parts égales'};
 function cleBase(k,d){ if(k==='eff') return salCalc().filter(r=>r.d===d).reduce((a,r)=>a+r.eff,0); if(k==='eg') return 1; if(k==='ca') return {COM:6,PRO:3,LOG:1}[d]||0; return (CLES.base[d]||{})[k]||0; }
 function cleRep(){ const D=Object.keys(DIRN()), M={}; D.forEach(d=>M[d]=0);
-  const rows=CLES.ch.map(([code,k])=>{ const l=lineOf(code), amt=adv()?arbOf(l):saisieVal(l), tb=D.reduce((a,d)=>a+cleBase(k,d),0), part={}; D.forEach(d=>{ part[d]=tb?amt*cleBase(k,d)/tb:0; M[d]+=part[d]; }); return {code,lib:l.lib,k,amt,part}; });
+  const rows=CLES.ch.map(([code,k])=>{ const l=lineOf(code), amt=camp()?arbOf(l):saisieVal(l), tb=D.reduce((a,d)=>a+cleBase(k,d),0), part={}; D.forEach(d=>{ part[d]=tb?amt*cleBase(k,d)/tb:0; M[d]+=part[d]; }); return {code,lib:l.lib,k,amt,part}; });
   return {D,rows,M}; }
 V.cles = () => {
-  const {D,rows,M}=cleRep(), dir=d=>DB.lines.filter(l=>l.prog===d&&!CLES.ch.some(c=>c[0]===l.code)).reduce((a,l)=>a+(adv()?arbOf(l):saisieVal(l)),0);
+  const {D,rows,M}=cleRep(), dir=d=>DB.lines.filter(l=>l.prog===d&&!CLES.ch.some(c=>c[0]===l.code)).reduce((a,l)=>a+(camp()?arbOf(l):saisieVal(l)),0);
   return page('cles','Charges communes et clés de répartition','Les charges portées par le siège (loyer, licences, honoraires) sont réparties sur les directions selon une clé. Le résultat donne le coût complet de chaque direction ; la répartition est analytique et ne modifie pas les lignes budgétaires.',`${xlsBtn()}<button class="btn pri" data-a2="cle-app">${ico('check')}Appliquer au budget analytique 2027</button>`)+
   `<div class="card"><h2>Charges communes et clé choisie ${CLES.done?`<small>appliqué le ${CLES.done}</small>`:''}</h2><table><thead><tr><th>Ligne</th><th>Libellé</th><th class="n">Budget 2027</th><th>Clé de répartition</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td class="code">${r.code}</td><td>${r.lib}</td><td class="n">${mga(r.amt)}</td><td><select class="f" data-a2c="cle-k" data-i="${i}">${opt2(Object.entries(CLE_L),r.k)}</select></td></tr>`).join('')}</tbody></table></div>
   <div class="card"><h2>Bases de répartition par direction</h2><table><thead><tr><th>Direction</th><th class="n">Effectif</th><th class="n">Surface (m²)</th><th class="n">Utilisateurs</th><th class="n">Poids CA</th></tr></thead><tbody>${D.map(d=>`<tr><td>${DIRN()[d]}</td><td class="n">${cleBase('eff',d)} <span class="muted" style="font-size:11px">(plan des salaires)</span></td><td class="n"><input class="f n" data-a2c="cle-b" data-d="${d}" data-k="surf" value="${cleBase('surf',d)}" style="width:80px;text-align:right"></td><td class="n"><input class="f n" data-a2c="cle-b" data-d="${d}" data-k="usr" value="${cleBase('usr',d)}" style="width:60px;text-align:right"></td><td class="n">${cleBase('ca',d)||'—'}</td></tr>`).join('')}</tbody></table></div>
@@ -29955,11 +29956,11 @@ function aiControls(){ const pub=isPub(), C=[], add=(lib,n,det,go,nd)=>C.push({l
   const ram=pub?DB.ops.filter(o=>o.t==='MAN'&&o.st==='Pris en charge'&&!DB.ops.some(p=>p.t==='PAY'&&p.orig===o.ref)):[]; add('Mandats pris en charge non payés', ram.length, ram.map(o=>o.ref).join(', '), 'paiements', !pub);
   const ecs=ecartRows().filter(r=>r.hors&&!['Justifié','Validé'].includes(ECR.st[siteKey(r.l.code)])); add('Écarts au-delà du seuil non justifiés', ecs.length, ecs.map(r=>r.l.code).join(', '), 'alertes#ecarts');
   const va=DB.vir.filter(v=>v.st==='À approuver'); add(pub?'Réaménagements en attente d’approbation':'Réallocations en attente d’approbation', va.length, va.map(v=>v.ref).join(', '), 'virements');
-  const pb=adv()?ptAll().filter(x=>x.st==='Brouillon'||x.st==='Retourné'):[]; add('Partenaires n’ayant pas soumis leur proposition', pb.length, pb.map(x=>x.org).join(', '), 'propositions', !adv());
+  const pb=camp()?ptAll().filter(x=>x.st==='Brouillon'||x.st==='Retourné'):[]; add('Partenaires n’ayant pas soumis leur proposition', pb.length, pb.map(x=>x.org).join(', '), 'propositions', !camp());
   if(pub){ const R=CATS.map(c=>({c,sol:c.alloc-c.ant-paidBy(c.fin,c.match)-cat27(c)})).filter(x=>x.sol<0); add('PTBA 2027 au-delà du solde d’une catégorie', R.length, R.map(x=>x.c.fin+' cat. '+x.c.code).join(', '), 'categories#ptba');
     const late=ppmRows().filter(r=>r.retard); add('Marchés du PPM en retard de lancement', late.length, late.map(r=>r.n).join(', '), 'ppm'); }
-  else { const over=Object.keys(PROGS.ent).filter(d=>DB.lines.filter(l=>l.prog===d).reduce((a,l)=>a+(adv()?demOf(l):saisieVal(l)),0)>cadEnv(d)); add('Demandes 2027 au-delà de l’enveloppe de cadrage', over.length, over.map(d=>PROGS.ent[d]).join(', '), 'cadrage');
-    const sal=salCalc().reduce((a,r)=>a+r.tot,0), l=lineOf('RH-6411'), cur=adv()?arbOf(l):saisieVal(l); add('Masse salariale 2027 non reportée au budget', Math.abs(cur-sal)>=1e6?1:0, Math.abs(cur-sal)>=1e6?'écart de '+mga(sal-cur)+' MGA sur RH-6411':'', 'salaires'); }
+  else { const over=Object.keys(PROGS.ent).filter(d=>DB.lines.filter(l=>l.prog===d).reduce((a,l)=>a+(camp()?demOf(l):saisieVal(l)),0)>cadEnv(d)); add('Demandes 2027 au-delà de l’enveloppe de cadrage', over.length, over.map(d=>PROGS.ent[d]).join(', '), 'cadrage');
+    const sal=salCalc().reduce((a,r)=>a+r.tot,0), l=lineOf('RH-6411'), cur=camp()?arbOf(l):saisieVal(l); add('Masse salariale 2027 non reportée au budget', Math.abs(cur-sal)>=1e6?1:0, Math.abs(cur-sal)>=1e6?'écart de '+mga(sal-cur)+' MGA sur RH-6411':'', 'salaires'); }
   add('Atterrissage budgétaire non soumis', ATT[DB.profil].st==='Brouillon'?1:0, ATT[DB.profil].st==='Brouillon'?'version en brouillon':'', 'atterrissage');
   const sb=DB.lines.filter(l=>!(l.vote+l.vir)&&exLine(l.code).ord>0); add('Réalisé sur une ligne sans budget', sb.length, sb.map(l=>l.code).join(', '), 'suivi');
   const ph=DB.lines.filter(l=>Math.abs(DB.phase[l.code].reduce((a,b)=>a+b,0)-1)>0.001); add('Budget par période incomplet (répartition ≠ 100 %)', ph.length, ph.map(l=>l.code).join(', '), 'phasage');
@@ -30137,7 +30138,7 @@ V.saisie = () => {
   const ss=SAISIE[DB.profil], ro=ss.st==='Validé', t26=TOT().vote, t27=saisieTot();
   return page('saisie','Saisie du budget 2027','Mode Simple : saisissez directement le montant de chaque ligne, puis validez. Pas de campagne ni de collecte préalable. Le budget validé devient la version 1 de 2027.',
     ro?`<button class="btn" data-act="sa-reopen">Rouvrir la saisie</button>`:`<button class="btn" data-act="sa-copy">Recopier le budget 2026</button><label class="muted" style="font-size:12px;align-self:center">Variation (%)</label><input id="sa-p" class="f-in" value="${SAP}" style="width:84px;text-align:right"><button class="btn" data-act="sa-pct">Appliquer</button><button class="btn pri" data-act="sa-val">${ico('check')}Valider le budget 2027</button>`)+
-  `<div class="callout ${ro?'ok':'info'}">${ico(ro?'check':'edit')}<div>${ro?'<b>Budget 2027 validé le 20/12/2026.</b> Il est verrouillé ; toute modification passera par une révision.':'Vous travaillez en <b>mode Simple</b>. Pour un parcours avec campagne, propositions des directions et des partenaires, et arbitrage, passez en mode Avancé dans <a href="#" data-go="modes">Paramètres › Profil et mode de gestion</a>.'}</div></div>
+  `<div class="callout ${ro?'ok':'info'}">${ico(ro?'check':'edit')}<div>${ro?'<b>Budget 2027 validé le 20/12/2026.</b> Il est verrouillé ; toute modification passera par une révision.':(adv()?'Vous préparez le budget par <b>saisie directe</b>. Pour passer par une campagne (propositions des directions et des partenaires, arbitrage), changez le mode de préparation dans <a href="#" data-go="modes">Paramètres › Profil et mode de gestion</a>.':'Vous travaillez en <b>mode Simple</b>. Pour un parcours avec campagne, propositions des directions et des partenaires, et arbitrage, passez en mode Avancé dans <a href="#" data-go="modes">Paramètres › Profil et mode de gestion</a>.')}</div></div>
   <div class="kpis"><div class="kpi"><div class="l">Budget 2026</div><div class="v">${mio(t26)}</div></div><div class="kpi"><div class="l">Réalisé 2026 à date</div><div class="v">${mio(TOT().liq)}</div></div><div class="kpi"><div class="l">Budget 2027 saisi</div><div class="v">${mio(t27)}</div><div class="s">${t27>=t26?'+':''}${pct(t27-t26,t26)} % par rapport à 2026</div></div><div class="kpi"><div class="l">Statut</div><div style="margin-top:8px">${stB(ro?'Approuvé':'En cours de saisie')}</div></div></div>
   ${ro?'':fxBudBar()}<div class="card"><div class="tw"><table><thead><tr><th>Ligne budgétaire</th><th>${isPub()?'Composante':'Direction'}</th><th class="n">Budget 2026</th><th class="n">Réalisé 2026</th><th class="n">Budget 2027${FX.bdev[DB.profil]!=='MGA'&&!ro?' (en '+FX.bdev[DB.profil]+')':''}</th><th class="n">Variation</th><th>Répartition dans l’année</th><th style="min-width:200px">Commentaire</th></tr></thead><tbody>
   ${DB.lines.map(l=>{const v=saisieVal(l), t=T(l.code); return `<tr><td><span class="code">${l.code}</span><br>${l.lib}</td><td>${isPub()?l.prog:l.dir}</td><td class="n">${mga(l.vote)}</td><td class="n">${mga(t.liq)}</td><td class="n">${ro?`<b>${mga(v)}</b>`:`<input class="f-in" data-sa="${l.code}" value="${fxIn(v)}">${fxCv(v)}`}</td><td class="n" style="color:${v<l.vote?'var(--ko)':'inherit'}">${v>=l.vote?'+':''}${pct(v-l.vote,l.vote)} %</td><td>${ro?PH_SHORT[DB.phm27[l.code]]:phSel(2027,l.code)}</td><td>${ro?'':`<input class="pin" placeholder="Justification (facultatif)">`}</td></tr>`}).join('')}
@@ -30147,7 +30148,7 @@ V.modes = () => {
   const card = id => {
     const nm = id==='pub'?'Entité publique':'Entreprise', cur=DB.profil===id, m=MODE[id], la=LIC[id]==='Avancée';
     return `<div class="card" style="${cur?'border-color:#9ED6CF':''}"><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><h2 style="margin:0">${nm}</h2>${cur?'<span class="b b-ok">Profil actif</span>':'<span class="b b-neu">Profil disponible</span>'}<span style="flex:1"></span><div class="seg"><button class="${m==='Simple'?'on':''}" data-act="mode-set" data-p="${id}" data-m="Simple">Simple</button><button class="${m==='Avancé'?'on':''}" data-act="mode-set" data-p="${id}" data-m="Avancé" ${la?'':'disabled title="Non inclus dans votre licence"'}>Avancé</button></div></div>
-    <p style="margin:0 0 12px;font-size:13.5px">${MODE_TXT[m]}</p>
+    <p style="margin:0 0 12px;font-size:13.5px">${MODE_TXT[m]}</p>${id==='pub'&&m==='Avancé'?`<div style="margin:0 0 12px"><div style="font-size:12.5px;font-weight:600;margin-bottom:6px">Préparation du budget</div><div class="seg"><button class="${DB.prepMode!=='saisie'?'on':''}" data-act="prep-set" data-m="camp">Par campagne</button><button class="${DB.prepMode==='saisie'?'on':''}" data-act="prep-set" data-m="saisie">Par saisie directe</button></div></div>`:''}
     <div class="grid g2" style="gap:12px">
       <div style="background:#F7F9FC;border-radius:10px;padding:12px;font-size:12.5px"><b>Mode Simple</b><br><span class="muted">Menu « Préparer le budget » : Saisie du budget, Budget voté et versions, Budget par période.</span></div>
       <div style="background:#F7F9FC;border-radius:10px;padding:12px;font-size:12.5px"><b>Mode Avancé</b><br><span class="muted">Ajoute la campagne budgétaire, les propositions des directions et des partenaires techniques (portail de services), et l’arbitrage.</span></div>
@@ -30160,7 +30161,7 @@ V.modes = () => {
 
 /* ============ Budget par période ============ */
 const PHY = y => y===2026 ? {a:DB.phase, k:DB.phm} : {a:DB.phase27, k:DB.phm27};
-const annualOf = (y,l) => y===2026 ? l.vote+l.vir : (adv()&&SAISIE[DB.profil].st!=='Validé'?arbOf(l):saisieVal(l));
+const annualOf = (y,l) => y===2026 ? l.vote+l.vir : (camp()&&SAISIE[DB.profil].st!=='Validé'?arbOf(l):saisieVal(l));
 function profileFor(key, code){
   if(key==='hist'){ const a=Array(12).fill(0); DB.ops.filter(o=>o.t==='LIQ'&&o.line===code).forEach(o=>a[mOf(o.date)]+=o.amt); const t=a.reduce((x,y)=>x+y,0); return t?a.map(x=>x/t):PROFILES.lin.slice(); }
   return (PROFILES[key]||PROFILES.lin).slice();
@@ -30182,7 +30183,7 @@ V.phasage = () => {
   const LS=DB.lines.filter(lnKeep), T = cols.map((_,i)=>LS.reduce((s,l)=>s+amts(l)[i],0)), tot=LS.reduce((s,l)=>s+annualOf(y,l),0); let cum=0;
   body += `<tr class="tot"><td>Total</td>${pub?'<td></td><td></td>':''}<td class="n">${fmt(tot)}</td><td></td>${T.map(v=>`<td class="n">${fmt(v)}</td>`).join('')}${SHS?'<td></td>':''}<td></td></tr>
   <tr><td class="muted">Cumul</td>${pub?'<td></td><td></td>':''}<td></td><td></td>${T.map(v=>{cum+=v;return `<td class="n muted">${pct(cum,tot)} %</td>`}).join('')}${SHS?'<td></td>':''}<td></td></tr>`;
-  const src = y===2026 ? `budget ${pub?'voté':'approuvé'} 2026, en cours d’exécution` : (adv()?'montants retenus à l’arbitrage 2027':'montants de la saisie du budget 2027');
+  const src = y===2026 ? `budget ${pub?'voté':'approuvé'} 2026, en cours d’exécution` : (camp()?'montants retenus à l’arbitrage 2027':'montants de la saisie du budget 2027');
   return page(FUS?'versions':'phasage','Budget par période',`Chaque ligne reçoit une clé de répartition ; les montants mensuels sont calculés automatiquement à partir du montant annuel. Vous ne saisissez mois par mois que pour les lignes « Personnalisées ».`,
     `<button class="btn" data-toast="Export Excel de la répartition (simulé)">${ico('dl')}Excel</button>${!FUS&&y===2026&&DB.phDirty?`<button class="btn pri" data-act="ph-save2">Envoyer la nouvelle répartition au visa</button>`:''}`)+(FUS?tabsOf('versions'):'')+
   `${FUS?'':`<div class="card" style="padding:12px 16px"><div class="toolbar" style="margin:0">
@@ -31154,6 +31155,7 @@ document.addEventListener('click', e=>{
     case 'close-dr': case 'close-md': closeAll(); break;
     case 'ptab-all': S.propTab='all'; render(); break;
     case 'ptab-dir': S.propTab='dir'; render(); break;
+    case 'prep-set': DB.prepMode=el.dataset.m==='saisie'?'saisie':'camp'; go(menu().some(g=>g.items.some(i=>i[0]===S.screen))?S.screen:'accueil'); renderNav(); render(); toast(DB.prepMode==='saisie'?'Préparation par saisie directe : le menu propose « Saisie du PTBA 2027 ».':'Préparation par campagne : le menu propose les campagnes, les propositions et l’arbitrage.'); break;
     case 'mode-set': { const pp=el.dataset.p, m=el.dataset.m; if(m==='Avancé'&&LIC[pp]!=='Avancée'){ toast('Le mode Avancé n’est pas inclus dans votre licence.'); break; } MODE[pp]=m; syncChrome(); go(menu().some(g=>g.items.some(i=>i[0]===S.screen))?S.screen:'accueil'); toast(`${pp==='pub'?'Entité publique':'Entreprise'} : mode ${m}. Le menu « Préparer le budget » s’adapte.`); break; }
     case 'lic-sim': { const pp=el.dataset.p; LIC[pp]=LIC[pp]==='Avancée'?'Standard':'Avancée'; if(LIC[pp]==='Standard') MODE[pp]='Simple'; syncChrome(); renderNav(); render(); break; }
     case 'sa-copy': DB.lines.forEach(l=>SAISIE[DB.profil].v[siteKey(l.code)]=l.vote); render(); break;
@@ -31886,7 +31888,7 @@ function simplePrune(root){ if(!root) return; const ids=new Set(menu().flatMap(g
   CONV[2].revs=[{n:0,date:'20/09/2022',motif:'Convention initiale',ref:'',avant:null,mt:10000000000},{n:1,date:'14/02/2025',motif:'Avenant',ref:'Avenant n°1',avant:10000000000,mt:11100000000}];
   cvSeed();
   var _sai2 = V.saisie;
-  function svCamp(){ return adv() ? (DB.camps||[]).find(function(c){ return c.ex===2027 && c.st!=='Abandonnée'; }) : null; }
+  function svCamp(){ return camp() ? (DB.camps||[]).find(function(c){ return c.ex===2027 && c.st!=='Abandonnée'; }) : null; }
   function svStarted(){ var s=SAISIE[DB.profil]; return s.st==='Validé' || Object.keys(s.v).length>0; }
   V.saisie = function(){
     var c=svCamp();
@@ -31918,7 +31920,7 @@ function simplePrune(root){ if(!root) return; const ids=new Set(menu().flatMap(g
   V.saisie = function(){ var h=_sai(), sel='<div class="card"><div class="gate-g2"><div class="fld"><label>Cadre budgétaire</label><select><option>Plan de travail — Projet PAEPA (financement IDA et BAD)</option></select></div><div class="fld"><label>Exercice préparé</label><select><option>2027</option><option>2028</option></select></div></div></div>'; var i=h.indexOf('<div class="kpis">'); var bar=''; var fxh=''; h=h.replace(/<div class="exbox">[\s\S]*?<\/div>/, function(m){ fxh=m; return ''; }); sel='';
     h=h.replace(/<label class="muted"[^>]*>Variation \(%\)<\/label><input id="sa-p"[^>]*><button class="btn" data-act="sa-pct">Appliquer<\/button>/, function(m){ bar+=m; return ''; });
     h=h.replace(/<button class="btn" data-act="sa-copy">[^<]*<\/button>/, function(m){ bar+=m; return ''; });
-    window.__saFx=fxh; window.__saTools=bar; var ab=(bar && adv() && svStarted())?'<button class="btn" data-ev="sv-abd">Abandonner la saisie</button>':'';
+    window.__saFx=fxh; window.__saTools=bar; var ab=(bar && camp() && svStarted())?'<button class="btn" data-ev="sv-abd">Abandonner la saisie</button>':'';
     if(fxh||bar){ var j=h.indexOf('<div class="card"><div class="tw"><table>'); if(j>=0) h=h.slice(0,j)+'<div class="sa-bar" style="justify-content:space-between"><span style="font-size:13px"><b>Cadre :</b> Plan de travail — Projet PAEPA · <b>Exercice</b> 2027 · <b>Devise</b> '+FX.bdev[DB.profil]+'</span><span style="display:flex;gap:8px">'+ab+(fxh?'<button class="btn" data-ev="sa-fx">Devise et taux</button>':'')+(bar?'<button class="btn" data-ev="sa-tools">Outils de saisie</button>':'')+'</span></div>'+h.slice(j); }
     var k=h.indexOf('<div class="kpis">'); return k<0?h:h.slice(0,k)+sel+h.slice(k); };
 
