@@ -27965,6 +27965,7 @@ select,input[type=text],input[type=number],input[type=date],input:not([type]),te
 textarea{height:auto;padding:8px 10px}
 input:focus,select:focus,textarea:focus,.btn:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
 .ph{align-items:center}.ph .acts{margin-left:auto;display:flex;gap:8px;justify-content:flex-end;align-items:center;flex-wrap:wrap}
+.src-chips{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap;margin-right:6px}.src-chips .sch{font-size:11.5px;padding:4px 9px;border-radius:999px;font-weight:600;white-space:nowrap}.sch-EP{background:var(--c-ep-bg);color:var(--c-ep)}.sch-SA{background:var(--c-sa-bg);color:var(--c-sa)}.sch-DOCS{background:var(--c-docs-bg);color:var(--c-docs)}.sch-SB{background:var(--c-sb-bg);color:var(--c-sb)}.sch-PORTAL{background:#EEF2F7;color:#475569}
 .ph p,.legend,.callout.info,.feed,.hint,.entry,.card>.muted:first-child{display:none!important}
 .ftbar{display:flex;justify-content:flex-end;margin:0 0 10px}
 .btn svg:not(.ico){width:15px;height:15px;flex:none}.ph{margin-bottom:8px}
@@ -28517,9 +28518,19 @@ function go(id){
 }
 function crumbOf(id){const g=menu().find(g=>g.items.some(i=>i[0]===id)); return g?`${g.n}. ${g.label}`:''}
 function page(id, title, hint, acts='', feed=''){
+  if(isPub()&&typeof srcChips==='function') acts = srcChips(id) + acts;
   const _it = menu().flatMap(g=>g.items).find(i=>i[0]===id); if(_it) title=_it[1];
   return `<div class="crumb">${crumbOf(id)}</div><div class="ph"><div><h1>${title}</h1><p>${hint}</p>${feed}</div><div class="acts">${acts}</div></div>` + (ENTRY[id] && !(id==='propositions' && S.propTab==='pt') ? entryBar(ENTRY[id]) : '');
 }
+const SRCF = {
+  conventions:['SB','SA'], recettes:['SA'], campagne:['SB'], propositions:['SB','PORTAL'], arbitrage:['SB'],
+  versions:['SB'], virements:['SB'],
+  ppm:['EP'], engagements:['EP'], liquidations:['DOCS','EP'], mandats:['SA'], paiements:['SA'],
+  suivi:['SB','SA','EP'], dispo:['SB','EP','SA'], atterrissage:['SB','SA','EP'], alertes:['SB','EP','SA'],
+  ca:['SB','SA'], concordance:['SB','SA'], rfi:['SB','SA'], edition:['SA','DOCS'], reports:['SB','EP'], coherence:['SB','SA']
+};
+const srcChips = id => { const L=SRCF[id]; if(!L) return ''; const dt=c=>{ const s=DB.sync&&DB.sync[c]; return s?' · '+s.slice(0,5)+' '+s.slice(11):''; };
+  return `<span class="src-chips" title="Origine des données de cet écran">${L.map(c=>`<span class="sch sch-${c}">${APPS[c]}${dt(c)}</span>`).join('')}</span>`; };
 const feedBy = (s, txt) => CONN[s]===false ? `<div class="feed src-MAN">${ico('edit')}${APPS[s]} non connecté — alimentation par saisie manuelle ou import Excel</div>` : `<div class="feed src-${s}">${ico('sync')}${txt}</div>`;
 
 /* ============ Composants ============ */
