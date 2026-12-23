@@ -28005,7 +28005,7 @@ tr.tot td{background:var(--n50)!important;border-top:1px solid var(--n200)!impor
 .vacc summary{display:flex;align-items:center;gap:12px;padding:14px 4px;cursor:pointer;list-style:none;font-weight:600;color:var(--navy-950)}.vacc summary::-webkit-details-marker{display:none}
 .vacc summary:hover{background:#F8FAFD}.vacc .vic{width:32px;height:32px;border-radius:8px;background:var(--n50);display:grid;place-items:center;color:var(--navy-700);flex:none}.vacc .vic svg{width:16px;height:16px}
 .vacc .vt{flex:1;min-width:0}.vacc .vch{width:16px;height:16px;fill:none;stroke:var(--n600);stroke-width:2;transition:transform .15s}.vacc[open] .vch{transform:rotate(180deg)}
-.vacc .vbody{padding:4px 4px 18px 48px}
+.vacc .vbody{padding:4px 4px 18px 48px}.vacc .vbt{display:flex;gap:8px;flex:none}
 body[data-gate="wait"] .ph .acts{display:flex}
 .ux-tabs{overflow:visible}.ux-tabs button{flex:1 1 0;text-align:center;white-space:nowrap;padding:0 4px;font-size:13.5px}
 
@@ -31550,11 +31550,11 @@ function simplePrune(root){ if(!root) return; const ids=new Set(menu().flatMap(g
   /* ----- Mes validations : tout ce qui est à valider, en lignes repliées (titre seul) ; un clic déplie les étapes de validation ----- */
   function valItem(v, mine){
     var c=circ(v.c), a=actorOf(v), id=DB.vals.indexOf(v);
-    return '<details class="vacc"><summary><span class="vic">'+ico(KIND_ICO[v.kind]||'check')+'</span><span class="vt">'+v.obj+'</span><svg class="vch" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>'
+    return '<details class="vacc"><summary><span class="vic">'+ico(KIND_ICO[v.kind]||'check')+'</span><span class="vt">'+v.obj+'</span>'+'<span class="vbt">'+(mine?'<button class="btn sm" data-act="v-rej" data-id="'+id+'">Rejeter</button><button class="btn sm pri" data-act="v-ok" data-id="'+id+'">'+ico('check')+'Valider</button>':'<button class="btn sm" data-act="v-relance" data-id="'+id+'">Relancer</button>')+'<button class="btn sm" data-go="'+v.go+'">Ouvrir</button></span>'+'<svg class="vch" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>'
       +'<div class="vbody"><div class="ts">'+c.op+' · étape '+(v.step+1)+' sur '+c.steps.length+' · '+mga(v.amt)+' MGA · '+v.sub+'</div>'+progHTML(v)
       +(mine&&a.deleg?'<div class="ts" style="margin-top:6px;color:var(--warn)">Vous validez par délégation de '+a.holder+'.</div>':'')
       +(!mine?'<div class="ts" style="margin-top:6px">En attente de <b>'+a.actor+'</b> · délai '+c.steps[v.step].delai+' h</div>':'')
-      +'<div class="acts" style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end">'+(mine?'<button class="btn sm" data-act="v-rej" data-id="'+id+'">Rejeter</button><button class="btn sm pri" data-act="v-ok" data-id="'+id+'">'+ico('check')+'Valider</button>':'<button class="btn sm" data-act="v-relance" data-id="'+id+'">Relancer</button>')+'<button class="btn sm" data-go="'+v.go+'">Ouvrir</button></div></div></details>';
+      +'</div></details>';
   }
   V.avalider = function(){
     var mine=myVals(), U=USERS[DB.profil];
@@ -31567,18 +31567,14 @@ function simplePrune(root){ if(!root) return; const ids=new Set(menu().flatMap(g
   var _acc = V.accueil;
   V.accueil = function(){
     if(G.ex==='2026') return _acc();
-    var z=TOT(), pub=isPub(), acts='<button class="btn" data-go="suivi">Tableau de suivi budgétaire</button><button class="btn" data-go="rapports">'+ico('dl')+'Rapports</button>';
-    var kp=function(l,v,s){ return '<div class="kpi"><div class="l">'+l+'</div><div class="v">'+v+'</div>'+(s?'<div class="s">'+s+'</div>':'')+'</div>'; };
-    if(G.ex==='2025'){
-      var o=7900000000, y={ouv:o, res:0, eng:Math.round(o*.96), liq:Math.round(o*.93), man:Math.round(o*.92), pay:Math.round(o*.88), dispo:Math.round(o*.04)};
-      return page('accueil','Tableau de bord','',acts)+'<div class="kpis">'+kp('Crédits ouverts 2025',mio(y.ouv),'MGA')+kp('Engagé',pct(y.eng,y.ouv)+' %','')+kp('Ordonnancé',pct(y.man,y.ouv)+' %','')+kp('Payé',pct(y.pay,y.ouv)+' %','')+kp('Non consommé',mio(y.dispo),'MGA')+'</div>'
-        +'<div class="card"><h2>Chaîne de la dépense 2025</h2>'+chainHTML(y)+'</div>'
-        +'<div class="card"><h2>Passage à l’exercice 2026</h2><table><thead><tr><th>Décision de clôture</th><th class="n">Montant (MGA)</th></tr></thead><tbody><tr><td>Reporté sur 2026</td><td class="n">'+mga(210000000)+'</td></tr><tr><td>Abandonné</td><td class="n">'+mga(95000000)+'</td></tr><tr><td>Annulé</td><td class="n">'+mga(40000000)+'</td></tr></tbody></table></div>';
-    }
-    var dem=saisieTot();
-    return page('accueil','Tableau de bord','',acts)+'<div class="kpis">'+kp('Voté 2026',mio(z.vote),'MGA')+kp('Proposé 2027',mio(dem),'MGA')+kp('Évolution',(z.vote?((dem/z.vote-1)*100).toFixed(1).replace('.',','):0)+' %','')+kp('Lignes',DB.lines.length,'')+'</div>'
-      +'<div class="card"><h2>Préparation budgétaire</h2>'+(adv()?'<div class="muted" style="margin-bottom:6px">'+curCamp().lib+' · '+curCamp().st+'</div>'+campSteps()+'<div style="margin-top:12px"><button class="btn sm" data-go="campagne">Voir les campagnes</button></div>':'<p class="muted">Saisie directe du PTBA 2027.</p><div style="margin-top:12px"><button class="btn sm" data-go="saisie">Saisir le PTBA 2027</button></div>')+'</div>'
-      +echCard();
+    var oT=T, oTOT=TOT, oEx=exLine, y25=G.ex==='2025', html;
+    var sc=function(code){ var t=oT(code), l=t.l, o=y25?Math.round(l.vote*.93):annualOf(2027,l), r=y25?{res:0,eng:.96,liq:.93,man:.92,pay:.88}:{res:0,eng:0,liq:0,man:0,pay:0};
+      var res=Math.round(o*r.res), eng=Math.round(o*r.eng); return {l:l, ouv:o, res:res, eng:eng, liq:Math.round(o*r.liq), man:Math.round(o*r.man), pay:Math.round(o*r.pay), dispo:o-res-eng, taux:pct(res+eng,o)}; };
+    T=sc;
+    TOT=function(filter){ var z={vote:0,ouv:0,res:0,eng:0,liq:0,man:0,pay:0,dispo:0}; DB.lines.filter(filter||function(){return true}).forEach(function(l){ var t=sc(l.code); z.vote+=t.ouv; ['ouv','res','eng','liq','man','pay','dispo'].forEach(function(k){ z[k]+=t[k]; }); }); return z; };
+    exLine=function(code){ var t=sc(code); return {ord:t.man, pay:t.pay, man:0, mar:0, list:[]}; };
+    try{ html=_acc(); } finally { T=oT; TOT=oTOT; exLine=oEx; }
+    return html.replace(/(Chaîne de la dépense|ouverts|révisé) 2026/g,'$1 '+G.ex);
   };
   function GATED(){ return GATE_SCR.test(S.screen); }
   var _go = go;
