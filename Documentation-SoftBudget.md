@@ -614,3 +614,5 @@ La fenêtre **Filtrer** de ces écrans propose aussi la **Structure budgétaire*
 **Détail de collecte en un seul tableau (EP V2).** Dans la fenêtre de contribution d'une direction, le détail par activité est un tableau unique dont les colonnes suivent les plans actifs de la structure (catégorie, plan comptable, financement, zone) ; le financement et la zone y sont ventilés en montants. Les tableaux « Par site » et « Par financeur » séparés sont supprimés.
 
 **Une ligne = un financement et une zone (EP V2).** Dans le détail de contribution, les propositions et le PTBA approuvé, une activité répartie sur plusieurs zones ou financeurs est affichée en autant de lignes que de combinaisons (financement, zone). Chaque ligne porte un seul financement et une seule zone, avec son voté, sa demande et son phasage ; les totaux restent inchangés.
+
+**Versions masquées (EP V2).** Le sélecteur de SoftBudget de l'en-tête ne propose plus que « SoftBudget EP V2 » : les versions « Entité publique » (ancienne) et « Entreprise » sont masquées, sans être supprimées. Leur code reste dans le fichier et peut être réaffiché en rétablissant les deux entrées du sélecteur.
