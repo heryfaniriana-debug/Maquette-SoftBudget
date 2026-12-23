@@ -31994,7 +31994,7 @@ function simplePrune(root){ if(!root) return; const ids=new Set(menu().flatMap(g
   }
   renderNav = function(){ _rn(); try{ post(); }catch(e){} };
   function siteGate(){
-    var ok=selectableSites(DB.me); if(ok.length<2||S.siteOk) return; S.siteWait=true; parent.postMessage({ep2:'sitewait',on:true},'*');
+    var ok=selectableSites(DB.me); if(ok.length<2||S.siteOk||ok.some(function(x){ return x.type==='conso'; })) return; S.siteWait=true; parent.postMessage({ep2:'sitewait',on:true},'*');
     var h='<div class="md-h"><h3>Choisir le site de travail</h3></div><div class="md-b scroll"><div class="fld"><label>Site</label><select id="sg-site">'+ok.map(function(x){ return '<option value="'+x.code+'"'+(x.code===S.site?' selected':'')+'>'+x.code+' '+x.lib+(x.type==="conso"?' (consolidé)':'')+'</option>'; }).join('')+'</select></div></div><div class="md-f"><button class="btn pri" id="sg-ok">Accéder au menu</button></div>';
     showModal(h); document.body.dataset.campwait='1'; if(typeof placeModal==='function') placeModal();
     document.getElementById('sg-ok').addEventListener('click',function(){ S.site=document.getElementById('sg-site').value; SV.site=''; syncSite(); S.siteOk=true; S.siteWait=false; parent.postMessage({ep2:'sitewait',on:false},'*'); _ca(); renderNav(); render(); });

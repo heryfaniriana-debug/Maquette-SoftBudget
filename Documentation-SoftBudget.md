@@ -589,7 +589,7 @@ La fenêtre **Filtrer** de ces écrans propose aussi la **Structure budgétaire*
 
 **Saisie du PTBA allégée (EP V2).** L’écran de saisie ne garde que le tableau et un bandeau : rappel du cadre, de l’exercice et de la devise, avec deux boutons. « Devise et taux » ouvre une fenêtre (devise de saisie, taux budgétaires) et « Outils de saisie » une autre (recopier le budget 2026, appliquer une variation en pourcentage).
 
-**Mode et site (EP V2).** Le choix Simple / Avancé n’est plus dans l’en-tête : il se fait uniquement dans Paramètres › Profil et mode de gestion. À l’ouverture, si l’utilisateur a accès à plusieurs sites, une fenêtre à fond blanc demande le site de travail ; le menu reste inaccessible tant qu’il n’est pas choisi.
+**Mode et site (EP V2).** Le choix Simple / Avancé n’est plus dans l’en-tête : il se fait uniquement dans Paramètres › Profil et mode de gestion. À l’ouverture, le tableau de bord s’affiche directement sur la Consolidation, sans choix de site ; une fenêtre à fond blanc ne demande le site que si l’utilisateur n’a pas accès au site consolidé et en a plusieurs (le menu reste alors inaccessible tant qu’il n’est pas choisi).
 
 **Portail : consignes de la collecte.** Les consignes n’affichent plus que ce qui est renseigné à la création de la campagne : instructions, pièce justificative, sites, clôture et enveloppe minimale et maximale. Les objectifs chiffrés et le niveau de collecte, qui ne sont pas saisis à la création, sont retirés. Les pastilles d’origine des données n’apparaissent plus que pour les données reçues d’une autre application ; le libellé « Conventions et dotations » devient « Conventions ».
 
