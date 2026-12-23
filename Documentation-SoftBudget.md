@@ -514,3 +514,5 @@ En mode Simple, un exercice sans donnée affiche : « Pas de collecte. Ajoutez d
 **Devises et cours.** L'écran « Devises et cours » est conservé, mais il se trouve désormais dans Paramètres › Organisation ; le groupe « Plans et référentiels » n'existe plus dans le menu.
 
 **Saisie en site consolidé (EP V2).** La vue « 00 Consolidation » n'est plus en lecture seule : on peut y saisir (engagements, liquidations, etc.). Chaque opération est rattachée au premier site de saisie du regroupement sur lequel l'utilisateur a le droit de saisir ; un utilisateur en consultation seule ne peut toujours pas saisir. Le site de rattachement est rappelé quand on change de site dans l'en-tête.
+
+**Répartir ne modifie pas le montant.** Dans Financement › Conventions et dotations, la fenêtre « Répartir » affiche le montant de la convention en lecture seule : seule la répartition entre les postes se modifie. Le montant ne se change que par « Réviser » (avenant, avec historique). Le montant se saisit librement uniquement la première fois, avec « Saisir le montant ».
