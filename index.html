@@ -28000,6 +28000,12 @@ tr.tot td{background:var(--n50)!important;border-top:1px solid var(--n200)!impor
 .md-h .x{width:44px;height:44px;border-radius:8px}
 .gate-blk{border:0;padding:0;margin:0}.gate-blk h4{display:none}.gate-g2{gap:16px 16px}
 .gate-ph{padding:0}.gate-ph .btn{display:none}
+.ph>div:first-child{flex:none}.ph .acts{flex:1 1 0;min-width:0}
+.vacc{border-bottom:1px solid var(--n100)}.vacc:last-child{border-bottom:0}
+.vacc summary{display:flex;align-items:center;gap:12px;padding:14px 4px;cursor:pointer;list-style:none;font-weight:600;color:var(--navy-950)}.vacc summary::-webkit-details-marker{display:none}
+.vacc summary:hover{background:#F8FAFD}.vacc .vic{width:32px;height:32px;border-radius:8px;background:var(--n50);display:grid;place-items:center;color:var(--navy-700);flex:none}.vacc .vic svg{width:16px;height:16px}
+.vacc .vt{flex:1;min-width:0}.vacc .vch{width:16px;height:16px;fill:none;stroke:var(--n600);stroke-width:2;transition:transform .15s}.vacc[open] .vch{transform:rotate(180deg)}
+.vacc .vbody{padding:4px 4px 18px 48px}
 body[data-gate="wait"] .ph .acts{display:flex}
 .ux-tabs{overflow:visible}.ux-tabs button{flex:1 1 0;text-align:center;white-space:nowrap;padding:0 4px;font-size:13.5px}
 
@@ -28419,7 +28425,7 @@ const SAISIE = {pub:{st:'Brouillon',v:{}}, ent:{st:'Brouillon',v:{}}};
 function menu(){
   const pub=isPub(), A=adv();
   const prep = pub
-    ? (A ? [['campagne','Campagnes PTBA'],['propositions','Propositions des responsables et partenaires'],['arbitrage','Arbitrage et ANO du bailleur'],['versions','PTBA approuvé et versions'],['phasage','Budget par période']]
+    ? (A ? [['saisie','Saisie directe du PTBA 2027'],['campagne','Campagnes PTBA'],['propositions','Propositions des responsables et partenaires'],['arbitrage','Arbitrage et ANO du bailleur'],['versions','PTBA approuvé et versions'],['phasage','Budget par période']]
          : [['saisie','Saisie du PTBA 2027'],['versions','PTBA approuvé et versions'],['phasage','Budget par période']])
     : [['cadrage','Cadrage budgétaire'],...(A ? [['campagne','Campagnes budgétaires'],['propositions','Propositions des directions et partenaires'],['salaires','Plan des salaires'],['cles','Charges communes et clés de répartition'],['scenarios','Simulations et scénarios'],['arbitrage','Arbitrage et validation']]
          : [['saisie','Saisie du budget 2027'],['salaires','Plan des salaires'],['cles','Charges communes et clés de répartition'],['scenarios','Simulations et scénarios']]),['versions','Budget approuvé et versions'],['phasage','Budget par période']];
@@ -28733,11 +28739,12 @@ function openCampWizard(step){
     showModal(`<div class="md-h"><h3 style="color:#2E427B">Nouvelle campagne — étape 1 sur 2 : paramètres</h3><button class="x" data-act="close-md">${ico('x')}</button></div>
     <div class="md-b scroll"><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 14px">
       <div class="fld"><label>Libellé <span style="color:var(--ko)">*</span></label><input id="cw-lib" value="${W.lib}"></div>
+      <div class="fld"><label>Cadre budgétaire <span style="color:var(--ko)">*</span></label><select id="cw-cad"><option>Plan de travail — Projet PAEPA (financement IDA et BAD)</option></select></div>
       <div class="fld"><label>Type <span style="color:var(--ko)">*</span></label><select id="cw-type">${types.map(t=>`<option ${t===W.type?'selected':''}>${t}</option>`).join('')}</select></div>
       <div class="fld"><label>Exercice préparé <span style="color:var(--ko)">*</span></label><select id="cw-ex">${[2026,2027,2028].map(y=>`<option ${y==W.ex?'selected':''}>${y}</option>`).join('')}</select></div>
       <div class="fld"><label>Sites qui renseignent la collecte</label><select id="cw-sites">${['Tous les sites'].concat(Object.values(SITE_LIB[DB.profil])).map(x=>`<option ${x===W.sites?'selected':''}>${x}</option>`).join('')}</select></div>
       <div class="fld"><label>Ouverture de la collecte <span style="color:var(--ko)">*</span></label><input id="cw-ouv" value="${W.ouv}"></div>
-      <div class="fld"><label>Clôture de la collecte <span style="color:var(--ko)">*</span></label><input id="cw-clo" value="${W.clo}"><div class="muted" style="font-size:11.5px;margin-top:3px">Dates indépendantes de l’exercice : on peut collecter en 2027 le budget de 2028.</div></div>
+      <div class="fld"><label>Clôture de la collecte <span style="color:var(--ko)">*</span></label><input id="cw-clo" value="${W.clo}"></div>
       <div class="fld"><label>Pièce justificative demandée</label><select id="cw-pj">${['Non requise','Facultative','Obligatoire','Obligatoire si variation au-delà du seuil'].map(x=>`<option ${x===W.pj?'selected':''}>${x}</option>`).join('')}</select></div>
       <div class="fld" style="align-self:end"><label style="display:flex;gap:8px;align-items:center;font-weight:500;color:var(--text)"><input type="checkbox" id="cw-rep" ${W.reports?'checked':''} style="width:auto">Reprendre automatiquement les reports de l’exercice précédent</label></div>
     </div><div class="fld"><label>Instructions aux contributeurs</label><textarea class="fld-c" id="cw-instr" placeholder="Hypothèses, priorités, règles de justification…">${W.instr}</textarea></div><div id="cw-err" style="color:var(--ko);font-size:13px"></div></div>
@@ -30045,7 +30052,7 @@ V.modes = () => {
 
 /* ============ Budget par période ============ */
 const PHY = y => y===2026 ? {a:DB.phase, k:DB.phm} : {a:DB.phase27, k:DB.phm27};
-const annualOf = (y,l) => y===2026 ? l.vote+l.vir : (adv()?arbOf(l):saisieVal(l));
+const annualOf = (y,l) => y===2026 ? l.vote+l.vir : (adv()&&SAISIE[DB.profil].st!=='Validé'?arbOf(l):saisieVal(l));
 function profileFor(key, code){
   if(key==='hist'){ const a=Array(12).fill(0); DB.ops.filter(o=>o.t==='LIQ'&&o.line===code).forEach(o=>a[mOf(o.date)]+=o.amt); const t=a.reduce((x,y)=>x+y,0); return t?a.map(x=>x/t):PROFILES.lin.slice(); }
   return (PROFILES[key]||PROFILES.lin).slice();
@@ -31070,7 +31077,7 @@ document.addEventListener('click', e=>{
     case 'dup-del': { const k=DB.ops.findIndex(o=>o.ref===el.dataset.ref); const key=S.dupKey; if(k>-1) DB.ops.splice(k,1); toast(`Doublon ${el.dataset.ref} annulé ; les totaux sont recalculés.`); renderNav(); render(); openDup(ENTKEY_DUP); break; }
     case 'dup-ok': { el.dataset.ref.split(',').forEach(r=>{ const o=DB.ops.find(x=>x.ref===r); if(o) o.notdup=true; }); toast('Marqué comme « pas un doublon » : ne sera plus signalé.'); renderNav(); render(); openDup(ENTKEY_DUP); break; }
     case 'camp-new': S.cw=null; openCampWizard(1); break;
-    case 'cw-next': { const W=S.cw; W.lib=$('#cw-lib').value.trim(); W.type=$('#cw-type').value; W.ex=+$('#cw-ex').value; W.ouv=$('#cw-ouv').value.trim(); W.clo=$('#cw-clo').value.trim(); W.pj=$('#cw-pj').value; W.sites=$('#cw-sites').value; W.reports=$('#cw-rep').checked; W.instr=$('#cw-instr').value;
+    case 'cw-next': { const W=S.cw; W.cadre=$('#cw-cad').value; W.lib=$('#cw-lib').value.trim(); W.type=$('#cw-type').value; W.ex=+$('#cw-ex').value; W.ouv=$('#cw-ouv').value.trim(); W.clo=$('#cw-clo').value.trim(); W.pj=$('#cw-pj').value; W.sites=$('#cw-sites').value; W.reports=$('#cw-rep').checked; W.instr=$('#cw-instr').value;
       if(!W.lib||!/^\d\d\/\d\d\/\d{4}$/.test(W.ouv)||!/^\d\d\/\d\d\/\d{4}$/.test(W.clo)){ $('#cw-err').textContent='Renseignez le libellé et des dates au format JJ/MM/AAAA.'; break; }
       if(dnum(W.clo)<=dnum(W.ouv)){ $('#cw-err').textContent='La clôture doit être postérieure à l’ouverture.'; break; }
       openCampWizard(2); break; }
@@ -31537,29 +31544,25 @@ function simplePrune(root){ if(!root) return; const ids=new Set(menu().flatMap(g
     });
   }
   /* ----- Entrée dans un écran : on choisit d'abord le cadre, l'exercice et les filtres, puis seulement les données s'affichent ----- */
-  var GATE_SCR = /^(accueil|campagne|propositions|arbitrage|versions|phasage|saisie|suivi|dispo|virements|ppm|engagements|engagementsE|liquidations|mandats|paiements|realisations|categories|recettes|ca|concordance|rfi|edition|alertes|pluri|atterrissage|rapports|reports|cloture|synthese|cr|etats)$/;
+  var GATE_SCR = /^(accueil|suivi|dispo|virements|ppm|engagements|engagementsE|liquidations|mandats|paiements|realisations|categories|recettes|ca|concordance|rfi|edition|alertes|pluri|atterrissage|rapports|reports|cloture|synthese|cr|etats)$/;
   var G = { cadre:'PAEPA', ex:'2026', ok:true, prev:'accueil', pending:false };
   var GCAD = [['PAEPA','Plan de travail — Projet PAEPA (financement IDA et BAD)']], GEX = [['2025','Exercice 2025 (clôturé)'],['2026','Exercice 2026 (exécution)'],['2027','Exercice 2027 (préparation)']];
-  /* ----- Mes validations : seulement ce qui est à valider, sans les étapes ; la liste s'affiche après le choix d'un type d'opération ----- */
-  var VK = null;
+  /* ----- Mes validations : tout ce qui est à valider, en lignes repliées (titre seul) ; un clic déplie les étapes de validation ----- */
   function valItem(v, mine){
     var c=circ(v.c), a=actorOf(v), id=DB.vals.indexOf(v);
-    return '<div class="vitem"><div class="ic">'+ico(KIND_ICO[v.kind]||'check')+'</div><div style="flex:1;min-width:0"><div class="tt">'+v.obj+'</div><div class="ts">'+c.op+' · '+mga(v.amt)+' MGA · '+v.sub+'</div>'+(mine&&a.deleg?'<div class="ts" style="margin-top:6px;color:var(--warn)">Par délégation de '+a.holder+'</div>':'')+'</div>'
-      +'<div class="acts">'+(mine?'<button class="btn sm" data-act="v-rej" data-id="'+id+'">Rejeter</button><button class="btn sm pri" data-act="v-ok" data-id="'+id+'">'+ico('check')+'Valider</button>':'<button class="btn sm" data-act="v-relance" data-id="'+id+'">Relancer</button>')+'<button class="btn sm" data-go="'+v.go+'">Ouvrir</button></div></div>';
+    return '<details class="vacc"><summary><span class="vic">'+ico(KIND_ICO[v.kind]||'check')+'</span><span class="vt">'+v.obj+'</span><svg class="vch" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>'
+      +'<div class="vbody"><div class="ts">'+c.op+' · étape '+(v.step+1)+' sur '+c.steps.length+' · '+mga(v.amt)+' MGA · '+v.sub+'</div>'+progHTML(v)
+      +(mine&&a.deleg?'<div class="ts" style="margin-top:6px;color:var(--warn)">Vous validez par délégation de '+a.holder+'.</div>':'')
+      +(!mine?'<div class="ts" style="margin-top:6px">En attente de <b>'+a.actor+'</b> · délai '+c.steps[v.step].delai+' h</div>':'')
+      +'<div class="acts" style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end">'+(mine?'<button class="btn sm" data-act="v-rej" data-id="'+id+'">Rejeter</button><button class="btn sm pri" data-act="v-ok" data-id="'+id+'">'+ico('check')+'Valider</button>':'<button class="btn sm" data-act="v-relance" data-id="'+id+'">Relancer</button>')+'<button class="btn sm" data-go="'+v.go+'">Ouvrir</button></div></div></details>';
   }
   V.avalider = function(){
-    var mine=myVals(), U=USERS[DB.profil], ops={};
-    mine.forEach(function(v){ var k=circ(v.c).op; ops[k]=(ops[k]||0)+1; });
-    var keys=Object.keys(ops), sel=(VK&&(VK==='*'||ops[VK]))?VK:null;
-    var opt='<option value=""'+(sel?'':' selected')+'>Choisir un type d’opération…</option><option value="*"'+(sel==='*'?' selected':'')+'>Toutes les opérations ('+mine.length+')</option>'+keys.map(function(k){ return '<option value="'+k+'"'+(sel===k?' selected':'')+'>'+k+' ('+ops[k]+')</option>'; }).join('');
-    var list=sel?mine.filter(function(v){ return sel==='*'||circ(v.c).op===sel; }):[];
-    var rows=list.map(function(v){ var a=actorOf(v), id=DB.vals.indexOf(v);
-      return '<tr><td><b>'+v.obj+'</b><div class="muted" style="font-size:12px">'+v.sub+(a.deleg?' · par délégation de '+a.holder:'')+'</div></td><td>'+circ(v.c).op+'</td><td class="n">'+mga(v.amt)+'</td><td style="text-align:right;white-space:nowrap"><button class="btn sm" data-act="v-rej" data-id="'+id+'">Rejeter</button> <button class="btn sm pri" data-act="v-ok" data-id="'+id+'">'+ico('check')+'Valider</button> <button class="btn sm" data-go="'+v.go+'">Ouvrir</button></td></tr>'; }).join('');
-    var body = '<div class="card"><div class="fld" style="max-width:420px;margin-bottom:16px"><label>Type d’opération</label><select id="va-k">'+opt+'</select></div>'
-      + (sel ? (list.length?'<div class="tw"><table><thead><tr><th>Opération</th><th>Type</th><th class="n">Montant (MGA)</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<p class="muted">Rien à valider.</p>') : '<p class="muted">'+(mine.length?mine.length+' opération(s) en attente de votre visa.':'Rien à valider pour le moment.')+'</p>')+'</div>';
-    return page('avalider','Mes validations','','<label class="muted" style="font-size:12px;align-self:center">Voir comme</label><select class="f" data-me="1">'+U.map(function(u){ return '<option '+(u[0]===DB.me?'selected':'')+'>'+u[0]+'</option>'; }).join('')+'</select>')+body;
+    var mine=myVals(), U=USERS[DB.profil];
+    return page('avalider','Mes validations','','<label class="muted" style="font-size:12px;align-self:center">Voir comme</label><select class="f" data-me="1">'+U.map(function(u){ return '<option '+(u[0]===DB.me?'selected':'')+'>'+u[0]+'</option>'; }).join('')+'</select>')
+      +'<div class="card">'+(mine.length?mine.map(function(v){ return valItem(v,true); }).join(''):'<p class="muted">Rien à valider pour le moment.</p>')+'</div>';
   };
-  document.addEventListener('change', function(e){ if(e.target.id==='va-k'){ VK=e.target.value||null; render(); } });
+  var _sai = V.saisie;
+  V.saisie = function(){ var h=_sai(), sel='<div class="card"><div class="gate-g2"><div class="fld"><label>Cadre budgétaire</label><select><option>Plan de travail — Projet PAEPA (financement IDA et BAD)</option></select></div><div class="fld"><label>Exercice préparé</label><select><option>2027</option><option>2028</option></select></div></div></div>'; var i=h.indexOf('<div class="kpis">'); return i<0?h:h.slice(0,i)+sel+h.slice(i); };
   /* ----- Tableau de bord : situation de l'exercice choisi (2025 clôturé, 2026 en exécution, 2027 en préparation) ----- */
   var _acc = V.accueil;
   V.accueil = function(){
