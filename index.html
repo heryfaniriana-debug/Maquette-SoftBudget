@@ -28079,7 +28079,7 @@ const NICO = {
 };
 const nSvg = (k,c) => `<svg class="${c||''}" viewBox="0 0 24 24">${NICO[k]||NICO.doc}</svg>`;
 function gIco(l){ const k = /^Accueil/.test(l)?'home':/^Préparer/.test(l)?'prep':/^Suivre/.test(l)?'track':/^Exécuter/.test(l)?'exec':/^Financement/.test(l)?'fin':/^Compte administratif/.test(l)?'ca':/^Analyser/.test(l)?'ana':/^Clôturer/.test(l)?'close':/AI$/.test(l)?'ai':/^Paramètres/.test(l)?'set':'doc'; return nSvg(k); }
-function sIco(l){ const k = {'Organisation':'org','Plans et référentiels':'layers','Intégration SoftAppli':'link','Circuits et règles':'flow','Utilisateurs et accès':'users','États personnalisés':'doc','Paramètres':'tune','Édition':'print'}[l]||'doc'; return nSvg(k,'si'); }
+function sIco(l){ const k = {'Organisation':'org','Plans et référentiels':'layers','Intégration SoftAppli':'link','Circuits et règles':'flow','Utilisateurs et accès':'users','États personnalisés':'doc','Élaboration par campagne':'flow','Saisie directe':'doc','Paramètres':'tune','Édition':'print'}[l]||'doc'; return nSvg(k,'si'); }
 
 /* ============ Utilitaires ============ */
 const $ = s => document.querySelector(s);
@@ -28428,7 +28428,7 @@ const SAISIE = {pub:{st:'Brouillon',v:{}}, ent:{st:'Brouillon',v:{}}};
 function menu(){
   const pub=isPub(), A=adv();
   const prep = pub
-    ? (A ? [['saisie','Saisie directe du PTBA 2027'],['campagne','Campagnes PTBA'],['propositions','Propositions des responsables et partenaires'],['arbitrage','Arbitrage et ANO du bailleur'],['versions','PTBA approuvé et versions'],['phasage','Budget par période']]
+    ? (A ? [['campagne','Campagnes PTBA','Élaboration par campagne'],['propositions','Propositions des responsables et partenaires','Élaboration par campagne'],['arbitrage','Arbitrage et ANO du bailleur','Élaboration par campagne'],['saisie','Saisie du PTBA 2027','Saisie directe'],['versions','PTBA approuvé et versions'],['phasage','Budget par période']]
          : [['saisie','Saisie du PTBA 2027'],['versions','PTBA approuvé et versions'],['phasage','Budget par période']])
     : [['cadrage','Cadrage budgétaire'],...(A ? [['campagne','Campagnes budgétaires'],['propositions','Propositions des directions et partenaires'],['salaires','Plan des salaires'],['cles','Charges communes et clés de répartition'],['scenarios','Simulations et scénarios'],['arbitrage','Arbitrage et validation']]
          : [['saisie','Saisie du budget 2027'],['salaires','Plan des salaires'],['cles','Charges communes et clés de répartition'],['scenarios','Simulations et scénarios']]),['versions','Budget approuvé et versions'],['phasage','Budget par période']];
