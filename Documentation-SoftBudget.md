@@ -610,3 +610,5 @@ La fenêtre **Filtrer** de ces écrans propose aussi la **Structure budgétaire*
 **Écrans d’exécution allégés (EP V2).** Sur les écrans de la chaîne de la dépense, les boutons « Saisie manuelle », « Import Excel », « Synchronisation » et « Récupérer … » sont regroupés derrière un seul bouton **« Alimenter »**, qui ouvre une fenêtre avec ces choix. « Doublons » n’apparaît dans l’en-tête que lorsqu’il y en a (il reste dans la fenêtre sinon).
 
 **Colonnes selon les plans actifs de la structure (EP V2).** Les tableaux de « Propositions » et de « PTBA approuvé et versions » affichent les colonnes des plans actifs de la structure budgétaire choisie : catégorie, plan comptable (compte et libellé), financement et zone (sites). Désactiver un plan dans Paramètres › Structure retire sa colonne.
+
+**Détail de collecte en un seul tableau (EP V2).** Dans la fenêtre de contribution d'une direction, le détail par activité est un tableau unique dont les colonnes suivent les plans actifs de la structure (catégorie, plan comptable, financement, zone) ; le financement et la zone y sont ventilés en montants. Les tableaux « Par site » et « Par financeur » séparés sont supprimés.
