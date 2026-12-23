@@ -28472,7 +28472,7 @@ function menu(){
       : [['synthese','Synthèse du contrôleur de gestion'],['cr','Compte de résultat budgétaire'],['alertes','Écarts et alertes'],['atterrissage','Atterrissage et prévisions'],['etats','États prévisionnels'],['pluri','Analyse pluriannuelle'],['rapports','Rapports et exports']]},
     {label:'Clôturer l’exercice',items:[['reports','Report des crédits'],['cloture','Clôture de l’exercice']]},
     {label:'Budget AI',items:[['ai-bud','Assistance budgétaire AI'],['ai-fin','Assistance financière AI'],['ai-fon','Assistance fonctionnelle AI']]},
-    {label:'Paramètres',items:[['modes','Profil et mode de gestion','Organisation'],['sites','Sites et autorisations','Organisation'],['plansconf','Configuration des plans','Gestion des plans'],...((DB&&DB.plans)||[]).filter(p=>p.used).sort((a,b)=>['cpt','bud','cat','geo','fin'].concat(['prod','inv']).indexOf(a.id)-['cpt','bud','cat','geo','fin'].concat(['prod','inv']).indexOf(b.id)).map(p=>['pl_'+p.id,p.saName,'Gestion des plans › Saisie des plans']),['structure','Plans à renseigner','Gestion des plans'],['devises','Devises et cours','Plans et référentiels'],['liaisons','Liaisons SoftAppli','Intégration SoftAppli'],['coherence','Cohérence avec Soft Accounting','Intégration SoftAppli'],['circuits','Circuits de visa','Circuits et règles'],['trev','Types de révision','Circuits et règles'],['seuils','Seuils d’alerte et relances','Circuits et règles'],['utilisateurs','Utilisateurs et droits','Utilisateurs et accès'],...(adv()?[['ptacc','Comptes du portail et affectations','Utilisateurs et accès']]:[]),['audit','Historique des actions','Utilisateurs et accès']]}
+    {label:'Paramètres',items:[['modes','Profil et mode de gestion','Organisation'],['sites','Sites et autorisations','Organisation'],['plansconf','Configuration des plans','Gestion des plans'],...((DB&&DB.plans)||[]).filter(p=>p.used).sort((a,b)=>['cpt','bud','cat','geo','fin'].concat(['prod','inv']).indexOf(a.id)-['cpt','bud','cat','geo','fin'].concat(['prod','inv']).indexOf(b.id)).map(p=>['pl_'+p.id,p.saName,'Gestion des plans › Saisie des plans']),['structure','Structure','Gestion des plans'],['devises','Devises et cours','Plans et référentiels'],['liaisons','Liaisons SoftAppli','Intégration SoftAppli'],['coherence','Cohérence avec Soft Accounting','Intégration SoftAppli'],['circuits','Circuits de visa','Circuits et règles'],['trev','Types de révision','Circuits et règles'],['seuils','Seuils d’alerte et relances','Circuits et règles'],['utilisateurs','Utilisateurs et droits','Utilisateurs et accès'],...(adv()?[['ptacc','Comptes du portail et affectations','Utilisateurs et accès']]:[]),['audit','Historique des actions','Utilisateurs et accès']]}
   ].filter(Boolean);
   return G.map((g,i)=>({...g, id:'g'+(i+1), n:i+1}));
 }
@@ -29134,16 +29134,24 @@ V.cloture = () => {
 
 /* --- Paramètres --- */
 const COMPTES = {'6011':'606100','6131':'613200','6241':'606220','6411':'641100','6272':'622600','2313':'231300','2182':'218200','6281':'618500','2183':'218300','6561':'657100','6061':'606100','6132':'613200','6231':'623100','6251':'625100','6155':'615500','2154':'215400','6156':'615600','6333':'633300'};
+const stRole = id => ({bud:isPub()?'Axe principal du PTBA (activités)':'Axe principal du budget (lignes)',cpt:'Compte d’imputation',fin:'Financement',cat:'Catégorie de dépense',geo:isPub()?'Zone d’intervention':'Centre de coûts',prod:'Famille de produits',inv:'Projet d’investissement'})[id]||'—';
+const stPlans = () => DB.plans.filter(p=>p.id!=='rci');
+const stDefCfg = () => { const c={}; stPlans().forEach(p=>{ c[p.id]={use:!!(p.principal||p.used), req:!!(p.principal||p.id==='cpt'||p.id==='fin'), niv:p.lv.length-1}; }); return c; };
+const stInit = () => { if(!DB.structs||DB.structs._prof!==DB.profil){ DB.structs=[{id:'st1',name:'Structure standard',cfg:stDefCfg()}]; DB.structs._prof=DB.profil; } stPlans().forEach(p=>DB.structs.forEach(s=>{ if(!s.cfg[p.id]) s.cfg[p.id]={use:!!p.principal,req:!!p.principal,niv:p.lv.length-1}; })); };
 V.structure = () => {
-  const ROLE={bud:isPub()?'Axe principal du PTBA (activités)':'Axe principal du budget (lignes)',cpt:'Compte d’imputation',fin:'Financement',cat:'Catégorie de dépense',geo:isPub()?'Zone d’intervention':'Centre de coûts',prod:'Famille de produits',inv:'Projet d’investissement'};
-  const plans=DB.plans.filter(p=>p.id!=='rci');
-  plans.forEach(p=>{ if(p.req===undefined) p.req = p.principal||p.id==='cpt'||p.id==='fin'; if(p.nivS===undefined) p.nivS = p.lv.length-1; });
-  const rows = plans.map(p=>{ const loc=!!p.principal; return `<tr><td><b>${p.saName}</b><div class="muted" style="font-size:12px">${p.lib.replace(/ \(.*\)$/,'')}</div></td><td>${ROLE[p.id]||'—'}</td>
-    <td>${loc?'<span class="muted" style="font-size:12.5px">Toujours</span>':`<label class="sw ${p.used?'on':''}" data-act="pl-use" data-id="${p.id}"><i></i>${p.used?'Oui':'Non'}</label>`}</td>
-    <td>${!p.used?'<span class="muted">—</span>':loc?'<span class="muted" style="font-size:12.5px">Obligatoire</span>':`<label class="sw ${p.req?'on':''}" data-ev="st-req" data-id="${p.id}"><i></i>${p.req?'Obligatoire':'Facultatif'}</label>`}</td>
-    <td>${!p.used?'<span class="muted">—</span>':`<select class="pin" data-ev="st-niv" data-id="${p.id}" ${loc?'disabled':''}>${p.lv.map((l,i)=>`<option value="${i}" ${i===p.nivS?'selected':''}>${i+1} — ${l.lib}</option>`).join('')}</select>`}</td></tr>`; }).join('');
-  return page('structure','','',`<button class="btn" data-go="plansconf">Configuration des plans</button>`)+
-  `<div class="card"><h2>Plans à renseigner lors de la saisie du budget</h2><div class="tw"><table><thead><tr><th>Plan</th><th>Rôle dans la saisie</th><th>Utilisé</th><th>Renseignement</th><th>Niveau à renseigner</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+  stInit(); const plans=stPlans(), E=S.stEdit;
+  if(!E){
+    const rows=DB.structs.map(s=>{ const on=plans.filter(p=>s.cfg[p.id].use); return `<tr><td><b>${s.name}</b></td><td>${on.map(p=>p.saName+(s.cfg[p.id].req?' *':'')).join(', ')}</td><td style="text-align:right">${on.length}</td><td style="text-align:right;white-space:nowrap"><button class="btn sm" data-ev="st-edit" data-id="${s.id}">Modifier</button> <button class="btn sm" data-ev="st-dup" data-id="${s.id}">Dupliquer</button> <button class="btn sm" data-ev="st-del" data-id="${s.id}" ${DB.structs.length<2?'disabled':''}>Supprimer</button></td></tr>`; }).join('');
+    return page('structure','','',`<button class="btn" data-go="plansconf">Configuration des plans</button><button class="btn pri" data-ev="st-new">Nouvelle structure</button>`)+
+    `<div class="card"><div class="tw"><table><thead><tr><th>Structure budgétaire</th><th>Plans à renseigner (* obligatoire)</th><th style="text-align:right">Nb de plans</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+  }
+  const rows = plans.map(p=>{ const c=E.cfg[p.id], loc=!!p.principal; return `<tr><td><b>${p.saName}</b><div class="muted" style="font-size:12px">${p.lib.replace(/ \(.*\)$/,'')}</div></td><td>${stRole(p.id)}</td>
+    <td>${loc?'<span class="muted" style="font-size:12.5px">Toujours</span>':`<label class="sw ${c.use?'on':''}" data-ev="st-use" data-id="${p.id}"><i></i>${c.use?'Oui':'Non'}</label>`}</td>
+    <td>${!c.use?'<span class="muted">—</span>':loc?'<span class="muted" style="font-size:12.5px">Obligatoire</span>':`<label class="sw ${c.req?'on':''}" data-ev="st-req" data-id="${p.id}"><i></i>${c.req?'Obligatoire':'Facultatif'}</label>`}</td>
+    <td>${!c.use?'<span class="muted">—</span>':`<select class="pin" data-ev="st-niv" data-id="${p.id}" ${loc?'disabled':''}>${p.lv.map((l,i)=>`<option value="${i}" ${i===c.niv?'selected':''}>${i+1} — ${l.lib}</option>`).join('')}</select>`}</td></tr>`; }).join('');
+  return page('structure','','',`<button class="btn" data-ev="st-cancel">Annuler</button><button class="btn pri" data-ev="st-save">Enregistrer</button>`)+
+  `<div class="card"><div class="gate-g2"><div class="fld"><label>Nom de la structure <span style="color:var(--ko)">*</span></label><input id="st-name" data-ev="st-name" value="${E.name.replace(/"/g,'&quot;')}" placeholder="Ex. Structure investissement"></div></div></div>
+  <div class="card"><h2>Plans à renseigner lors de la saisie du budget</h2><div class="tw"><table><thead><tr><th>Plan</th><th>Rôle dans la saisie</th><th>Utilisé</th><th>Renseignement</th><th>Niveau à renseigner</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
 };
 V.liaisons = () => {
   const rej = isPub() ? [['SA','ECR-2026-1188','Écriture de charge sans ligne budgétaire (compte 628100)','Corriger l’imputation dans Soft Accounting'],['DOCS','FAC-2026-0412','Facture sans bon de commande rattaché','Rattacher la pièce dans SoftDocs'],['EP','DAO-2026-0019','Dossier imputé sur une ligne clôturée en 2025','Modifier l’imputation dans Soft e-procurement']]
@@ -31656,8 +31664,22 @@ function simplePrune(root){ if(!root) return; const ids=new Set(menu().flatMap(g
   function cvSeed(){ var W=[.4,.3,.2,.1]; CONV.forEach(function(c){ if(c.fin==='RPI') return; var ks=cvPostes('fincat',c.id), k=c.fin==='BAD'?.9:1, o={}, acc=0; ks.forEach(function(x,j){ var a=j<ks.length-1?Math.round(c.mt*k*(W[j]||0)/1e6)*1e6:Math.round(c.mt*k/1e6)*1e6-acc; if(j<ks.length-1) acc+=a; o[x.code]=Math.max(0,a); }); c.v.fincat=o; }); var ps=cvPostes('bud'), r=[.5,.3,.2,0,0,0,0,0]; CONV.forEach(function(c,i){ if(c.fin==='RPI') return; var k=c.fin==='BAD'?.9:1, o={}, acc=0; ps.forEach(function(x,j){ var a=j<ps.length-1?Math.round(c.mt*k*(r[j]||0)/1e6)*1e6:Math.round(c.mt*k/1e6)*1e6-acc; if(j<ps.length-1) acc+=a; o[x.code]=Math.max(0,a); }); c.v.bud=o; }); }
   function cvSum(c,pid){ var o=(c.v[pid]||{}); return Object.keys(o).reduce(function(a,k){ return a+(o[k]||0); },0); }
   var CVD = null;
-  document.addEventListener('click', function(e){ var b=e.target.closest('[data-ev="st-req"]'); if(!b) return; var p=DB.plans.find(function(x){ return x.id===b.dataset.id; }); p.req=!p.req; render(); });
-  document.addEventListener('change', function(e){ var t=e.target; if(t.dataset&&t.dataset.ev==='st-niv'){ DB.plans.find(function(x){ return x.id===t.dataset.id; }).nivS=+t.value; toast('Niveau à renseigner enregistré.'); } });
+  document.addEventListener('click', function(e){
+    var b=e.target.closest('[data-ev^="st-"]'); if(!b||b.tagName==='SELECT'||b.tagName==='INPUT') return; var ev=b.dataset.ev, id=b.dataset.id, E=S.stEdit, st=DB.structs&&DB.structs.find(function(x){ return x.id===id; });
+    var cp=function(c){ return JSON.parse(JSON.stringify(c)); };
+    if(ev==='st-new'){ S.stEdit={id:null,name:'',cfg:cp(DB.structs[0].cfg)}; Object.keys(S.stEdit.cfg).forEach(function(k){ var p=DB.plans.find(function(x){return x.id===k}); S.stEdit.cfg[k]={use:!!(p&&p.principal),req:!!(p&&p.principal),niv:S.stEdit.cfg[k].niv}; }); render(); }
+    else if(ev==='st-edit'&&st){ S.stEdit={id:st.id,name:st.name,cfg:cp(st.cfg)}; render(); }
+    else if(ev==='st-dup'&&st){ DB.structs.push({id:'st'+Date.now(),name:st.name+' (copie)',cfg:cp(st.cfg)}); toast('Structure dupliquée.'); render(); }
+    else if(ev==='st-del'&&st){ showModal('<div class="md-h"><h3>Supprimer la structure</h3><button class="x" data-act="close-md">'+ico('x')+'</button></div><div class="md-b">Supprimer définitivement la structure « '+st.name+' » ?</div><div class="md-f"><button class="btn" data-act="close-md">Annuler</button><button class="btn pri" data-ev="st-delok" data-id="'+st.id+'">Supprimer</button></div>'); }
+    else if(ev==='st-delok'){ DB.structs=Object.assign(DB.structs.filter(function(x){ return x.id!==id; }),{_prof:DB.structs._prof}); closeAll(); toast('Structure supprimée.'); render(); }
+    else if(ev==='st-cancel'){ S.stEdit=null; render(); }
+    else if(ev==='st-save'&&E){ var n=(E.name||'').trim(); if(!n){ toast('Donnez un nom à la structure.'); return; } if(DB.structs.some(function(x){ return x.id!==E.id&&x.name.toLowerCase()===n.toLowerCase(); })){ toast('Une structure porte déjà ce nom.'); return; } if(E.id){ var s=DB.structs.find(function(x){ return x.id===E.id; }); s.name=n; s.cfg=E.cfg; } else DB.structs.push({id:'st'+Date.now(),name:n,cfg:E.cfg}); S.stEdit=null; toast('Structure enregistrée.'); render(); }
+    else if(ev==='st-use'&&E){ E.cfg[id].use=!E.cfg[id].use; render(); }
+    else if(ev==='st-req'&&E){ E.cfg[id].req=!E.cfg[id].req; render(); }
+  });
+  document.addEventListener('input', function(e){ if(e.target.dataset&&e.target.dataset.ev==='st-name'&&S.stEdit) S.stEdit.name=e.target.value; });
+  document.addEventListener('change', function(e){ var t=e.target; if(t.dataset&&t.dataset.ev==='st-niv'&&S.stEdit){ S.stEdit.cfg[t.dataset.id].niv=+t.value; } });
+
   function cvRep(c){ return cvPlans().reduce(function(a,p){ return Math.max(a,cvSum(c,p.id)); },0); }
   var go0=window.go; window.go=function(id){ if(id==='plans') id='pl_'+(S.planOpen||'bud'); return go0.apply(this,arguments.length?[id].concat([].slice.call(arguments,1)):arguments); };
   document.addEventListener('change', function(e){ var t=e.target;
