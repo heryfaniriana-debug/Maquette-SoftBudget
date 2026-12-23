@@ -28005,6 +28005,7 @@ tr.tot td{background:var(--n50)!important;border-top:1px solid var(--n200)!impor
 .vacc summary{display:flex;align-items:center;gap:12px;padding:14px 4px;cursor:pointer;list-style:none;font-weight:600;color:var(--navy-950)}.vacc summary::-webkit-details-marker{display:none}
 .vacc summary:hover{background:#F8FAFD}.vacc .vic{width:32px;height:32px;border-radius:8px;background:var(--n50);display:grid;place-items:center;color:var(--navy-700);flex:none}.vacc .vic svg{width:16px;height:16px}
 .vacc .vt{flex:1;min-width:0}.vacc .vt small{display:block;font-weight:400;font-size:12.5px;color:var(--n600);margin-top:2px}.vacc .vch{width:16px;height:16px;fill:none;stroke:var(--n600);stroke-width:2;transition:transform .15s}.vacc[open] .vch{transform:rotate(180deg)}
+tr.cv-on td{background:#EEF2FB!important}
 .sa-bar{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:0 0 12px}.sa-bar input{width:84px;text-align:right}body[data-scr="saisie"] .ph .acts .btn:disabled{display:none}
 .vacc .vbody{padding:4px 4px 18px 48px}.vacc .vbt{display:flex;gap:8px;flex:none}
 body[data-gate="wait"] .ph .acts{display:flex}
@@ -28438,7 +28439,7 @@ function menu(){
       ? [['suivi','Tableau de suivi budgétaire'],['dispo','Disponible par activité'],['virements','Réaménagements budgétaires'],['epl','Modèle Listing','États personnalisés › Paramètres'],['epr','Modèle Récapitulatif','États personnalisés › Paramètres'],['epe-l','Liste','États personnalisés › Édition'],['epe-r','Récapitulatif','États personnalisés › Édition']]
       : [['suivi','Tableau de suivi budgétaire'],['dispo','Disponible par ligne'],['engagementsE','Engagements (bons de commande)'],['realisations','Réalisations et paiements'],['recettes','Chiffre d’affaires'],['virements','Réallocations budgétaires'],['epl','Modèle Listing','États personnalisés › Paramètres'],['epr','Modèle Récapitulatif','États personnalisés › Paramètres'],['epe-l','Liste','États personnalisés › Édition'],['epe-r','Récapitulatif','États personnalisés › Édition']]},
     pub && {label:'Exécuter la dépense',items:[['ppm','Exécution du PPM'],['engagements','Engagements'],['liquidations','Liquidations'],['mandats','Ordonnancement'],['paiements','Paiements']]},
-    pub && {label:'Financement du projet',items:[['categories','Budget du projet et situation par catégorie'],['recettes','Ressources reçues']]},
+    pub && {label:'Financement du projet',items:[['conventions','Conventions de financement'],['categories','Budget du projet et situation par catégorie'],['recettes','Ressources reçues']]},
     pub && A && {label:'Compte administratif et RFI',items:[['ca','Tableau de restitution'],['concordance','Concordance avec la comptabilité'],['rfi','Rapports financiers intermédiaires'],['edition','Édition et transmission']]},
     {label:'Analyser',items: pub
       ? [['alertes','Écarts et alertes'],['pluri','Exécution depuis le démarrage'],['atterrissage','Atterrissage budgétaire'],['rapports','Rapports et exports']]
@@ -31549,6 +31550,51 @@ function simplePrune(root){ if(!root) return; const ids=new Set(menu().flatMap(g
   var GATE_SCR = /^(suivi|dispo|virements|ppm|engagements|engagementsE|liquidations|mandats|paiements|realisations|categories|recettes|ca|concordance|rfi|edition|alertes|pluri|atterrissage|rapports|reports|cloture|synthese|cr|etats)$/;
   var G = { cadre:'PAEPA', ex:'2026', ok:true, prev:'accueil', pending:false };
   var GCAD = [['PAEPA','Plan de travail — Projet PAEPA (financement IDA et BAD)']], GEX = [['2025','Exercice 2025 (clôturé)'],['2026','Exercice 2026 (exécution)'],['2027','Exercice 2027 (préparation)']];
+  /* ----- Financement du projet › Conventions de financement : montant de chaque convention et sa répartition par composante ou par un autre plan ----- */
+  var CONV = [
+    {id:'CV1', lib:'Crédit 7012-MG', fin:'IDA', mt:21000000000, sig:'15/03/2022', clo:'30/06/2029', v:{}},
+    {id:'CV2', lib:'Don D901-MG', fin:'IDAD', mt:5000000000, sig:'15/03/2022', clo:'30/06/2029', v:{}},
+    {id:'CV3', lib:'Prêt FAD 2100150', fin:'BAD', mt:11100000000, sig:'20/09/2022', clo:'30/06/2029', v:{}},
+    {id:'CV4', lib:'Contrepartie de l’État', fin:'RPI', mt:4500000000, sig:'—', clo:'31/12/2029', v:{}}
+  ], CVSEL='CV1', CVPL='bud', CVN=4;
+  function cvPlans(){ return DB.plans.filter(function(p){ return p.used && p.id!=='cpt' && p.id!=='fin'; }); }
+  function cvPostes(pid){ var p=DB.plans.find(function(x){ return x.id===pid; }); return p?p.postes.filter(function(x){ return !x.parent && x.actif!==false; }):[]; }
+  function cvSeed(){ var ps=cvPostes('bud'), r=[.5,.3,.2,0,0,0,0,0]; CONV.forEach(function(c,i){ if(c.fin==='RPI') return; var k=c.fin==='BAD'?.9:1, o={}, acc=0; ps.forEach(function(x,j){ var a=j<ps.length-1?Math.round(c.mt*k*(r[j]||0)/1e6)*1e6:Math.round(c.mt*k/1e6)*1e6-acc; if(j<ps.length-1) acc+=a; o[x.code]=Math.max(0,a); }); c.v.bud=o; }); }
+  function cvSum(c,pid){ var o=(c.v[pid]||{}); return Object.keys(o).reduce(function(a,k){ return a+(o[k]||0); },0); }
+  V.conventions = function(){
+    var c=CONV.find(function(x){ return x.id===CVSEL; })||CONV[0]; if(c) CVSEL=c.id; var plans=cvPlans(); if(!plans.find(function(p){ return p.id===CVPL; })) CVPL=plans[0].id;
+    var totM=CONV.reduce(function(a,x){ return a+x.mt; },0), totR=CONV.reduce(function(a,x){ return a+cvSum(x,CVPL); },0);
+    var rows=CONV.map(function(x){ var r=cvSum(x,CVPL), rest=x.mt-r; return '<tr class="click'+(x.id===CVSEL?' cv-on':'')+'" data-ev="cv-sel" data-id="'+x.id+'"><td><b>'+x.lib+'</b><div class="muted" style="font-size:12px">'+FIN_LIB[x.fin]+'</div></td><td>'+x.sig+'</td><td>'+x.clo+'</td><td class="n">'+mga(x.mt)+'</td><td class="n">'+mga(r)+'</td><td class="n" style="color:'+(rest===0?'var(--ok)':'var(--ko)')+'">'+mga(rest)+'</td></tr>'; }).join('');
+    var head=page('conventions','Conventions de financement','','<button class="btn pri" data-ev="cv-new">+ Nouvelle convention</button>')
+      +'<div class="card"><div class="tw"><table><thead><tr><th>Convention</th><th>Signature</th><th>Clôture</th><th class="n">Montant (MGA)</th><th class="n">Réparti</th><th class="n">Reste à répartir</th></tr></thead><tbody>'+rows+'<tr class="tot"><td colspan="3">Total</td><td class="n">'+mga(totM)+'</td><td class="n">'+mga(totR)+'</td><td class="n">'+mga(totM-totR)+'</td></tr></tbody></table></div></div>';
+    if(!c) return head;
+    var ps=cvPostes(CVPL), vals=c.v[CVPL]||{}, sum=cvSum(c,CVPL), rest=c.mt-sum;
+    var plSel='<select data-ev="cv-plan">'+plans.map(function(p){ return '<option value="'+p.id+'"'+(p.id===CVPL?' selected':'')+'>'+(p.id==='bud'?'Composantes':p.lib.replace(/ \(.*\)$/,''))+'</option>'; }).join('')+'</select>';
+    var lines=ps.map(function(x){ var a=vals[x.code]||0; return '<tr><td><span class="code">'+x.code+'</span> '+x.lib+'</td><td class="n"><input class="f-in" data-ev="cv-val" data-code="'+x.code+'" value="'+(a?fmt(a):'')+'" placeholder="0" style="text-align:right;width:180px"></td><td class="n">'+(c.mt?(a/c.mt*100).toFixed(1).replace('.',','):'0')+' %</td></tr>'; }).join('');
+    return head+'<div class="card"><h2>Répartition — '+c.lib+'</h2><div class="gate-g2" style="margin-bottom:12px"><div class="fld"><label>Répartir par</label>'+plSel+'</div><div class="fld"><label>Montant de la convention (MGA)</label><input data-ev="cv-mt" value="'+fmt(c.mt)+'" style="text-align:right"></div></div>'
+      +'<div class="tw"><table><thead><tr><th>Poste du plan</th><th class="n">Montant (MGA)</th><th class="n">% de la convention</th></tr></thead><tbody>'+lines+'<tr class="tot"><td>Total réparti</td><td class="n">'+mga(sum)+'</td><td class="n">'+(c.mt?(sum/c.mt*100).toFixed(1).replace('.',','):'0')+' %</td></tr><tr class="sub"><td>Reste à répartir</td><td class="n" style="color:'+(rest===0?'var(--ok)':'var(--ko)')+'">'+mga(rest)+'</td><td></td></tr></tbody></table></div>'
+      +'<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"><button class="btn" data-ev="cv-del">Supprimer la convention</button><button class="btn" data-ev="cv-eq">Répartir également</button></div></div>';
+  };
+  function cvNew(){
+    var fo=Object.keys(FIN_LIB).filter(function(k){ return ['IDA','IDAD','BAD','RPI'].indexOf(k)>=0; }).map(function(k){ return '<option value="'+k+'">'+FIN_LIB[k]+'</option>'; }).join('');
+    showModal('<div class="md-h"><h3>Nouvelle convention</h3><button class="x" data-act="close-md">'+ico('x')+'</button></div><div class="md-b scroll"><div class="gate-g2"><div class="fld"><label>Intitulé</label><input id="cn-lib"></div><div class="fld"><label>Financier</label><select id="cn-fin">'+fo+'</select></div><div class="fld"><label>Montant (MGA)</label><input id="cn-mt" style="text-align:right"></div><div class="fld"><label>Date de signature</label><input id="cn-sig" placeholder="jj/mm/aaaa"></div><div class="fld"><label>Date de clôture</label><input id="cn-clo" placeholder="jj/mm/aaaa"></div></div><div id="cn-err" style="color:var(--ko);font-size:13px"></div></div><div class="md-f"><button class="btn" data-act="close-md">Annuler</button><button class="btn pri" data-ev="cv-add">Enregistrer</button></div>');
+  }
+  var cvDig=function(s){ return parseInt(String(s||'').replace(/\D/g,''),10)||0; };
+  document.addEventListener('click', function(e){
+    var b=e.target.closest('[data-ev]'); if(!b) return; var ev=b.dataset.ev;
+    if(ev==='cv-sel'){ CVSEL=b.dataset.id; render(); }
+    else if(ev==='cv-new'){ cvNew(); }
+    else if(ev==='cv-add'){ var lib=document.getElementById('cn-lib').value.trim(), mt=cvDig(document.getElementById('cn-mt').value); if(!lib||!mt){ document.getElementById('cn-err').textContent='Renseignez l’intitulé et le montant.'; return; } CVN++; CONV.push({id:'CV'+CVN, lib:lib, fin:document.getElementById('cn-fin').value, mt:mt, sig:document.getElementById('cn-sig').value||'—', clo:document.getElementById('cn-clo').value||'—', v:{}}); CVSEL='CV'+CVN; closeAll(); render(); }
+    else if(ev==='cv-del'){ CONV=CONV.filter(function(x){ return x.id!==CVSEL; }); CVSEL=CONV[0]?CONV[0].id:''; render(); }
+    else if(ev==='cv-eq'){ var c=CONV.find(function(x){ return x.id===CVSEL; }), ps=cvPostes(CVPL); if(!c||!ps.length) return; var o={}, part=Math.floor(c.mt/ps.length/1e6)*1e6, acc=0; ps.forEach(function(x,j){ o[x.code]=j<ps.length-1?part:c.mt-acc; acc+=part; }); c.v[CVPL]=o; render(); }
+  });
+  document.addEventListener('change', function(e){
+    var t=e.target, ev=t.dataset&&t.dataset.ev; if(!ev) return; var c=CONV.find(function(x){ return x.id===CVSEL; });
+    if(ev==='cv-plan'){ CVPL=t.value; render(); }
+    else if(ev==='cv-mt'&&c){ c.mt=cvDig(t.value); render(); }
+    else if(ev==='cv-val'&&c){ (c.v[CVPL]=c.v[CVPL]||{})[t.dataset.code]=cvDig(t.value); render(); }
+  });
+  cvSeed();
   /* ----- Mes validations : tout ce qui est à valider, en lignes repliées (titre seul) ; un clic déplie les étapes de validation ----- */
   function valItem(v, mine){
     var c=circ(v.c), a=actorOf(v), id=DB.vals.indexOf(v);
