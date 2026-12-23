@@ -30692,6 +30692,15 @@ function entryBar(key){
     ${CASC(key)?(()=>{const n=dupGroups(CASC(key).to).length; return `<button class="ent-b ${n?'dup':''}" data-dup="${key}">${ico('alert')}Doublons${n?` (${n})`:''}</button>`;})():''}
     <span class="info">${info||''}</span></div>`;
 }
+/* écrans d'exécution (public) : un seul bouton « Alimenter », les modes d'alimentation sont dans une fenêtre ; « Doublons » n'apparaît que s'il y en a */
+const entryFull = entryBar; window.__entIt = {};
+entryBar = function(key){
+  const h=entryFull(key); if(!isPub()||!h) return h;
+  const d=document.createElement('div'); d.innerHTML=h; const bs=[...d.querySelectorAll('.ent-b')], dup=bs.filter(b=>b.classList.contains('dup')), rest=bs.filter(b=>!b.classList.contains('dup')), inf=d.querySelector('.info');
+  window.__entIt[key]={items:rest.map(b=>b.outerHTML.replace('class="ent-b','style="display:flex;width:100%;justify-content:flex-start;margin-bottom:8px" class="btn').replace(/class="ent-b casc"/,'class="btn"')).join(''), info:inf?inf.innerHTML:''};
+  return `<div class="entry"><button class="ent-b" data-entmenu="${key}">${ico('edit')}Alimenter</button>${dup.map(b=>b.outerHTML).join('')}</div>`;
+};
+document.addEventListener('click',function(e){ const b=e.target.closest('[data-entmenu]'); if(!b) return; const it=window.__entIt[b.dataset.entmenu]; if(!it) return; showModal(`<div class="md-h"><h3>Alimenter</h3><button class="x" data-act="close-md">${ico('x')}</button></div><div class="md-b">${it.items}${it.info?`<div class="muted" style="font-size:12.5px">${it.info}</div>`:''}</div><div class="md-f"><button class="btn" data-act="close-md">Fermer</button></div>`); });
 function placeModal(){ const m=$('#modal'); if(!m) return; m.style.left=''; m.style.top=''; try{ if(window.parent!==window){ const ox=Math.max(0,Math.min((parent.innerWidth-innerWidth)/2,(innerWidth-m.offsetWidth)/2-16)), oy=Math.max(0,Math.min((parent.innerHeight-innerHeight)/2,(innerHeight-m.offsetHeight)/2-8)); if(ox) m.style.left='calc(50% - '+ox+'px)'; if(oy) m.style.top='calc(50% - '+oy+'px)'; } }catch(e){} }
 function showModal(html, lg){ const m=$('#modal'); m.className='modal'+(lg?' lg':''); m.innerHTML=html; m.style.left=''; m.style.top=''; $('#ov').style.zIndex='90'; $('#ov').classList.add('show'); m.classList.add('show'); placeModal(); }
 const done = () => { closeAll(); renderNav(); if($('#portal').classList.contains('show')) renderPortal(); else render(); };
