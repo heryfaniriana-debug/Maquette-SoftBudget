@@ -31628,6 +31628,41 @@ function simplePrune(root){ if(!root) return; const ids=new Set(menu().flatMap(g
   document.addEventListener('click', function(e){ var b=e.target.closest('[data-pspage],[data-act="ps-add1"]'); if(!b) return;
     if(b.dataset.pspage!==undefined){ S.psPage=+b.dataset.pspage; render(); }
     else { var p=curPlan(); S.psDraft={isNew:true,code:'',lib:'',niv:p.niv[0],parent:'',racine:p.id==='cpt'?'6':'2, 6',imput:true,budg:true,qte:false,ventil:false,ctrl:'Aucun',actif:true}; S.psMode='Saisie'; render(); } });
+  /* Impression et export des plans (écran Gestion des plans) */
+  var XP=null;
+  function xpEsc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function xpData(){
+    if(S.screen==='plansconf') return {title:'Configuration des plans', file:'configuration-des-plans', H:['Code','Libellé du plan','Abréviation','Nombre de niveaux'], R:DB.plans.map(function(p){ return [p.code,p.lib,p.abr,p.lv.length]; })};
+    var p=curPlan(); if(!p) return null; var F=S.psFilt||{}, spec=p.id==='fin'?'Bailleur':p.id==='cpt'?'Sens habituel':'';
+    var cl=function(y){ return {code:y.code,lib:y.lib,niv:String(p.niv.indexOf(y.niv)+1),par:y.parent||'',spec:p.id==='fin'?finBail(p,y):p.id==='cpt'?(y.sens||(/^[79]/.test(y.code)?'Crédit':'Débit')):'',st:y.actif!==false?'Actif':'Inactif'}; };
+    var rows=orderPostes(p).map(function(y){ return cl(y); }).filter(function(c){ return Object.keys(F).every(function(k){ return !F[k]||(k==='st'?c.st===F[k]:String(c[k]).toLowerCase().indexOf(F[k].toLowerCase())>=0); }); });
+    return {title:'Plan '+p.saName, file:'plan-'+p.id, H:['Code','Libellé','Niveau','Code parent'].concat(spec?[spec]:[],['Statut']), R:rows.map(function(c){ return [c.code,c.lib,c.niv,c.par].concat(spec?[c.spec]:[],[c.st]); })};
+  }
+  function xpPrint(d){
+    var f=document.createElement('iframe'); f.style.cssText='position:fixed;width:0;height:0;border:0'; document.body.appendChild(f); var x=f.contentDocument; x.open();
+    x.write('<html><head><title>'+xpEsc(d.title)+'</title><style>@page{size:A4;margin:14mm}body{font:12px Arial,sans-serif}h1{font-size:16px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:4px 6px;text-align:left}th{background:#eee}</style></head><body><h1>'+xpEsc(d.title)+'</h1><table><thead><tr>'+d.H.map(function(h){ return '<th>'+xpEsc(h)+'</th>'; }).join('')+'</tr></thead><tbody>'+d.R.map(function(r){ return '<tr>'+r.map(function(c){ return '<td>'+xpEsc(c)+'</td>'; }).join('')+'</tr>'; }).join('')+'</tbody></table></body></html>'); x.close();
+    window.__xpLast={kind:'print',rows:d.R.length};
+    if(!window.__noPrint) setTimeout(function(){ f.contentWindow.focus(); f.contentWindow.print(); setTimeout(function(){ f.remove(); },2000); },200);
+  }
+  function xpExcel(d){
+    var html='<html><head><meta charset="utf-8"></head><body><table border="1"><tr>'+d.H.map(function(h){ return '<th>'+xpEsc(h)+'</th>'; }).join('')+'</tr>'+d.R.map(function(r){ return '<tr>'+r.map(function(c){ return '<td style="mso-number-format:\\@">'+xpEsc(c)+'</td>'; }).join('')+'</tr>'; }).join('')+'</table></body></html>';
+    var b=new Blob(['\ufeff'+html],{type:'application/vnd.ms-excel'}); window.__xpLast={kind:'excel',rows:d.R.length,size:b.size};
+    var a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=d.file+'.xls'; document.body.appendChild(a); if(!window.__noPrint) a.click(); a.remove();
+  }
+  document.addEventListener('click', function(e){ var b=e.target.closest('[data-act="pc-print"],[data-act="pc-exp"],[data-ev="xp-pdf"],[data-ev="xp-xls"]'); if(!b) return;
+    e.stopImmediatePropagation(); e.preventDefault(); var a=b.dataset.act, ev=b.dataset.ev;
+    if(a==='pc-print'){ var d=xpData(); if(d) xpPrint(d); }
+    else if(a==='pc-exp'){ XP=xpData(); if(!XP) return; showModal('<div class="md-h"><h3>Exporter</h3><button class="x" data-act="close-md">'+ico('x')+'</button></div><div class="md-b"><div style="display:grid;gap:10px"><button class="btn" data-ev="xp-pdf" style="height:auto;padding:12px 16px;justify-content:flex-start;text-align:left"><span><b>PDF (.pdf)</b><br><span class="muted" style="font-weight:400">Mise en page d’édition A4</span></span></button><button class="btn" data-ev="xp-xls" style="height:auto;padding:12px 16px;justify-content:flex-start;text-align:left"><span><b>Excel (.xls)</b><br><span class="muted" style="font-weight:400">Filtres et tri appliqués</span></span></button></div></div><div class="md-f"><button class="btn" data-act="close-md">Annuler</button></div>'); }
+    else if(ev==='xp-pdf'&&XP){ var d1=XP; closeAll(); xpPrint(d1); }
+    else if(ev==='xp-xls'&&XP){ var d2=XP; closeAll(); xpExcel(d2); toast('Fichier Excel généré : '+d2.file+'.xls'); }
+  }, true);
+  /* Confirmation avant suppression d'un poste de plan */
+  var PSDEL=false;
+  document.addEventListener('click', function(e){ var b=e.target.closest('[data-act="ps-del"],[data-ev="ps-del-ok"]'); if(!b) return;
+    if(b.dataset.ev==='ps-del-ok'){ e.stopImmediatePropagation(); closeAll(); PSDEL=true; var o=document.querySelector('[data-act="ps-del"]'); if(o) o.click(); PSDEL=false; return; }
+    if(PSDEL||b.disabled) return; e.stopImmediatePropagation(); e.preventDefault();
+    var p=curPlan(), y=p&&p.postes.find(function(z){ return z.code===S.psSel; }); if(!y) return;
+    showModal('<div class="md-h"><h3>Supprimer le poste</h3><button class="x" data-act="close-md">'+ico('x')+'</button></div><div class="md-b"><p style="margin:0">Voulez-vous supprimer le poste <b>'+y.code+' — '+y.lib+'</b> du plan « '+p.saName+' » ?</p></div><div class="md-f"><button class="btn" data-act="close-md">Annuler</button><button class="btn pri" data-ev="ps-del-ok">Supprimer</button></div>'); }, true);
   function cvList(){ var p=DB.plans.find(function(x){ return x.id==='fin'; }); if(!p) return CONV; return p.postes.filter(function(x){ return !x.parent; }).sort(function(a,b){ return a.code<b.code?-1:a.code>b.code?1:0; }).map(function(po){ var c0=CONV.find(function(x){ return x.id===po.code; }); if(po.actif===false&&!(c0&&c0.mt>0)) return null; return po; }).filter(Boolean).map(function(po){ var c=CONV.find(function(x){ return x.id===po.code; }); if(!c){ c={id:po.code, lib:po.lib, fin:po.code, mt:0, sig:'—', clo:'—', v:{}, revs:[]}; CONV.push(c); } c.lib=po.lib; c.off=po.actif===false; return c; }); }
   V.conventions = function(){
     var list=cvList(), totM=list.reduce(function(a,x){ return a+x.mt; },0), totR=list.reduce(function(a,x){ return a+cvRep(x); },0);
