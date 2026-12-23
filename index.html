@@ -28465,10 +28465,10 @@ function menu(){
     {label:'Accueil',items:[['accueil','Tableau de bord'],['avalider','Mes validations']]},
     pub && {label:'Financement',items:[['conventions','Conventions et dotations'],['recettes','Ressources reçues']]},
     {label:pub?'Préparer le PTBA':'Préparer le budget',items:prep},
+    pub && {label:'Exécuter la dépense',items:[['ppm','Exécution du PPM'],['engagements','Engagements'],['liquidations','Liquidations'],['mandats','Ordonnancement'],['paiements','Paiements']]},
     {label:'Suivre le budget',items: pub
       ? [['suivi','Situation budgétaire'],['dispo','Disponible par activité'],['virements','Réaménagements budgétaires'],['epl','Modèle Listing','États personnalisés › Paramètres'],['epr','Modèle Récapitulatif','États personnalisés › Paramètres'],['epe-l','Liste','États personnalisés › Édition'],['epe-r','Récapitulatif','États personnalisés › Édition']]
       : [['suivi','Situation budgétaire'],['dispo','Disponible par ligne'],['engagementsE','Engagements (bons de commande)'],['realisations','Réalisations et paiements'],['recettes','Chiffre d’affaires'],['virements','Réallocations budgétaires'],['epl','Modèle Listing','États personnalisés › Paramètres'],['epr','Modèle Récapitulatif','États personnalisés › Paramètres'],['epe-l','Liste','États personnalisés › Édition'],['epe-r','Récapitulatif','États personnalisés › Édition']]},
-    pub && {label:'Exécuter la dépense',items:[['ppm','Exécution du PPM'],['engagements','Engagements'],['liquidations','Liquidations'],['mandats','Ordonnancement'],['paiements','Paiements']]},
     pub && A && {label:'Compte administratif et RFI',items:[['ca','Tableau de restitution'],['concordance','Concordance avec la comptabilité'],['rfi','Rapports financiers intermédiaires'],['edition','Édition et transmission']]},
     {label:'Analyser',items: pub
       ? [['alertes','Écarts et alertes'],['atterrissage','Atterrissage budgétaire'],['rapports','Rapports et exports']]
@@ -28666,7 +28666,7 @@ V.accueil = () => {
   const alerts = DB.lines.map(l=>T(l.code)).filter(t=>t.taux>=DB.seuilA).sort((a,b)=>b.taux-a.taux);
   const top = DB.lines.map(l=>T(l.code)).sort((a,b)=>b.taux-a.taux).slice(0,6);
   return page('accueil','Tableau de bord',`${ORG[DB.profil]} — vue d’ensemble de l’exécution ${pub?'du PTBA 2026':'du budget 2026'} et de la préparation 2027. Les montants se mettent à jour automatiquement à partir de Soft e-procurement, Soft Accounting et SoftDocs.`,
-    `<button class="btn" data-go="suivi">Tableau de suivi budgétaire</button><button class="btn" data-go="rapports">${ico('dl')}Rapports</button>`)+
+    `<button class="btn" data-go="suivi">Situation budgétaire</button><button class="btn" data-go="rapports">${ico('dl')}Rapports</button>`)+
   `<div class="kpis">
     <div class="kpi"><div class="l">${pub?'Crédits ouverts':'Budget révisé'} 2026</div><div class="v">${dl(mio(z.ouv),{k:'bud',t:(pub?'Crédits ouverts':'Budget révisé')+' 2026'})}</div><div class="s">MGA · voté ${mio(z.vote)}</div></div>
     <div class="kpi"><div class="l">Engagé + réservé</div><div class="v">${pct(z.eng+z.res,z.ouv)} %</div><div class="s">${dl(mio(z.eng+z.res)+' MGA',{k:'ops',ts:['RES','ENG'],t:'Engagé et réservé'})}</div></div>

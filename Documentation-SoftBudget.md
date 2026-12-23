@@ -468,7 +468,7 @@ En mode Simple, un exercice sans donnée affiche : « Pas de collecte. Ajoutez d
 
 ## SoftBudget EP V2 (version affichée par défaut)
 
-**Sert à** : proposer, pour une entité publique financée par des bailleurs, le parcours complet dans l'ordre naturel du budget : Accueil · Préparer le PTBA · Suivre le budget · Exécuter la dépense · Financement du projet · Compte administratif et RFI · Analyser · Clôturer l'exercice · Budget AI · Paramètres.
+**Sert à** : proposer, pour une entité publique financée par des bailleurs, le parcours complet dans l'ordre naturel du budget : Accueil · Financement · Préparer le PTBA · Exécuter la dépense · Suivre le budget · Compte administratif et RFI · Analyser · Clôturer l'exercice · Budget AI · Paramètres.
 
 **Où** : le sélecteur en haut à gauche propose **SoftBudget EP V2**, **SoftBudget Entité publique** et **SoftBudget Entreprise**. EP V2 s'ouvre au démarrage ; les deux autres restent disponibles et inchangés.
 
@@ -529,3 +529,5 @@ En mode Simple, un exercice sans donnée affiche : « Pas de collecte. Ajoutez d
 **Propositions : une seule liste (EP V2).** L'écran « Propositions des responsables et partenaires » regroupe en un seul tableau les propositions des **directions** (responsables internes, saisie dans SoftBudget) et des **partenaires techniques** (organismes externes, saisie dans le portail de services). Le tableau indique le contributeur, son type, son périmètre, le budget ou l'enveloppe, le montant demandé ou proposé, la variation et le statut. Des filtres « Tous / Directions / Partenaires techniques » permettent de restreindre la liste ; un clic sur un partenaire ouvre sa proposition pour examen, validation ou retour par activité.
 
 **Passer à l'arbitrage depuis les propositions (EP V2).** L'écran des propositions porte un bouton **« Passer à l'arbitrage »** (avec le nombre de contributions encore à traiter). Si toutes les contributions sont soumises, il clôture la collecte et ouvre l'arbitrage ; sinon une fenêtre demande une justification de dérogation, tracée dans l'historique de la campagne. Si la collecte est déjà clôturée, il ouvre directement l'arbitrage. Le bouton est grisé pour une campagne planifiée ou approuvée.
+
+**Ordre du menu (EP V2).** Le menu suit l'ordre logique du budget d'un projet : on **exécute la dépense avant de la suivre**. Ordre : Accueil · Financement · Préparer le PTBA · Exécuter la dépense · Suivre le budget · Compte administratif et RFI · Analyser · Clôturer l'exercice · Budget AI · Paramètres.
