@@ -28456,7 +28456,7 @@ const SAISIE = {pub:{st:'Brouillon',v:{}}, ent:{st:'Brouillon',v:{}}};
 function menu(){
   const pub=isPub(), A=adv();
   const prep = pub
-    ? (A ? [['campagne','Campagnes PTBA','Élaboration par campagne'],['propositions','Propositions des responsables et partenaires','Élaboration par campagne'],['arbitrage','Arbitrage et ANO du bailleur','Élaboration par campagne'],...(((DB.camps||[]).some(c=>c.ex===2027&&c.st!=='Abandonnée')&&SAISIE[DB.profil].st!=='Validé'&&!Object.keys(SAISIE[DB.profil].v).length)?[]:[['saisie','Saisie du PTBA 2027','Saisie directe']]),['versions','PTBA approuvé et versions'],['phasage','Budget par période']]
+    ? (A ? [['campagne','Campagnes PTBA'],['propositions','Propositions des responsables et partenaires'],['arbitrage','Arbitrage et ANO du bailleur'],...(((DB.camps||[]).some(c=>c.ex===2027&&c.st!=='Abandonnée')&&SAISIE[DB.profil].st!=='Validé'&&!Object.keys(SAISIE[DB.profil].v).length)?[]:[['saisie','Saisie du PTBA 2027','Saisie directe']]),['versions','PTBA approuvé et versions'],['phasage','Budget par période']]
          : [['saisie','Saisie du PTBA 2027'],['versions','PTBA approuvé et versions'],['phasage','Budget par période']])
     : [['cadrage','Cadrage budgétaire'],...(A ? [['campagne','Campagnes budgétaires'],['propositions','Propositions des directions et partenaires'],['salaires','Plan des salaires'],['cles','Charges communes et clés de répartition'],['scenarios','Simulations et scénarios'],['arbitrage','Arbitrage et validation']]
          : [['saisie','Saisie du budget 2027'],['salaires','Plan des salaires'],['cles','Charges communes et clés de répartition'],['scenarios','Simulations et scénarios']]),['versions','Budget approuvé et versions'],['phasage','Budget par période']];
