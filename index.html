@@ -30694,6 +30694,54 @@ V.sites = () => {
 /* ============ Plans analytiques et cohérence avec Soft Accounting ============ */
 const CPT_LIB = {'231300':'Ouvrages d’infrastructure en cours','622600':'Honoraires et études','618500':'Frais de formation et séminaires','218300':'Matériel informatique','657100':'Subventions accordées','641100':'Rémunérations du personnel','606200':'Fournitures et carburant','218200':'Matériel de transport','622800':'Audit et contrôle','613200':'Locations immobilières','623100':'Publicité et relations publiques','625100':'Déplacements et missions','602100':'Matières premières','615500':'Entretien et réparations','215400':'Matériel industriel','624100':'Transports sur ventes','615600':'Maintenance informatique','633300':'Formation professionnelle'};
 const P_ = (code,lib,niv,parent) => ({code,lib,niv,parent:parent||''});
+const SAFIN = `01|Prêt FIDA – FIDA01|1|
+0101|Génie civil|2|01
+0102|Consultants|2|01
+0103|Équipements et matériels|2|01
+0104|Dons et subventions|2|01
+0105|Coûts de fonctionnement|2|01
+0106|Formation|2|01
+0108|Non alloué|2|01
+02|Fonds fiduciaires ASAP|1|
+0201|ASAP — catégorie 1|2|02
+03|Gouvernement malagasy|1|
+0301|Contrepartie de l’État|2|03
+04|Apport bénéficiaires|1|
+0401|Apport bénéficiaires|2|04
+05|Crédit IDA – IDA01|1|
+0501|Biens, travaux, services, coûts opérationnels|2|05
+0502|Services de consultants|2|05
+0503|Transferts aux sous-projets|2|05
+0504|Réponse d’urgence (CERC)|2|05
+06|Crédit IDA – IDA02|1|
+0601|Biens, travaux, services, coûts opérationnels|2|06
+0602|Services de consultants|2|06
+0603|Transferts aux sous-projets|2|06
+0604|Réponse d’urgence (CERC)|2|06
+07|Prêt BAD – BAD01|1|
+0701|Biens (GOODS)|2|07
+0702|Travaux (WORKS)|2|07
+0703|Services (SERVICES)|2|07
+0707|Non alloué (Unallocated)|2|07
+08|Prêt BAD – BAD02|1|
+0801|Biens (GOODS)|2|08
+0802|Travaux (WORKS)|2|08
+0803|Services (SERVICES)|2|08
+0807|Non alloué (Unallocated)|2|08
+09|Prêt BAD – BAD03|1|
+0901|Biens (GOODS)|2|09
+0902|Travaux (WORKS)|2|09
+0903|Services (SERVICES)|2|09
+0907|Non alloué (Unallocated)|2|09
+10|Don FIDA – FIDA02|1|
+1001|Génie civil|2|10
+1002|Consultants|2|10
+1003|Équipements et matériels|2|10
+1004|Dons et subventions|2|10
+1005|Coûts de fonctionnement|2|10
+1006|Formation|2|10
+1008|Non alloué|2|10`.split('\n').map(l=>{ const a=l.split('|'); return {code:a[0],lib:a[1],lvl:+a[2],parent:a[3]||''}; });
+const FIN_LOCAL = ['05','06','07','03'];
 function buildPlans(){
   const pub=isPub(), L=DB.lines, uniq=a=>[...new Set(a)];
   const cpts = uniq(L.map(l=>l.cpt)).sort();
@@ -30704,7 +30752,7 @@ function buildPlans(){
     plans = [
       {id:'bud', lib:'Plan analytique (composantes, sous-composantes, activités)', niv:['Composante','Sous-composante','Activité'], used:true, principal:true, master:'SB', sync:true, ex:'C3-3.2.2', postes: Object.entries(PROGS.pub).map(([k,v])=>P_(k,v.replace(/^Composante \d — /,''),'Composante')).concat(Object.entries(SUB_LIB).map(([k,v])=>P_(k,v.replace(/^\d\.\d /,''),'Sous-composante','C'+k[0]))).concat(L.map(l=>P_(l.code,l.lib,'Activité',l.sub)))},
       {id:'cpt', lib:'Plan comptable', niv:['Classe','Compte'], used:true, master:'SA', sync:true, ex:'628100', postes:cptP},
-      {id:'fin', lib:'Plan de financement', niv:['Convention','Catégorie'], used:true, master:'SA', sync:true, ex:'UE', postes:['IDA','IDAD','BAD','RPI'].map(k=>P_(k,FIN_LIB[k],'Convention')).concat(CATS.map(c=>P_(c.fin+'-'+c.code,'Cat. '+c.code+' — '+c.lib,'Catégorie',c.fin)))},
+      {id:'fin', lib:'Plan de financement', niv:['Convention','Catégorie'], used:true, master:'SA', sync:true, ex:'UE', postes:SAFIN.filter(x=>FIN_LOCAL.includes(x.lvl===1?x.code:x.parent)).map(x=>P_(x.code,x.lib,x.lvl===1?'Convention':'Catégorie',x.parent))},
       {id:'cat', lib:'Catégories de dépenses (accords de financement)', niv:['Catégorie'], used:true, master:'SA', sync:true, ex:'CAT7', postes:uniq(L.map(l=>l.cat)).map((c,i)=>P_('CAT'+(i+1),c,'Catégorie'))},
       {id:'geo', lib:'Zones d’intervention (plan géographique)', niv:['Région'], used:true, master:'SA', sync:true, ex:'R05', postes:sites},
       {id:'rci', lib:'Composantes du cadre de résultats (RCI)', niv:['Résultat','Indicateur'], used:false, master:'SA', sync:false, ex:'R1', postes:[P_('R1','Accès durable à l’eau potable','Résultat'),P_('R2','Capacités locales renforcées','Résultat')]}
@@ -30722,13 +30770,13 @@ function buildPlans(){
   // Plans tels qu’ils existent dans Soft Accounting (avec des écarts volontaires)
   const sa = JSON.parse(JSON.stringify(plans.map(p=>({id:p.id, postes:p.postes}))));
   const SP = id => sa.find(x=>x.id===id).postes;
+  if(pub){ const sf=sa.find(x=>x.id==='fin'); if(sf) sf.postes = SAFIN.map(x=>P_(x.code,x.lib,x.lvl===1?'Source de financement':'Catégorie',x.parent)); }
   if(pub){
     SP('cpt').push(P_('628100','Frais de télécommunications','Compte','6'));
     SP('cpt').splice(SP('cpt').findIndex(x=>x.code==='622800'),1);
     SP('cpt').find(x=>x.code==='606200').lib='Achats de fournitures et de carburant';
     SP('bud').push(P_('C3-3.2.2','Enquêtes de satisfaction des usagers','Activité','3.2'));
     SP('bud').find(x=>x.code==='C1-1.2.2').parent='1.1';
-    SP('fin').find(x=>x.code==='IDAD').lib='IDA — Don D901';
     SP('geo').push(P_('R05','Atsimo-Andrefana','Région'));
     DB.ecr = [{ref:'ECR-2026-1188',date:'14/12/2026',lib:'Facture Telma — télécommunications de l’UGP',amt:4350000,codes:'Compte 628100 · activité non renseignée',plan:'cpt',why:'Compte absent de SoftBudget et activité manquante'},
               {ref:'ECR-2026-1203',date:'16/12/2026',lib:'Enquête de satisfaction — Cabinet Aina Études',amt:12800000,codes:'Activité C3-3.2.2',plan:'bud',why:'Activité inconnue dans SoftBudget'},
@@ -31558,32 +31606,31 @@ function simplePrune(root){ if(!root) return; const ids=new Set(menu().flatMap(g
   /* ----- Financement du projet › Conventions de financement : montant de chaque convention et sa répartition par composante ou par un autre plan ----- */
   FIN_LIB.AUT='Dotation de l’entité (État, ressources propres)';
   var CONV = [
-    {id:'IDA', lib:'Crédit 7012-MG', fin:'IDA', mt:21000000000, sig:'15/03/2022', clo:'30/06/2029', v:{}},
-    {id:'IDAD', lib:'Don D901-MG', fin:'IDAD', mt:5000000000, sig:'15/03/2022', clo:'30/06/2029', v:{}},
-    {id:'BAD', lib:'Prêt FAD 2100150', fin:'BAD', mt:11100000000, sig:'20/09/2022', clo:'30/06/2029', v:{}},
-    {id:'RPI', lib:'Contrepartie de l’État', fin:'RPI', mt:4500000000, sig:'—', clo:'31/12/2029', v:{}}
-  ], CVSEL='IDA', CVPL='fincat', CVN=4;
+    {id:'05', lib:'Crédit 7012-MG', fin:'IDA', mt:21000000000, sig:'15/03/2022', clo:'30/06/2029', v:{}},
+    {id:'06', lib:'Don D901-MG', fin:'IDAD', mt:5000000000, sig:'15/03/2022', clo:'30/06/2029', v:{}},
+    {id:'07', lib:'Prêt FAD 2100150', fin:'BAD', mt:11100000000, sig:'20/09/2022', clo:'30/06/2029', v:{}},
+    {id:'03', lib:'Contrepartie de l’État', fin:'RPI', mt:4500000000, sig:'—', clo:'31/12/2029', v:{}}
+  ], CVSEL='05', CVPL='fincat', CVN=4;
   function cvPlans(){ return [{id:'fincat', lib:'Catégories de la convention'}].concat(DB.plans.filter(function(p){ return p.used && p.id!=='cpt' && p.id!=='fin' && p.id!=='cat'; })); }
   function cvPlanLib(p){ return p.id==='bud'?'Composantes':p.id==='fincat'?p.lib:p.lib.replace(/ \(.*\)$/,''); }
-  function cvPostes(pid,cid){ if(pid==='fincat'){ var f=DB.plans.find(function(x){ return x.id==='fin'; }); return f?f.postes.filter(function(x){ return x.parent===cid; }):[]; } var p=DB.plans.find(function(x){ return x.id===pid; }); return p?p.postes.filter(function(x){ return !x.parent && x.actif!==false; }):[]; }
-  function cvSeed(){ CATS.forEach(function(k){ var c=CONV.find(function(x){ return x.id===k.fin; }); if(c){ (c.v.fincat=c.v.fincat||{})[k.fin+'-'+k.code]=k.alloc; } }); var ps=cvPostes('bud'), r=[.5,.3,.2,0,0,0,0,0]; CONV.forEach(function(c,i){ if(c.fin==='RPI') return; var k=c.fin==='BAD'?.9:1, o={}, acc=0; ps.forEach(function(x,j){ var a=j<ps.length-1?Math.round(c.mt*k*(r[j]||0)/1e6)*1e6:Math.round(c.mt*k/1e6)*1e6-acc; if(j<ps.length-1) acc+=a; o[x.code]=Math.max(0,a); }); c.v.bud=o; }); }
+  function cvPostes(pid,cid){ if(pid==='fincat'){ var f=DB.plans.find(function(x){ return x.id==='fin'; }); return f?f.postes.filter(function(x){ return x.parent===cid&&x.actif!==false; }):[]; } var p=DB.plans.find(function(x){ return x.id===pid; }); return p?p.postes.filter(function(x){ return !x.parent && x.actif!==false; }):[]; }
+  function cvSeed(){ var W=[.4,.3,.2,.1]; CONV.forEach(function(c){ if(c.fin==='RPI') return; var ks=cvPostes('fincat',c.id), k=c.fin==='BAD'?.9:1, o={}, acc=0; ks.forEach(function(x,j){ var a=j<ks.length-1?Math.round(c.mt*k*(W[j]||0)/1e6)*1e6:Math.round(c.mt*k/1e6)*1e6-acc; if(j<ks.length-1) acc+=a; o[x.code]=Math.max(0,a); }); c.v.fincat=o; }); var ps=cvPostes('bud'), r=[.5,.3,.2,0,0,0,0,0]; CONV.forEach(function(c,i){ if(c.fin==='RPI') return; var k=c.fin==='BAD'?.9:1, o={}, acc=0; ps.forEach(function(x,j){ var a=j<ps.length-1?Math.round(c.mt*k*(r[j]||0)/1e6)*1e6:Math.round(c.mt*k/1e6)*1e6-acc; if(j<ps.length-1) acc+=a; o[x.code]=Math.max(0,a); }); c.v.bud=o; }); }
   function cvSum(c,pid){ var o=(c.v[pid]||{}); return Object.keys(o).reduce(function(a,k){ return a+(o[k]||0); },0); }
   var CVD = null;
   function cvRep(c){ return cvPlans().reduce(function(a,p){ return Math.max(a,cvSum(c,p.id)); },0); }
   var FINSYNC=(DB.sync&&DB.sync.SA)||'20/12/2026 08:00';
-  (function(){ var sf=(DB.saPlans||[]).find(function(x){ return x.id==='fin'; }); var pf=DB.plans.find(function(x){ return x.id==='fin'; }); if(sf&&pf) sf.postes.forEach(function(x){ var y=pf.postes.find(function(z){ return z.code===x.code; }); if(y) x.lib=y.lib; }); if(sf&&!sf.postes.find(function(x){ return x.code==='UE'; })) sf.postes.push({code:'UE',lib:'UE — Don DCI-2025',niv:'Convention',parent:'',racine:'2, 6',imput:true,budg:true,qte:false,ventil:false,ctrl:'Aucun',actif:true}); })();
-  var SACFG={code:'P4',abr:'FIN',lv:[{lib:'Convention',fmt:'Alphabétique',nb:4,type:'CONVENTION'},{lib:'Catégorie',fmt:'Alphanumérique',nb:10,type:'CATEGORIE'}]};
+  var SACFG={code:'PLAN3',abr:'FIN',lv:[{lib:'Source de financement',fmt:'Numérique',nb:2,type:'CONVENTION'},{lib:'Catégorie',fmt:'Alphanumérique',nb:2,type:'CATEGORIE'}]};
   function finCfgDiff(p){ var d=[]; if(p.code!==SACFG.code) d.push('Code du plan : '+p.code+' → '+SACFG.code); if(p.abr!==SACFG.abr) d.push('Abréviation : '+p.abr+' → '+SACFG.abr); SACFG.lv.forEach(function(l,i){ var o=p.lv[i]; if(!o) d.push('Niveau '+(i+1)+' « '+l.lib+' » ajouté'); else { if(o.lib!==l.lib) d.push('Niveau '+(i+1)+' : '+o.lib+' → '+l.lib); if(o.nb!==l.nb) d.push('Niveau '+(i+1)+' « '+l.lib+' » : longueur '+o.nb+' → '+l.nb); if(o.fmt!==l.fmt) d.push('Niveau '+(i+1)+' « '+l.lib+' » : format '+o.fmt+' → '+l.fmt); } }); return d; }
-  function finCfgApply(p){ var d=finCfgDiff(p); p.code=SACFG.code; p.abr=SACFG.abr; p.lv=JSON.parse(JSON.stringify(SACFG.lv)); return d; }
+  function finCfgApply(p){ var d=finCfgDiff(p); p.code=SACFG.code; p.abr=SACFG.abr; p.lv=JSON.parse(JSON.stringify(SACFG.lv)); p.niv=SACFG.lv.map(function(l){ return l.lib; }); p.postes.forEach(function(y){ y.niv=y.parent?p.niv[1]:p.niv[0]; }); return d; }
   function finPostDiff(p){ var sa=(DB.saPlans.find(function(x){ return x.id==='fin'; })||{postes:[]}).postes; var neu=sa.filter(function(x){ return !p.postes.find(function(z){ return z.code===x.code; }); }), off=p.postes.filter(function(y){ return y.actif!==false&&!sa.find(function(x){ return x.code===y.code; }); }); return {neu:neu,off:off}; }
   function finSyncModal(){ var p=DB.plans.find(function(x){ return x.id==='fin'; }), d=finCfgDiff(p), q=finPostDiff(p);
     var l1=d.length?'<ul style="margin:6px 0 0 18px">'+d.map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ul>':'<div class="muted">Configuration à jour</div>';
-    var l2=(q.neu.length||q.off.length)?'<ul style="margin:6px 0 0 18px">'+q.neu.map(function(x){ return '<li>Nouveau : '+x.lib+'</li>'; }).join('')+q.off.map(function(x){ return '<li>Retiré de SoftAccounting : '+x.lib+'</li>'; }).join('')+'</ul>':'<div class="muted">Postes à jour</div>';
+    var l2=(q.neu.length||q.off.length)?'<ul style="margin:6px 0 0 18px">'+q.neu.filter(function(x){ return !x.parent; }).map(function(x){ return '<li>Nouvelle convention : '+x.code+' — '+x.lib+'</li>'; }).join('')+(q.neu.filter(function(x){ return x.parent; }).length?'<li>'+q.neu.filter(function(x){ return x.parent; }).length+' catégories associées</li>':'')+q.off.map(function(x){ return '<li>Retiré de SoftAccounting : '+x.lib+'</li>'; }).join('')+'</ul>':'<div class="muted">Postes à jour</div>';
     showModal('<div class="md-h"><h3>Synchroniser depuis SoftAccounting</h3><button class="x" data-act="close-md">'+ico('x')+'</button></div><div class="md-b scroll"><div style="margin-bottom:16px"><b>1. Configuration du plan de financement</b>'+l1+'</div><div><b>2. Postes du plan (conventions et catégories)</b>'+l2+'</div></div><div class="md-f"><button class="btn" data-act="close-md">Annuler</button><button class="btn pri" data-ev="cv-sync-ok">Lancer la synchronisation</button></div>'); }
   function finSync(){ var p=DB.plans.find(function(x){ return x.id==='fin'; }), cfg=finCfgApply(p), sa=(DB.saPlans.find(function(x){ return x.id==='fin'; })||{postes:[]}).postes, n=0; sa.forEach(function(x){ var y=p.postes.find(function(z){ return z.code===x.code; }); if(!y){ p.postes.push(JSON.parse(JSON.stringify(x))); n++; } else { y.lib=x.lib; y.parent=x.parent; y.actif=true; } }); p.postes.forEach(function(y){ if(!sa.find(function(x){ return x.code===y.code; })) y.actif=false; }); FINSYNC='20/12/2026 '+new Date().toTimeString().slice(0,5); return n; }
   var openSync0=window.openSync; window.openSync=function(key){ var cp=DB.plans.find(function(x){ return x.id===S.planOpen; }); if(key==='plan'&&cp&&cp.id==='fin'&&finMode()){ finSyncModal(); return; } return openSync0(key); };
   function finMode(){ var p=DB.plans.find(function(x){ return x.id==='fin'; }); return p&&p.master==='SA'&&p.sync; }
-  function cvList(){ var p=DB.plans.find(function(x){ return x.id==='fin'; }); if(!p) return CONV; return p.postes.filter(function(x){ return !x.parent; }).map(function(po){ var c0=CONV.find(function(x){ return x.id===po.code; }); if(po.actif===false&&!(c0&&c0.mt>0)) return null; return po; }).filter(Boolean).map(function(po){ var c=CONV.find(function(x){ return x.id===po.code; }); if(!c){ c={id:po.code, lib:po.lib, fin:po.code, mt:0, sig:'—', clo:'—', v:{}, revs:[]}; CONV.push(c); } c.lib=po.lib; c.off=po.actif===false; return c; }); }
+  function cvList(){ var p=DB.plans.find(function(x){ return x.id==='fin'; }); if(!p) return CONV; return p.postes.filter(function(x){ return !x.parent; }).sort(function(a,b){ return a.code<b.code?-1:a.code>b.code?1:0; }).map(function(po){ var c0=CONV.find(function(x){ return x.id===po.code; }); if(po.actif===false&&!(c0&&c0.mt>0)) return null; return po; }).filter(Boolean).map(function(po){ var c=CONV.find(function(x){ return x.id===po.code; }); if(!c){ c={id:po.code, lib:po.lib, fin:po.code, mt:0, sig:'—', clo:'—', v:{}, revs:[]}; CONV.push(c); } c.lib=po.lib; c.off=po.actif===false; return c; }); }
   V.conventions = function(){
     var list=cvList(), totM=list.reduce(function(a,x){ return a+x.mt; },0), totR=list.reduce(function(a,x){ return a+cvRep(x); },0);
     var rows=list.map(function(x){ var r=cvRep(x), rest=x.mt-r, al=x.off?'Inactive dans le plan de financement':(x.mt?cvAlert(x):''), has=x.mt>0;
