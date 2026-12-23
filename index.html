@@ -29136,18 +29136,14 @@ V.cloture = () => {
 const COMPTES = {'6011':'606100','6131':'613200','6241':'606220','6411':'641100','6272':'622600','2313':'231300','2182':'218200','6281':'618500','2183':'218300','6561':'657100','6061':'606100','6132':'613200','6231':'623100','6251':'625100','6155':'615500','2154':'215400','6156':'615600','6333':'633300'};
 V.structure = () => {
   const ROLE={bud:isPub()?'Axe principal du PTBA (activités)':'Axe principal du budget (lignes)',cpt:'Compte d’imputation',fin:'Financement',cat:'Catégorie de dépense',geo:isPub()?'Zone d’intervention':'Centre de coûts',prod:'Famille de produits',inv:'Projet d’investissement'};
-  const plans=DB.plans.filter(p=>p.id!=='rci'), used=plans.filter(p=>p.used&&!p.principal);
+  const plans=DB.plans.filter(p=>p.id!=='rci');
   plans.forEach(p=>{ if(p.req===undefined) p.req = p.principal||p.id==='cpt'||p.id==='fin'; if(p.nivS===undefined) p.nivS = p.lv.length-1; });
-  const val = (p,l) => p.id==='cpt'?l.cpt : p.id==='cat'?l.cat : p.id==='fin'?[...new Set(l.cells.map(c=>c.fin))].join(', ') : p.id==='geo'?[...new Set(l.cells.map(c=>geoOf({...c,line:l.code})))].join(', ') : '<span class="muted">—</span>';
   const rows = plans.map(p=>{ const loc=!!p.principal; return `<tr><td><b>${p.saName}</b><div class="muted" style="font-size:12px">${p.lib.replace(/ \(.*\)$/,'')}</div></td><td>${ROLE[p.id]||'—'}</td>
     <td>${loc?'<span class="muted" style="font-size:12.5px">Toujours</span>':`<label class="sw ${p.used?'on':''}" data-act="pl-use" data-id="${p.id}"><i></i>${p.used?'Oui':'Non'}</label>`}</td>
     <td>${!p.used?'<span class="muted">—</span>':loc?'<span class="muted" style="font-size:12.5px">Obligatoire</span>':`<label class="sw ${p.req?'on':''}" data-ev="st-req" data-id="${p.id}"><i></i>${p.req?'Obligatoire':'Facultatif'}</label>`}</td>
     <td>${!p.used?'<span class="muted">—</span>':`<select class="pin" data-ev="st-niv" data-id="${p.id}" ${loc?'disabled':''}>${p.lv.map((l,i)=>`<option value="${i}" ${i===p.nivS?'selected':''}>${i+1} — ${l.lib}</option>`).join('')}</select>`}</td></tr>`; }).join('');
   return page('structure','','',`<button class="btn" data-go="plansconf">Configuration des plans</button>`)+
-  `<div class="card"><h2>Plans à renseigner lors de la saisie du budget</h2><div class="tw"><table><thead><tr><th>Plan</th><th>Rôle dans la saisie</th><th>Utilisé</th><th>Renseignement</th><th>Niveau à renseigner</th></tr></thead><tbody>${rows}</tbody></table></div></div>
-  <div class="card"><h2>Aperçu : rattachement des lignes aux plans</h2><div class="tw"><table><thead><tr><th>Code</th><th>Libellé</th><th>Nature</th><th>Responsable</th>${used.map(p=>`<th>${p.saName}${p.req?' *':''}</th>`).join('')}</tr></thead><tbody>
-  ${Object.keys(PROGS[DB.profil]).map(pg=>`<tr class="sub"><td>${pg}</td><td colspan="${3+used.length}">${PROGS[DB.profil][pg]}</td></tr>`+DB.lines.filter(l=>l.prog===pg).map(l=>`<tr><td class="code">&nbsp;&nbsp;${l.code}</td><td>${l.lib}</td><td>${l.nat}</td><td>${l.dir}</td>${used.map(p=>`<td class="${p.id==='cpt'?'code':''}" style="font-size:12.5px">${val(p,l)}</td>`).join('')}</tr>`).join('')).join('')}
-  </tbody></table></div></div>`;
+  `<div class="card"><h2>Plans à renseigner lors de la saisie du budget</h2><div class="tw"><table><thead><tr><th>Plan</th><th>Rôle dans la saisie</th><th>Utilisé</th><th>Renseignement</th><th>Niveau à renseigner</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
 };
 V.liaisons = () => {
   const rej = isPub() ? [['SA','ECR-2026-1188','Écriture de charge sans ligne budgétaire (compte 628100)','Corriger l’imputation dans Soft Accounting'],['DOCS','FAC-2026-0412','Facture sans bon de commande rattaché','Rattacher la pièce dans SoftDocs'],['EP','DAO-2026-0019','Dossier imputé sur une ligne clôturée en 2025','Modifier l’imputation dans Soft e-procurement']]
