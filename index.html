@@ -28656,7 +28656,7 @@ V.accueil = () => {
   </div>
   <div class="grid g2">
     <div class="card"><h2>Alertes <small>seuil ${DB.seuilA} %</small></h2>${alerts.length?alerts.map(t=>`<div class="callout ${t.taux>=DB.seuilB?'ko':'warn'}" style="margin-bottom:8px">${ico('alert')}<div><b>${t.l.lib}</b> — ${t.taux} % consommé, disponible ${mga(t.dispo)} MGA</div></div>`).join(''):'<p class="muted">Aucune alerte.</p>'}</div>
-    <div class="card"><h2>Préparation budgétaire <small>mode ${MODE[DB.profil]}</small></h2>${adv()?`<div class="muted" style="font-size:12.5px;margin-bottom:6px">${curCamp().lib} · ${curCamp().st}</div>`+campSteps()+'<div style="margin-top:12px"><button class="btn sm" data-go="campagne">Voir les campagnes</button></div>':`<p class="muted" style="margin:0 0 12px;font-size:13px">Saisie directe par ligne, validation en une étape.</p>${stB(SAISIE[DB.profil].st==='Validé'?'Approuvé':'En cours de saisie')} <span class="muted" style="font-size:12.5px;margin-left:6px">Total saisi : ${mio(saisieTot())} MGA</span><div style="margin-top:12px"><button class="btn sm" data-go="saisie">Ouvrir la saisie</button></div>`}</div>
+    <div class="card"><h2>Préparation budgétaire <small>mode ${MODE[DB.profil]}</small></h2>${adv()?`<div class="muted" style="font-size:12.5px;margin-bottom:6px">Élaboration par campagne · ${curCamp().lib} · ${curCamp().st}</div>`+campSteps()+'<div style="margin-top:12px"><button class="btn sm" data-go="campagne">Voir les campagnes</button></div>':`<p class="muted" style="margin:0 0 12px;font-size:13px">Saisie directe par ligne, validation en une étape.</p>${stB(SAISIE[DB.profil].st==='Validé'?'Approuvé':'En cours de saisie')} <span class="muted" style="font-size:12.5px;margin-left:6px">Total saisi : ${mio(saisieTot())} MGA</span><div style="margin-top:12px"><button class="btn sm" data-go="saisie">Ouvrir la saisie</button></div>`}</div>
   </div>${pub?echCard():''}`;
 };
 function echCard(){ const E=echeances(); return `<div class="card"><h2>Échéances <small>relances : <a href="#" data-go="seuils">Seuils d’alerte et relances</a></small></h2><table><tbody>${E.map(e=>`<tr class="click" data-go="${e.go}"><td style="width:96px"><b>${e.d}</b></td><td>${e.lib}<div class="muted" style="font-size:12px">${e.qui}</div></td><td style="text-align:right"><span class="b ${e.j<0?'b-ko':e.j<=3?'b-warn':'b-neu'}">${e.j<0?'dépassée':e.j===0?'aujourd’hui':'J-'+e.j}</span></td></tr>`).join('')}</tbody></table></div>`; }
@@ -28881,11 +28881,13 @@ V.arbitrage = () => {
   <tr class="tot"><td colspan="2">Total</td><td class="n">${mga(TOT().vote)}</td><td class="n">${mga(tD)}</td><td class="n">${mga(DB.lines.reduce((a,l)=>a+ptOn(l.code),0))}</td><td class="n">${mga(tA)}</td><td class="n">${mga(tA-tD)}</td><td></td></tr></tbody></table></div></div>`;
 };
 V.versions = () => tabOf('versions')==='cmp' ? V.vcmp() : versionsV();
+const ORIG = {'V1':'Campagne CP-2026-01','V2':'Campagne CP-2026-02','V2.1':'Réaménagements','V1 (2027)':'Saisie directe'};
 const versionsV = () => {
   const v = isPub() ? [['V1','PTBA initial 2026 — ANO de la Banque mondiale','15/12/2025','Approuvé', TOT().vote-160e6],['V2','PTBA révisé à mi-parcours — ANO','28/06/2026','Approuvé',TOT().vote],['V2.1','Réaménagements approuvés en cours d’exercice','02/09/2026','En vigueur',TOT().ouv]]
                      : [['V1','Budget initial 2026','12/12/2025','Approuvé',TOT().vote-120e6],['V2','Révision de mi-année','30/06/2026','Approuvé',TOT().vote],['V2.1','Virements approuvés','21/08/2026','En vigueur',TOT().ouv]];
+  if(SAISIE[DB.profil].st==='Validé') v.push(['V1 (2027)',(isPub()?'PTBA 2027':'Budget 2027')+' saisi directement','20/12/2026','Approuvé',saisieTot()]);
   return page('versions','Budget voté et versions',isPub()?'Le PTBA de référence de l’exercice et son historique. Une version approuvée (ANO du bailleur) est verrouillée : toute modification passe par un réaménagement ou une révision du PTBA.':'Le budget de référence de l’exercice et son historique. Une version approuvée est verrouillée : toute modification passe par une réallocation ou une révision.')+tabsOf('versions')+
-  `<div class="card"><h2>Historique des versions</h2><table><thead><tr><th>Version</th><th>Libellé</th><th>Date</th><th>Statut</th><th class="n">Montant total (MGA)</th><th></th></tr></thead><tbody>${v.map(x=>`<tr><td><b>${x[0]}</b></td><td>${x[1]}</td><td>${x[2]}</td><td>${x[3]==='En vigueur'?'<span class="b b-ok">En vigueur</span>':`<span class="b b-neu">${x[3]}</span>`}</td><td class="n">${mga(x[4])}</td><td><button class="btn sm" data-act="vc-go" data-v="${x[0]}">Comparer à la version en vigueur</button></td></tr>`).join('')}</tbody></table></div>
+  `<div class="card"><h2>Historique des versions</h2><table><thead><tr><th>Version</th><th>Libellé</th><th>Date</th><th>Origine</th><th>Statut</th><th class="n">Montant total (MGA)</th><th></th></tr></thead><tbody>${v.map(x=>`<tr><td><b>${x[0]}</b></td><td>${x[1]}</td><td>${x[2]}</td><td>${ORIG[x[0]]||'Campagne'}</td><td>${x[3]==='En vigueur'?'<span class="b b-ok">En vigueur</span>':`<span class="b b-neu">${x[3]}</span>`}</td><td class="n">${mga(x[4])}</td><td><button class="btn sm" data-act="vc-go" data-v="${x[0]}">Comparer à la version en vigueur</button></td></tr>`).join('')}</tbody></table></div>
   <div class="card"><h2>Budget en vigueur par ligne</h2><table><thead><tr><th>Ligne</th><th>${isPub()?'Composante':'Direction'}</th><th>${isPub()?'Catégorie':'Nature'}</th><th class="n">Approuvé</th><th class="n">${isPub()?'Réaménagements':'Réallocations'}</th><th class="n">En vigueur</th></tr></thead><tbody>${DB.lines.map(l=>`<tr><td><span class="code">${l.code}</span><br>${l.lib}</td><td>${isPub()?l.prog:l.dir}</td><td>${isPub()?l.cat:l.nat}</td><td class="n">${mga(l.vote)}</td><td class="n">${l.vir?(l.vir>0?'+':'')+mga(l.vir):'—'}</td><td class="n"><b>${mga(l.vote+l.vir)}</b></td></tr>`).join('')}</tbody></table></div>`;
 };
 
@@ -31083,6 +31085,7 @@ document.addEventListener('click', e=>{
     case 'cw-next': { const W=S.cw; W.cadre=$('#cw-cad').value; W.lib=$('#cw-lib').value.trim(); W.type=$('#cw-type').value; W.ex=+$('#cw-ex').value; W.ouv=$('#cw-ouv').value.trim(); W.clo=$('#cw-clo').value.trim(); W.pj=$('#cw-pj').value; W.sites=$('#cw-sites').value; W.reports=$('#cw-rep').checked; W.instr=$('#cw-instr').value;
       if(!W.lib||!/^\d\d\/\d\d\/\d{4}$/.test(W.ouv)||!/^\d\d\/\d\d\/\d{4}$/.test(W.clo)){ $('#cw-err').textContent='Renseignez le libellé et des dates au format JJ/MM/AAAA.'; break; }
       if(dnum(W.clo)<=dnum(W.ouv)){ $('#cw-err').textContent='La clôture doit être postérieure à l’ouverture.'; break; }
+      if(adv()&&W.ex===2027&&(SAISIE[DB.profil].st==='Validé'||Object.keys(SAISIE[DB.profil].v).length)&&W.type!=='Révision du PTBA'){ $('#cw-err').textContent='La saisie directe du PTBA 2027 est commencée : abandonnez-la (écran Saisie du PTBA) ou choisissez un autre exercice.'; break; }
       openCampWizard(2); break; }
     case 'cw-prev': openCampWizard(1); break;
     case 'cw-create': { const W=S.cw, P=[]; S.cwPerims.forEach((p,k)=>{ const cb=document.querySelector(`[data-cwp="${k}"]`); if(cb&&cb.checked) P.push({code:p.code, lib:p.lib, kind:p.kind, contrib:($('#cwc'+k)||{}).value||p.contrib, st:'Non commencé', dem:0, min:$('#cwmin'+k)?+($('#cwmin'+k).value.replace(/[^\d]/g,''))||0:0, max:$('#cwmax'+k)?+($('#cwmax'+k).value.replace(/[^\d]/g,''))||0:0}); });
@@ -31595,6 +31598,20 @@ function simplePrune(root){ if(!root) return; const ids=new Set(menu().flatMap(g
     else if(ev==='cv-val'&&c){ (c.v[CVPL]=c.v[CVPL]||{})[t.dataset.code]=cvDig(t.value); render(); }
   });
   cvSeed();
+  var _sai2 = V.saisie;
+  function svCamp(){ return adv() ? (DB.camps||[]).find(function(c){ return c.ex===2027 && c.st!=='Abandonnée'; }) : null; }
+  function svStarted(){ var s=SAISIE[DB.profil]; return s.st==='Validé' || Object.keys(s.v).length>0; }
+  V.saisie = function(){
+    var c=svCamp();
+    if(c && !svStarted()) return page('saisie','Saisie directe du PTBA 2027','','')+'<div class="card"><h2>Saisie directe indisponible</h2><p>Une campagne est en cours pour l’exercice 2027 : <b>'+c.lib+'</b> ('+c.id+' · '+c.st+'). Le PTBA 2027 s’élabore par cette campagne ; la saisie directe est réservée aux exercices sans campagne.</p><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"><button class="btn" data-act="camp-go" data-id="'+c.id+'">Voir la campagne</button><button class="btn" data-ev="sv-abdcamp">Abandonner la campagne</button></div></div>';
+    return _sai2();
+  };
+  document.addEventListener('click', function(e){
+    var b=e.target.closest('[data-ev]'); if(!b) return; var ev=b.dataset.ev;
+    if(ev==='sv-abdcamp'){ var c=svCamp(); if(!c) return; showModal('<div class="md-h"><h3>Abandonner la campagne ?</h3><button class="x" data-act="close-md">'+ico('x')+'</button></div><div class="md-b"><p>La campagne <b>'+c.lib+'</b> sera abandonnée : les propositions déjà reçues ne seront pas arbitrées. Vous pourrez ensuite saisir directement le PTBA 2027.</p></div><div class="md-f"><button class="btn" data-act="close-md">Annuler</button><button class="btn pri" data-ev="sv-abdcamp-ok">Abandonner la campagne</button></div>'); }
+    else if(ev==='sv-abdcamp-ok'){ var c2=svCamp(); if(c2){ c2.st='Abandonnée'; c2.hist.push({d:'20/12/2026',t:'Campagne abandonnée au profit de la saisie directe'}); } closeAll(); render(); }
+    else if(ev==='sv-abd'){ SAISIE[DB.profil].v={}; SAISIE[DB.profil].st='Brouillon'; render(); }
+  });
   /* ----- Mes validations : tout ce qui est à valider, en lignes repliées (titre seul) ; un clic déplie les étapes de validation ----- */
   function valItem(v, mine){
     var c=circ(v.c), a=actorOf(v), id=DB.vals.indexOf(v);
@@ -31614,6 +31631,7 @@ function simplePrune(root){ if(!root) return; const ids=new Set(menu().flatMap(g
   V.saisie = function(){ var h=_sai(), sel='<div class="card"><div class="gate-g2"><div class="fld"><label>Cadre budgétaire</label><select><option>Plan de travail — Projet PAEPA (financement IDA et BAD)</option></select></div><div class="fld"><label>Exercice préparé</label><select><option>2027</option><option>2028</option></select></div></div></div>'; var i=h.indexOf('<div class="kpis">'); var bar='';
     h=h.replace(/<label class="muted"[^>]*>Variation \(%\)<\/label><input id="sa-p"[^>]*><button class="btn" data-act="sa-pct">Appliquer<\/button>/, function(m){ bar+=m; return ''; });
     h=h.replace(/<button class="btn" data-act="sa-copy">[^<]*<\/button>/, function(m){ bar+=m; return ''; });
+    if(bar && adv() && svStarted()) bar='<button class="btn" data-ev="sv-abd">Abandonner la saisie</button>'+bar;
     if(bar){ var j=h.indexOf('<div class="card"><div class="tw"><table>'); if(j>=0) h=h.slice(0,j)+'<div class="sa-bar">'+bar+'</div>'+h.slice(j); }
     var k=h.indexOf('<div class="kpis">'); return k<0?h:h.slice(0,k)+sel+h.slice(k); };
 
