@@ -31547,7 +31547,7 @@ function simplePrune(root){ if(!root) return; const ids=new Set(menu().flatMap(g
     });
   }
   /* ----- Entrée dans un écran : on choisit d'abord le cadre, l'exercice et les filtres, puis seulement les données s'affichent ----- */
-  var GATE_SCR = /^(suivi|dispo|virements|ppm|engagements|engagementsE|liquidations|mandats|paiements|realisations|categories|recettes|ca|concordance|rfi|edition|alertes|pluri|atterrissage|rapports|reports|cloture|synthese|cr|etats)$/;
+  var GATE_SCR = /^(suivi|dispo|virements|ppm|engagements|engagementsE|liquidations|mandats|paiements|realisations|ca|concordance|rfi|edition|alertes|pluri|atterrissage|rapports|reports|cloture|synthese|cr|etats)$/;
   var G = { cadre:'PAEPA', ex:'2026', ok:true, prev:'accueil', pending:false };
   var GCAD = [['PAEPA','Plan de travail — Projet PAEPA (financement IDA et BAD)']], GEX = [['2025','Exercice 2025 (clôturé)'],['2026','Exercice 2026 (exécution)'],['2027','Exercice 2027 (préparation)']];
   /* ----- Financement du projet › Conventions de financement : montant de chaque convention et sa répartition par composante ou par un autre plan ----- */
