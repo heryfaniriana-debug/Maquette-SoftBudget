@@ -31544,7 +31544,7 @@ function simplePrune(root){ if(!root) return; const ids=new Set(menu().flatMap(g
     });
   }
   /* ----- Entrée dans un écran : on choisit d'abord le cadre, l'exercice et les filtres, puis seulement les données s'affichent ----- */
-  var GATE_SCR = /^(accueil|suivi|dispo|virements|ppm|engagements|engagementsE|liquidations|mandats|paiements|realisations|categories|recettes|ca|concordance|rfi|edition|alertes|pluri|atterrissage|rapports|reports|cloture|synthese|cr|etats)$/;
+  var GATE_SCR = /^(suivi|dispo|virements|ppm|engagements|engagementsE|liquidations|mandats|paiements|realisations|categories|recettes|ca|concordance|rfi|edition|alertes|pluri|atterrissage|rapports|reports|cloture|synthese|cr|etats)$/;
   var G = { cadre:'PAEPA', ex:'2026', ok:true, prev:'accueil', pending:false };
   var GCAD = [['PAEPA','Plan de travail — Projet PAEPA (financement IDA et BAD)']], GEX = [['2025','Exercice 2025 (clôturé)'],['2026','Exercice 2026 (exécution)'],['2027','Exercice 2027 (préparation)']];
   /* ----- Mes validations : tout ce qui est à valider, en lignes repliées (titre seul) ; un clic déplie les étapes de validation ----- */
@@ -31571,12 +31571,12 @@ function simplePrune(root){ if(!root) return; const ids=new Set(menu().flatMap(g
     var kp=function(l,v,s){ return '<div class="kpi"><div class="l">'+l+'</div><div class="v">'+v+'</div>'+(s?'<div class="s">'+s+'</div>':'')+'</div>'; };
     if(G.ex==='2025'){
       var o=7900000000, y={ouv:o, res:0, eng:Math.round(o*.96), liq:Math.round(o*.93), man:Math.round(o*.92), pay:Math.round(o*.88), dispo:Math.round(o*.04)};
-      return page('accueil','Tableau de bord','',acts)+'<div class="kpis">'+kp('Crédits ouverts 2025',mio(y.ouv)+' M','MGA')+kp('Engagé',pct(y.eng,y.ouv)+' %','')+kp('Ordonnancé',pct(y.man,y.ouv)+' %','')+kp('Payé',pct(y.pay,y.ouv)+' %','')+kp('Non consommé',mio(y.dispo)+' M','MGA')+'</div>'
+      return page('accueil','Tableau de bord','',acts)+'<div class="kpis">'+kp('Crédits ouverts 2025',mio(y.ouv),'MGA')+kp('Engagé',pct(y.eng,y.ouv)+' %','')+kp('Ordonnancé',pct(y.man,y.ouv)+' %','')+kp('Payé',pct(y.pay,y.ouv)+' %','')+kp('Non consommé',mio(y.dispo),'MGA')+'</div>'
         +'<div class="card"><h2>Chaîne de la dépense 2025</h2>'+chainHTML(y)+'</div>'
         +'<div class="card"><h2>Passage à l’exercice 2026</h2><table><thead><tr><th>Décision de clôture</th><th class="n">Montant (MGA)</th></tr></thead><tbody><tr><td>Reporté sur 2026</td><td class="n">'+mga(210000000)+'</td></tr><tr><td>Abandonné</td><td class="n">'+mga(95000000)+'</td></tr><tr><td>Annulé</td><td class="n">'+mga(40000000)+'</td></tr></tbody></table></div>';
     }
     var dem=saisieTot();
-    return page('accueil','Tableau de bord','',acts)+'<div class="kpis">'+kp('Voté 2026',mio(z.vote)+' M','MGA')+kp('Proposé 2027',mio(dem)+' M','MGA')+kp('Évolution',(z.vote?((dem/z.vote-1)*100).toFixed(1).replace('.',','):0)+' %','')+kp('Lignes',DB.lines.length,'')+'</div>'
+    return page('accueil','Tableau de bord','',acts)+'<div class="kpis">'+kp('Voté 2026',mio(z.vote),'MGA')+kp('Proposé 2027',mio(dem),'MGA')+kp('Évolution',(z.vote?((dem/z.vote-1)*100).toFixed(1).replace('.',','):0)+' %','')+kp('Lignes',DB.lines.length,'')+'</div>'
       +'<div class="card"><h2>Préparation budgétaire</h2>'+(adv()?'<div class="muted" style="margin-bottom:6px">'+curCamp().lib+' · '+curCamp().st+'</div>'+campSteps()+'<div style="margin-top:12px"><button class="btn sm" data-go="campagne">Voir les campagnes</button></div>':'<p class="muted">Saisie directe du PTBA 2027.</p><div style="margin-top:12px"><button class="btn sm" data-go="saisie">Saisir le PTBA 2027</button></div>')+'</div>'
       +echCard();
   };
@@ -31609,8 +31609,10 @@ function simplePrune(root){ if(!root) return; const ids=new Set(menu().flatMap(g
     });
   }
   function eyebrow(c){ var ph=c.querySelector('.ph'); if(!ph||ph.querySelector('.eyebrow')) return; var on=document.querySelector('#nav .nav-it.on'), g=on&&on.closest('.grp'), h=g&&g.querySelector('.grp-h'), lab=h&&h.childNodes[1]?h.childNodes[1].textContent.trim():''; if(!lab) return; var d=ph.firstElementChild; if(!d) return; var e=document.createElement('div'); e.className='eyebrow'; e.textContent=lab.replace(/^\d+\.\s*/,''); d.insertBefore(e,d.firstChild); }
+  function exSel(c){ var acts=c.querySelector('.ph .acts'); if(S.screen!=='accueil'||!acts||acts.querySelector('#ac-ex')) return; var s=document.createElement('select'); s.id='ac-ex'; s.innerHTML=GEX.map(function(x){ return '<option value="'+x[0]+'"'+(x[0]===G.ex?' selected':'')+'>'+x[1]+'</option>'; }).join(''); acts.insertBefore(s, acts.firstChild); }
+  document.addEventListener('change', function(e){ if(e.target.id==='ac-ex'){ G.ex=e.target.value; render(); } });
   function gateUi(){
-    var c=document.getElementById('content'); if(!c) return; eyebrow(c); if(G.ok){ var gp=c.querySelector('.gate-ph'); if(gp) gp.remove(); } document.body.dataset.gate = (GATED()&&!G.ok)?'wait':'';
+    var c=document.getElementById('content'); if(!c) return; eyebrow(c); exSel(c); if(G.ok){ var gp=c.querySelector('.gate-ph'); if(gp) gp.remove(); } document.body.dataset.gate = (GATED()&&!G.ok)?'wait':'';
     if(!GATED()) return; var acts=c.querySelector('.ph .acts');
     if(!G.ok){ if(!c.querySelector('.gate-ph')){ var p=document.createElement('div'); p.className='gate-ph'; p.innerHTML='<button class="btn pri" type="button">Choisir les données à afficher</button>'; p.firstChild.addEventListener('click', openGate); c.appendChild(p); } }
     else if(acts && !acts.querySelector('.gate-f')){ var b=document.createElement('button'); b.type='button'; b.className='btn gate-f'; b.innerHTML=FUN+'Filtrer'; b.addEventListener('click', openGate); acts.insertBefore(b, acts.firstChild); }
