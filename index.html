@@ -27574,7 +27574,7 @@ button{font-family:inherit}
 .nav-it{display:block;width:100%;text-align:left;background:none;border:0;color:#C9CFDD;font-size:13px;padding:7px 16px 7px 46px;cursor:pointer;border-left:3px solid transparent}
 .nav-it:hover{color:#fff;background:rgba(255,255,255,.04)}
 .nav-it.on{color:#fff;background:var(--sidebar-active);border-left-color:#A9BDEE;font-weight:600}
-.nav-it .cnt{float:right;background:#E11D48;color:#fff;font-size:10.5px;border-radius:9px;padding:1px 6px;font-weight:700}
+.nav-it{display:flex;align-items:center;gap:8px}.nav-it .nl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nav-it .cnt{float:none;flex:none;background:#E11D48;color:#fff;font-size:10.5px;border-radius:9px;padding:1px 6px;font-weight:700}
 .side-foot{padding:12px 16px;border-top:1px solid rgba(255,255,255,.08);font-size:11.5px;color:var(--sidebar-muted)}
 
 /* Main */
@@ -28460,7 +28460,7 @@ const SAISIE = {pub:{st:'Brouillon',v:{}}, ent:{st:'Brouillon',v:{}}};
 function menu(){
   const pub=isPub(), A=adv();
   const prep = pub
-    ? (A ? [['campagne','Campagnes PTBA'],['propositions','Propositions des responsables et partenaires'],['arbitrage','Arbitrage et ANO du bailleur'],...(((DB.camps||[]).some(c=>c.ex===2027&&c.st!=='Abandonnée')&&SAISIE[DB.profil].st!=='Validé'&&!Object.keys(SAISIE[DB.profil].v).length)?[]:[['saisie','Saisie du PTBA 2027','Saisie directe']])]
+    ? (A ? [['campagne','Campagnes PTBA'],['propositions','Propositions'],['arbitrage','Arbitrage et ANO du bailleur'],...(((DB.camps||[]).some(c=>c.ex===2027&&c.st!=='Abandonnée')&&SAISIE[DB.profil].st!=='Validé'&&!Object.keys(SAISIE[DB.profil].v).length)?[]:[['saisie','Saisie du PTBA 2027','Saisie directe']])]
          : [['saisie','Saisie du PTBA 2027']])
     : [['cadrage','Cadrage budgétaire'],...(A ? [['campagne','Campagnes budgétaires'],['propositions','Propositions des directions et partenaires'],['salaires','Plan des salaires'],['cles','Charges communes et clés de répartition'],['scenarios','Simulations et scénarios'],['arbitrage','Arbitrage et validation']]
          : [['saisie','Saisie du budget 2027'],['salaires','Plan des salaires'],['cles','Charges communes et clés de répartition'],['scenarios','Simulations et scénarios']]),['versions','Budget approuvé et versions'],['phasage','Budget par période']];
@@ -28501,7 +28501,7 @@ function navItems(g,cn){ S.subOpen=S.subOpen||{}; const cur=g.items.find(i=>i[0]
     for(let d=c; d<path.length; d++){ const key=path.slice(0,d+1).join(' › '), vis=path.slice(0,d).every((_,j)=>isOpen(path.slice(0,j+1).join(' › '))), inCur=cur&&cur[2]&&(cur[2]+' › ').startsWith(key+' › ');
       if(vis) h+=`<button class="nav-sub ${isOpen(key)?'open':''} ${inCur?'cur':''}" data-a2="navsub" data-p="${key}" data-o="${isOpen(key)?1:0}" style="padding-left:${46+d*14}px">${sIco(path[d])}${path[d]}${ico('chev','ico chev')}</button>`; }
     prev=path; if(path.every((_,j)=>isOpen(path.slice(0,j+1).join(' › '))))
-      h+=`<button class="nav-it ${S.screen===i[0]?'on':''}" data-go="${i[0]}"${path.length?` style="padding-left:${46+path.length*14}px"`:''}>${i[1]}${cn[i[0]]?`<span class="cnt">${cn[i[0]]}</span>`:''}</button>`; });
+      h+=`<button class="nav-it ${S.screen===i[0]?'on':''}" data-go="${i[0]}"${path.length?` style="padding-left:${46+path.length*14}px"`:''}><span class="nl">${i[1]}</span>${cn[i[0]]?`<span class="cnt">${cn[i[0]]}</span>`:''}</button>`; });
   return h; }
 function renderNav(){
   const cn = counts();
@@ -30183,15 +30183,20 @@ V.phasage = () => {
 function openPhMan(y,code){
   const P=PHY(y), l=lineOf(code), A=annualOf(y,l), cur=P.a[code];
   showModal(`<div class="md-h"><h3>Répartition personnalisée</h3><button class="x" data-act="close-md">${ico('x')}</button></div>
-  <div class="md-b"><p class="muted" style="margin-top:0;font-size:13px"><span class="code">${code}</span> ${l.lib} · budget ${y} : <b>${mga(A)} MGA</b>. Saisissez le pourcentage de chaque mois.</p>
+  <div class="md-b"><p class="muted" style="margin-top:0;font-size:13px"><span class="code">${code}</span> ${l.lib} · budget ${y} : <b>${mga(A)} MGA</b></p>
+  <div class="seg" style="margin:0 0 12px"><button class="on" data-act="pm-mode" data-m="pct">En pourcentage</button><button data-act="pm-mode" data-m="amt">En montant (MGA)</button></div>
   <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">${MONTHS.map((m,i)=>`<div class="fld" style="margin:0"><label>${m.charAt(0).toUpperCase()+m.slice(1)}</label><input data-pm="${i}" value="${(Math.round(cur[i]*1000)/10).toLocaleString('fr-FR')}" style="text-align:right"><div class="muted" style="font-size:11px;margin-top:3px" id="pmv${i}">${mga(cur[i]*A)}</div></div>`).join('')}</div>
   <div id="pm-tot" style="margin-top:12px;font-weight:600"></div></div>
   <div class="md-f"><button class="btn" data-act="pm-even">Répartir le reste également</button><span style="flex:1"></span><button class="btn" data-act="close-md">Annuler</button><button class="btn pri" data-act="pm-ok" data-y="${y}" data-code="${code}">Valider</button></div>`);
-  $('#modal').dataset.a = A;
+  $('#modal').dataset.a = A; $('#modal').dataset.mode = 'pct';
   pmUpdate();
 }
 const pmVals = () => [...document.querySelectorAll('[data-pm]')].map(i=>parseFloat(i.value.replace(',','.').replace(/[^\d.]/g,''))||0);
-function pmUpdate(){ const v=pmVals(), t=Math.round(v.reduce((a,b)=>a+b,0)*10)/10, A=+$('#modal').dataset.a; v.forEach((x,i)=>{const e=$('#pmv'+i); if(e) e.textContent=mga(A*x/100);}); const ok=Math.abs(t-100)<0.05; $('#pm-tot').innerHTML=`Total : <span style="color:${ok?'var(--ok)':'var(--ko)'}">${t.toLocaleString('fr-FR')} %</span>${ok?'':' — le total doit faire 100 %'}`; const b=document.querySelector('[data-act="pm-ok"]'); if(b) b.disabled=!ok; }
+function pmUpdate(){ const md=$('#modal').dataset.mode||'pct', A=+$('#modal').dataset.a, v=pmVals(), t=v.reduce((a,b)=>a+b,0), b=document.querySelector('[data-act="pm-ok"]'); let ok;
+  if(md==='amt'){ v.forEach((x,i)=>{ const e=$('#pmv'+i); if(e) e.textContent=(A?Math.round(x/A*1000)/10:0).toLocaleString('fr-FR')+' %'; }); const rest=Math.round(A-t); ok=Math.abs(rest)<1&&t>0; $('#pm-tot').innerHTML=`Total : <span style="color:${ok?'var(--ok)':'var(--ko)'}">${mga(Math.round(t))} MGA</span> · ${rest===0?'<span style="color:var(--ok)">tout est réparti</span>':rest>0?`reste à répartir : <span style="color:var(--ko)">${mga(rest)} MGA</span>`:`dépasse de <span style="color:var(--ko)">${mga(-rest)} MGA</span>`}`; }
+  else { const tp=Math.round(t*10)/10; v.forEach((x,i)=>{ const e=$('#pmv'+i); if(e) e.textContent=mga(A*x/100); }); ok=Math.abs(tp-100)<0.05; $('#pm-tot').innerHTML=`Total : <span style="color:${ok?'var(--ok)':'var(--ko)'}">${tp.toLocaleString('fr-FR')} %</span>${ok?'':' — le total doit faire 100 %'}`; }
+  if(b) b.disabled=!ok; }
+
 
 /* ============ Tableau de suivi budgétaire ============ */
 const SV = {m1:0,m2:11,site:'',c1:'fin',c2:'',eng:true,cur:'MGA'};
@@ -31263,7 +31268,8 @@ document.addEventListener('click', e=>{
     case 'ph-man': openPhMan(DB.phYear, el.dataset.code); break;
     case 'ph-bulk': { const k=$('#ph-bk').value, t=$('#ph-bt').value; DB.lines.filter(l=>t==='*'||l.nat===t).forEach(l=>setKey(DB.phYear,l.code,k)); toast('Clé « '+PH_SHORT[k]+' » appliquée.'); render(); break; }
     case 'ph-save2': DB.phDirty=false; DB.phSaved='20/12/2026'; toast('Nouvelle répartition 2026 envoyée au visa. Le tableau de suivi l’utilisera après validation.'); render(); break;
-    case 'pm-even': { const inp=[...document.querySelectorAll('[data-pm]')], v=pmVals(), zero=inp.filter((_,i)=>!v[i]), rest=100-v.reduce((a,b)=>a+b,0); if(zero.length&&rest>0){ const each=Math.floor(rest/zero.length*10)/10; let left=Math.round(rest*10)/10; zero.forEach((i,j)=>{ const v=j===zero.length-1?Math.round(left*10)/10:each; left-=each; i.value=v.toLocaleString('fr-FR'); }); } pmUpdate(); break; }
+    case 'pm-mode': { const m=el.dataset.m, md=$('#modal'); if(md.dataset.mode===m) break; const A=+md.dataset.a, v=pmVals(), inp=[...document.querySelectorAll('[data-pm]')]; if(m==='amt'){ inp.forEach((i,k)=>{ i.value=Math.round(A*v[k]/100).toLocaleString('fr-FR'); }); } else { const pc=v.map(x=>A?Math.round(x/A*1000)/10:0), res=Math.round((100-pc.reduce((a,b)=>a+b,0))*10)/10; if(Math.abs(Math.round(A-v.reduce((a,b)=>a+b,0)))<1&&Math.abs(res)<0.4&&res){ pc[pc.indexOf(Math.max(...pc))]=Math.round((pc[pc.indexOf(Math.max(...pc))]+res)*10)/10; } inp.forEach((i,k)=>{ i.value=pc[k].toLocaleString('fr-FR'); }); } md.dataset.mode=m; document.querySelectorAll('[data-act="pm-mode"]').forEach(b=>b.classList.toggle('on',b.dataset.m===m)); pmUpdate(); break; }
+    case 'pm-even': { if($('#modal').dataset.mode==='amt'){ const inp=[...document.querySelectorAll('[data-pm]')], v=pmVals(), A=+$('#modal').dataset.a, zero=inp.filter((_,i)=>!v[i]), rest=Math.round(A-v.reduce((a,b)=>a+b,0)); if(zero.length&&rest>0){ let left=rest; zero.forEach((i,j)=>{ const x=j===zero.length-1?left:Math.floor(rest/zero.length); left-=x; i.value=x.toLocaleString('fr-FR'); }); } pmUpdate(); break; } const inp=[...document.querySelectorAll('[data-pm]')], v=pmVals(), zero=inp.filter((_,i)=>!v[i]), rest=100-v.reduce((a,b)=>a+b,0); if(zero.length&&rest>0){ const each=Math.floor(rest/zero.length*10)/10; let left=Math.round(rest*10)/10; zero.forEach((i,j)=>{ const v=j===zero.length-1?Math.round(left*10)/10:each; left-=each; i.value=v.toLocaleString('fr-FR'); }); } pmUpdate(); break; }
     case 'pm-ok': { const y=+el.dataset.y, c=el.dataset.code, P=PHY(y), v=pmVals(), t=v.reduce((a,b)=>a+b,0); P.k[c]='man'; P.a[c]=v.map(x=>x/t); if(y===2026) DB.phDirty=true; closeAll(); toast('Répartition personnalisée enregistrée.'); render(); break; }
     case 'ph-edit': DB.phBackup={phase:JSON.parse(JSON.stringify(DB.phase)),phm:{...DB.phm}}; DB.phEdit=true; DB.phView='m'; render(); break;
     case 'ph-cancel': if(DB.phBackup){DB.phase=DB.phBackup.phase; DB.phm=DB.phBackup.phm;} DB.phEdit=false; render(); break;
@@ -31342,7 +31348,7 @@ document.addEventListener('dblclick', e=>{
   const r=e.target.closest('[data-prow]'); if(r){ S.psSel=r.dataset.prow; const y=curPlan().postes.find(z=>z.code===S.psSel); S.psDraft={...y,isNew:false}; S.psMode='Saisie'; render(); return; }
   const c=e.target.closest('[data-pcrow]'); if(c){ S.pcSel=c.dataset.pcrow; const p=DB.plans.find(x=>x.id===S.pcSel); S.pcDraft=JSON.parse(JSON.stringify({id:p.id,code:p.code,lib:p.lib,abr:p.abr,master:p.master,saName:p.saName,lv:p.lv,anaDef:anaDef(p)})); S.pcMode='Saisie'; render(); }
 });
-document.addEventListener('input', e=>{ if(e.target.dataset.pm!==undefined) pmUpdate();
+document.addEventListener('input', e=>{ if(e.target.dataset.pm!==undefined){ if(($('#modal').dataset.mode||'pct')==='amt'){ const d=e.target.value.replace(/\D/g,''); e.target.value=d?(+d).toLocaleString('fr-FR'):''; } pmUpdate(); }
   if(e.target.dataset.csa!==undefined){ CS.amt[+e.target.dataset.csa]=+(e.target.value.replace(/[^\d]/g,''))||0; cascCheck(); }
   if(e.target.dataset.csj!==undefined){ CS.just[+e.target.dataset.csj]=e.target.value; const b=document.querySelector('[data-act="cs-ok"]'); const bad=CS.list.some((o,i)=>CS.sel[i]&&dupOf(CS.c.to,o.ref,CS.amt[i])&&!(CS.just[i]||'').trim()); if(b) b.disabled=bad||!Object.values(CS.sel).some(Boolean); }
   if(e.target.id==='cs-q'){ const q=e.target.value.toLowerCase(); CS.list.forEach((o,i)=>{ const r=document.querySelector(`[data-csrow="${i}"]`); if(r) r.style.display=(o.ref+' '+o.tiers+' '+o.obj).toLowerCase().includes(q)?'':'none'; }); } });
