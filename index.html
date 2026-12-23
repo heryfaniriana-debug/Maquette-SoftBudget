@@ -27963,6 +27963,9 @@ input:focus,select:focus,textarea:focus,.btn:focus-visible{outline:2px solid var
 .ux-tabs{overflow-x:auto;overflow-y:hidden;scrollbar-width:none}.ux-tabs::-webkit-scrollbar{display:none}
 .kpi{padding:12px 16px}
 .svf-card.enh-off{display:none}
+body[data-gate="wait"] #content>*:not(.ph):not(.gate-ph){display:none!important}body[data-gate="wait"] .ph .acts{display:none}
+.gate-ph{display:flex;flex-direction:column;align-items:center;gap:14px;padding:70px 0;color:var(--muted)}
+.gate-blk{border:1px solid var(--border);border-radius:8px;padding:14px 16px;margin-bottom:12px}.gate-blk h4{margin:0 0 10px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--primary)}.gate-blk .fld:last-child{margin-bottom:0}.gate-g2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
 tr.tot td{background:#CBD7F0;font-weight:800;border-top:2px solid #8FA3D6}tr.sub td{background:#EAEFFA;font-weight:700;border-top:1px solid #C5D1EC}
 </style>
 </head>
@@ -31480,7 +31483,7 @@ function simplePrune(root){ if(!root) return; const ids=new Set(menu().flatMap(g
     list.forEach(function(o,i){ var slot=document.querySelector('#modal [data-ftc="'+i+'"]'); if(slot) slot.appendChild(o.c.cloneNode(true)); });
   }
   function enhance(){
-    var c=document.getElementById('content'); if(!c) return; enhanceCards();
+    var c=document.getElementById('content'); if(!c) return; enhanceCards(); gateUi();
     c.querySelectorAll('.entry').forEach(function(en){
       var acts=c.querySelector('.ph .acts'); if(acts){ var fr=document.createDocumentFragment(); en.querySelectorAll('.ent-b').forEach(function(b){ var dup=b.classList.contains('dup'); b.className='btn sm'+(dup?' dup':''); fr.appendChild(b); }); acts.insertBefore(fr, acts.firstChild); }
       en.remove();
@@ -31489,17 +31492,55 @@ function simplePrune(root){ if(!root) return; const ids=new Set(menu().flatMap(g
     c.querySelectorAll('.toolbar').forEach(function(tb){ if(tb.querySelector('.btn,h2,#cs-q,#ep-addf')) return; boxes.push(tb); });
     c.querySelectorAll('div[style*="flex-wrap"]').forEach(function(d){ var k=d.children; if(k.length&&Array.prototype.every.call(k,function(x){return x.classList.contains('fld')&&x.querySelector('select')})) boxes.push(d); });
     boxes.forEach(function(tb){
-      if(tb.dataset.enh) return; var list=ctrlsOf(tb); if(!list.length||!list.some(function(o){return o.c.tagName==='SELECT'})) return; tb.dataset.enh='1';
+      if(tb.dataset.enh) return; var list=ctrlsOf(tb); if(!list.length||!list.some(function(o){return o.c.tagName==='SELECT'})) return; tb.dataset.enh='1'; if(GATED()){ tb.style.display='none'; return; }
       var n=list.filter(function(o){return isOn(o.c)}).length, bar=document.createElement('div'); bar.className='ftbar';
       bar.innerHTML='<button class="btn" type="button">'+FUN+'Filtrer'+(n?' ('+n+')':'')+'</button>'; tb.style.display='none';
       var fb=bar.firstChild, acts=c.querySelector('.ph .acts'); if(acts){ acts.insertBefore(fb, acts.firstChild); } else tb.parentNode.insertBefore(bar,tb);
       fb.addEventListener('click', function(){ openFilter(tb); });
     });
   }
+  /* ----- Entrée dans un écran : on choisit d'abord le cadre, l'exercice et les filtres, puis seulement les données s'affichent ----- */
+  var GATE_SCR = /^(campagne|propositions|arbitrage|versions|phasage|saisie|suivi|dispo|virements|ppm|engagements|engagementsE|liquidations|mandats|paiements|realisations|categories|recettes|ca|concordance|rfi|edition|alertes|pluri|atterrissage|rapports|reports|cloture|synthese|cr|etats)$/;
+  var G = { cadre:'PAEPA', ex:'2027', ok:true, prev:'accueil', pending:false };
+  var GCAD = [['PAEPA','Plan de travail — Projet PAEPA (financement IDA et BAD)']], GEX = [['2027','Exercice 2027 (préparation)'],['2026','Exercice 2026 (exécution)']];
+  function GATED(){ return GATE_SCR.test(S.screen); }
+  var _go = go;
+  go = function(id){
+    if(GATE_SCR.test(id) && id!==S.screen){ G.prev=S.screen||'accueil'; G.ok=false; document.body.dataset.gate='wait'; _go(id); enhance(); openGate(); }
+    else { if(!GATE_SCR.test(id)){ G.ok=true; document.body.dataset.gate=''; } _go(id); }
+  };
+  var _ca = closeAll;
+  closeAll = function(){ _ca(); if(G.pending){ G.pending=false; if(!G.ok){ var p=G.prev; G.ok=true; document.body.dataset.gate=''; _go(p||'accueil'); } } };
+  function gateControls(){
+    var c=document.getElementById('content'), out=[];
+    c.querySelectorAll('[data-enh]').forEach(function(b){
+      if(b.classList.contains('svf-card')){ out.push({card:b}); return; }
+      ctrlsOf(b).forEach(function(o){ out.push(o); });
+    });
+    return out;
+  }
+  function openGate(){
+    var opt=function(a,v){ return a.map(function(x){ return '<option value="'+x[0]+'"'+(x[0]===v?' selected':'')+'>'+x[1]+'</option>'; }).join(''); };
+    var list=gateControls(), h='<div class="md-h"><h3>Choisir les données à afficher</h3><button class="x" data-act="close-md">'+ico('x')+'</button></div><div class="md-b scroll">';
+    h+='<div class="gate-blk"><h4>Cadre et exercice</h4><div class="gate-g2"><div class="fld"><label>Cadre budgétaire</label><select id="gt-cad">'+opt(GCAD,G.cadre)+'</select></div><div class="fld"><label>Exercice</label><select id="gt-ex">'+opt(GEX,G.ex)+'</select></div></div></div>';
+    if(list.length){ h+='<div class="gate-blk"><h4>Affichage</h4><div class="gate-g2">'; list.forEach(function(o,i){ h+= o.card ? '<div style="grid-column:1/-1" data-gtc="'+i+'"></div>' : '<div class="fld"><label>'+o.l+'</label><div data-gtc="'+i+'"></div></div>'; }); h+='</div></div>'; }
+    h+='</div><div class="md-f"><button class="btn" data-act="close-md">Annuler</button><button class="btn pri" id="gt-ok">Afficher</button></div>';
+    showModal(h, list.some(function(o){return o.card})); G.pending=true;
+    list.forEach(function(o,i){ var slot=document.querySelector('#modal [data-gtc="'+i+'"]'); if(!slot) return; if(o.card){ var cl=o.card.cloneNode(true); cl.classList.remove('enh-off'); cl.style.cssText='border:0;padding:0;margin:0'; slot.appendChild(cl); } else slot.appendChild(o.c.cloneNode(true)); });
+    document.getElementById('gt-ok').addEventListener('click', function(){
+      G.cadre=document.getElementById('gt-cad').value; G.ex=document.getElementById('gt-ex').value; G.ok=true; G.pending=false; document.body.dataset.gate=''; _ca(); enhance();
+    });
+  }
+  function gateUi(){
+    var c=document.getElementById('content'); if(!c) return; document.body.dataset.gate = (GATED()&&!G.ok)?'wait':'';
+    if(!GATED()) return; var acts=c.querySelector('.ph .acts');
+    if(!G.ok){ if(!c.querySelector('.gate-ph')){ var p=document.createElement('div'); p.className='gate-ph'; p.innerHTML='<button class="btn pri" type="button">Choisir les données à afficher</button>'; p.firstChild.addEventListener('click', openGate); c.appendChild(p); } }
+    else if(acts && !acts.querySelector('.gate-f')){ var b=document.createElement('button'); b.type='button'; b.className='btn gate-f'; b.innerHTML=FUN+'Filtrer'; b.addEventListener('click', openGate); acts.insertBefore(b, acts.firstChild); }
+  }
   function enhanceCards(){
     var c=document.getElementById('content'), acts=c&&c.querySelector('.ph .acts'); if(!c||!acts) return;
     c.querySelectorAll('.card.svf-card').forEach(function(card){
-      if(card.dataset.enh) return; card.dataset.enh='1'; card.classList.add('enh-off');
+      if(card.dataset.enh) return; card.dataset.enh='1'; card.classList.add('enh-off'); if(GATED()) return;
       var b=document.createElement('button'); b.type='button'; b.className='btn'; b.innerHTML=FUN+'Filtrer'; acts.insertBefore(b, acts.firstChild);
       b.addEventListener('click', function(){
         showModal('<div class="md-h"><h3>Filtrer</h3><button class="x" data-act="close-md">'+ico('x')+'</button></div><div class="md-b scroll"><div id="ft-card"></div></div><div class="md-f"><button class="btn" data-act="close-md">Fermer</button></div>', true);

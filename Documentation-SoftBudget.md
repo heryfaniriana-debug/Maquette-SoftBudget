@@ -477,3 +477,5 @@ En mode Simple, un exercice sans donnée affiche : « Pas de collecte. Ajoutez d
 **Simple et Avancé** : en Simple, le PTBA se saisit directement (« Saisie du PTBA 2027 »). En Avancé, la saisie directe disparaît : le PTBA passe par la campagne, les propositions des responsables et partenaires, l'arbitrage puis la demande d'ANO du bailleur. « Compte administratif et RFI » n'apparaît qu'en Avancé.
 
 **Site** : au site « Consolidation », tout est en lecture seule ; il faut choisir un site de saisie pour modifier.
+
+**Entrée dans un écran (EP V2).** Avant d'afficher des données, chaque écran de travail ouvre la fenêtre **« Choisir les données à afficher »** : cadre budgétaire, exercice, puis les filtres propres à l'écran (période, périmètre, regroupement, devise, etc.). Tant que l'on n'a pas cliqué sur **Afficher**, aucune donnée n'apparaît ; **Annuler** ramène à l'écran précédent. Une fois les données affichées, le bouton **Filtrer** (à droite de l'en-tête) rouvre la même fenêtre. Le tableau de bord, Mes validations, les états personnalisés, Budget AI et Paramètres s'ouvrent directement.
