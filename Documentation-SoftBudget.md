@@ -562,3 +562,5 @@ En mode Simple, un exercice sans donnée affiche : « Pas de collecte. Ajoutez d
 **Budget approuvé : répartition par période intégrée et filtre par structure (EP V2).** Un budget approuvé est déjà réparti : l'écran « Budget par période » n'existe plus à part. Il devient l'onglet **« Répartition par période »** de « PTBA approuvé et versions », à côté de « Versions » et « Comparer deux versions » (clé de répartition par ligne, trimestres ou mois, ajustement manuel). Le menu « Budget approuvé » ne compte donc plus que deux écrans : PTBA approuvé et versions, Révision budgétaire.
 
 La fenêtre **Filtrer** de ces écrans propose aussi la **Structure budgétaire** (« Toutes les structures » ou l'une des structures créées dans Paramètres › Structure). La liste des versions n'affiche que celles issues de campagnes bâties sur la structure choisie.
+
+**Comparer deux versions : tuiles de synthèse (EP V2).** L'onglet « Comparer deux versions » affiche en haut les quatre chiffres clés : version de départ, version comparée, **écart total en montant et en pourcentage** (par exemple « +160 M · 1,9 % ») et nombre de lignes modifiées.
