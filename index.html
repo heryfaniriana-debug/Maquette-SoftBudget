@@ -28472,7 +28472,7 @@ function menu(){
       : [['synthese','Synthèse du contrôleur de gestion'],['cr','Compte de résultat budgétaire'],['alertes','Écarts et alertes'],['atterrissage','Atterrissage et prévisions'],['etats','États prévisionnels'],['pluri','Analyse pluriannuelle'],['rapports','Rapports et exports']]},
     {label:'Clôturer l’exercice',items:[['reports','Report des crédits'],['cloture','Clôture de l’exercice']]},
     {label:'Budget AI',items:[['ai-bud','Assistance budgétaire AI'],['ai-fin','Assistance financière AI'],['ai-fon','Assistance fonctionnelle AI']]},
-    {label:'Paramètres',items:[['modes','Profil et mode de gestion','Organisation'],['sites','Sites et autorisations','Organisation'],['plansconf','Configuration des plans','Gestion des plans'],...((DB&&DB.plans)||[]).filter(p=>p.used).sort((a,b)=>['cpt','bud','cat','geo','fin'].concat(['prod','inv']).indexOf(a.id)-['cpt','bud','cat','geo','fin'].concat(['prod','inv']).indexOf(b.id)).map(p=>['pl_'+p.id,p.saName,'Gestion des plans › Saisie des plans']),['structure','Structure budgétaire','Plans et référentiels'],['devises','Devises et cours','Plans et référentiels'],['liaisons','Liaisons SoftAppli','Intégration SoftAppli'],['coherence','Cohérence avec Soft Accounting','Intégration SoftAppli'],['circuits','Circuits de visa','Circuits et règles'],['trev','Types de révision','Circuits et règles'],['seuils','Seuils d’alerte et relances','Circuits et règles'],['utilisateurs','Utilisateurs et droits','Utilisateurs et accès'],...(adv()?[['ptacc','Comptes du portail et affectations','Utilisateurs et accès']]:[]),['audit','Historique des actions','Utilisateurs et accès']]}
+    {label:'Paramètres',items:[['modes','Profil et mode de gestion','Organisation'],['sites','Sites et autorisations','Organisation'],['plansconf','Configuration des plans','Gestion des plans'],...((DB&&DB.plans)||[]).filter(p=>p.used).sort((a,b)=>['cpt','bud','cat','geo','fin'].concat(['prod','inv']).indexOf(a.id)-['cpt','bud','cat','geo','fin'].concat(['prod','inv']).indexOf(b.id)).map(p=>['pl_'+p.id,p.saName,'Gestion des plans › Saisie des plans']),['structure','Plans de saisie du budget','Plans et référentiels'],['devises','Devises et cours','Plans et référentiels'],['liaisons','Liaisons SoftAppli','Intégration SoftAppli'],['coherence','Cohérence avec Soft Accounting','Intégration SoftAppli'],['circuits','Circuits de visa','Circuits et règles'],['trev','Types de révision','Circuits et règles'],['seuils','Seuils d’alerte et relances','Circuits et règles'],['utilisateurs','Utilisateurs et droits','Utilisateurs et accès'],...(adv()?[['ptacc','Comptes du portail et affectations','Utilisateurs et accès']]:[]),['audit','Historique des actions','Utilisateurs et accès']]}
   ].filter(Boolean);
   return G.map((g,i)=>({...g, id:'g'+(i+1), n:i+1}));
 }
@@ -29135,12 +29135,19 @@ V.cloture = () => {
 /* --- Paramètres --- */
 const COMPTES = {'6011':'606100','6131':'613200','6241':'606220','6411':'641100','6272':'622600','2313':'231300','2182':'218200','6281':'618500','2183':'218300','6561':'657100','6061':'606100','6132':'613200','6231':'623100','6251':'625100','6155':'615500','2154':'215400','6156':'615600','6333':'633300'};
 V.structure = () => {
-  const used = DB.plans.filter(p=>p.used&&!p.principal);
-  const val = (p,l) => p.id==='cpt'?l.cpt : p.id==='cat'?l.cat : p.id==='fin'?[...new Set(l.cells.map(c=>c.fin))].join(', ') : p.id==='geo'?[...new Set(l.cells.map(c=>geoOf({...c,line:l.code})))].join(', ') : p.id==='prod'?'<span class="muted">—</span>' : '<span class="muted">—</span>';
-  return page('structure','',`${isPub()?'Les activités du PTBA':'Les lignes budgétaires'}, construites à partir des <a href="#" data-go="plans">plans</a> utilisés : chaque ligne porte un code de chaque plan. C’est ce lien qui permet de rattacher automatiquement les engagements de Soft e-procurement et les réalisations de Soft Accounting à la bonne ligne.`,`<button class="btn" data-go="plans">Plans analytiques</button><button class="btn pri" data-toast="Ajout d’une ligne budgétaire (simulé)">Ajouter une ligne</button>`)+
-  `<div class="card tree"><table><thead><tr><th>Code</th><th>Libellé</th><th>Nature</th><th>Responsable</th>${used.map(p=>`<th>${p.lib.replace(/ \(.*\)$/,'')}</th>`).join('')}</tr></thead><tbody>
+  const ROLE={bud:isPub()?'Axe principal du PTBA (activités)':'Axe principal du budget (lignes)',cpt:'Compte d’imputation',fin:'Financement',cat:'Catégorie de dépense',geo:isPub()?'Zone d’intervention':'Centre de coûts',prod:'Famille de produits',inv:'Projet d’investissement'};
+  const plans=DB.plans.filter(p=>p.id!=='rci'), used=plans.filter(p=>p.used&&!p.principal);
+  plans.forEach(p=>{ if(p.req===undefined) p.req = p.principal||p.id==='cpt'||p.id==='fin'; if(p.nivS===undefined) p.nivS = p.lv.length-1; });
+  const val = (p,l) => p.id==='cpt'?l.cpt : p.id==='cat'?l.cat : p.id==='fin'?[...new Set(l.cells.map(c=>c.fin))].join(', ') : p.id==='geo'?[...new Set(l.cells.map(c=>geoOf({...c,line:l.code})))].join(', ') : '<span class="muted">—</span>';
+  const rows = plans.map(p=>{ const loc=!!p.principal; return `<tr><td><b>${p.saName}</b><div class="muted" style="font-size:12px">${p.lib.replace(/ \(.*\)$/,'')}</div></td><td>${ROLE[p.id]||'—'}</td>
+    <td>${loc?'<span class="muted" style="font-size:12.5px">Toujours</span>':`<label class="sw ${p.used?'on':''}" data-act="pl-use" data-id="${p.id}"><i></i>${p.used?'Oui':'Non'}</label>`}</td>
+    <td>${!p.used?'<span class="muted">—</span>':loc?'<span class="muted" style="font-size:12.5px">Obligatoire</span>':`<label class="sw ${p.req?'on':''}" data-ev="st-req" data-id="${p.id}"><i></i>${p.req?'Obligatoire':'Facultatif'}</label>`}</td>
+    <td>${!p.used?'<span class="muted">—</span>':`<select class="pin" data-ev="st-niv" data-id="${p.id}" ${loc?'disabled':''}>${p.lv.map((l,i)=>`<option value="${i}" ${i===p.nivS?'selected':''}>${i+1} — ${l.lib}</option>`).join('')}</select>`}</td></tr>`; }).join('');
+  return page('structure','','',`<button class="btn" data-go="plansconf">Configuration des plans</button>`)+
+  `<div class="card"><h2>Plans à renseigner lors de la saisie du budget</h2><div class="tw"><table><thead><tr><th>Plan</th><th>Rôle dans la saisie</th><th>Utilisé</th><th>Renseignement</th><th>Niveau à renseigner</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+  <div class="card"><h2>Aperçu : rattachement des lignes aux plans</h2><div class="tw"><table><thead><tr><th>Code</th><th>Libellé</th><th>Nature</th><th>Responsable</th>${used.map(p=>`<th>${p.saName}${p.req?' *':''}</th>`).join('')}</tr></thead><tbody>
   ${Object.keys(PROGS[DB.profil]).map(pg=>`<tr class="sub"><td>${pg}</td><td colspan="${3+used.length}">${PROGS[DB.profil][pg]}</td></tr>`+DB.lines.filter(l=>l.prog===pg).map(l=>`<tr><td class="code">&nbsp;&nbsp;${l.code}</td><td>${l.lib}</td><td>${l.nat}</td><td>${l.dir}</td>${used.map(p=>`<td class="${p.id==='cpt'?'code':''}" style="font-size:12.5px">${val(p,l)}</td>`).join('')}</tr>`).join('')).join('')}
-  </tbody></table></div>`;
+  </tbody></table></div></div>`;
 };
 V.liaisons = () => {
   const rej = isPub() ? [['SA','ECR-2026-1188','Écriture de charge sans ligne budgétaire (compte 628100)','Corriger l’imputation dans Soft Accounting'],['DOCS','FAC-2026-0412','Facture sans bon de commande rattaché','Rattacher la pièce dans SoftDocs'],['EP','DAO-2026-0019','Dossier imputé sur une ligne clôturée en 2025','Modifier l’imputation dans Soft e-procurement']]
@@ -30440,7 +30447,7 @@ V.pluri = () => {
 };
 
 /* ============ Modes d’alimentation : saisie manuelle, import Excel, synchronisation ============ */
-const ENTRY = {saisie:'budget', phasage:'phasage', propositions:'prop', arbitrage:'arb', engagements:'eng', engagementsE:'eng', liquidations:'liq', realisations:'real', mandats:'man', paiements:'pay', recettes:'rec', virements:'vir', structure:'struct'};
+const ENTRY = {saisie:'budget', phasage:'phasage', propositions:'prop', arbitrage:'arb', engagements:'eng', engagementsE:'eng', liquidations:'liq', realisations:'real', mandats:'man', paiements:'pay', recettes:'rec', virements:'vir'};
 const C_LINE = () => ['Code ligne',1,'Code d’une ligne de la structure budgétaire.',DB.lines[0].code,'line'];
 const C_SITE = () => ['Site',0,'Code d’un site de la liste des sites (01 à 04). Vide = site de saisie en cours.','02','site'];
 const C_FIN  = () => [isPub()?'Financier':'Source de financement',0,`Une valeur parmi : ${isPub()?'IDA (crédit) ; IDAD (don IDA) ; BAD ; RPI (contrepartie)':'FP (fonds propres) ; EMP (emprunt)'}. Vide = source principale de la ligne.`,isPub()?'IDA':'FP','fin'];
@@ -31653,6 +31660,8 @@ function simplePrune(root){ if(!root) return; const ids=new Set(menu().flatMap(g
   function cvSeed(){ var W=[.4,.3,.2,.1]; CONV.forEach(function(c){ if(c.fin==='RPI') return; var ks=cvPostes('fincat',c.id), k=c.fin==='BAD'?.9:1, o={}, acc=0; ks.forEach(function(x,j){ var a=j<ks.length-1?Math.round(c.mt*k*(W[j]||0)/1e6)*1e6:Math.round(c.mt*k/1e6)*1e6-acc; if(j<ks.length-1) acc+=a; o[x.code]=Math.max(0,a); }); c.v.fincat=o; }); var ps=cvPostes('bud'), r=[.5,.3,.2,0,0,0,0,0]; CONV.forEach(function(c,i){ if(c.fin==='RPI') return; var k=c.fin==='BAD'?.9:1, o={}, acc=0; ps.forEach(function(x,j){ var a=j<ps.length-1?Math.round(c.mt*k*(r[j]||0)/1e6)*1e6:Math.round(c.mt*k/1e6)*1e6-acc; if(j<ps.length-1) acc+=a; o[x.code]=Math.max(0,a); }); c.v.bud=o; }); }
   function cvSum(c,pid){ var o=(c.v[pid]||{}); return Object.keys(o).reduce(function(a,k){ return a+(o[k]||0); },0); }
   var CVD = null;
+  document.addEventListener('click', function(e){ var b=e.target.closest('[data-ev="st-req"]'); if(!b) return; var p=DB.plans.find(function(x){ return x.id===b.dataset.id; }); p.req=!p.req; render(); });
+  document.addEventListener('change', function(e){ var t=e.target; if(t.dataset&&t.dataset.ev==='st-niv'){ DB.plans.find(function(x){ return x.id===t.dataset.id; }).nivS=+t.value; toast('Niveau à renseigner enregistré.'); } });
   function cvRep(c){ return cvPlans().reduce(function(a,p){ return Math.max(a,cvSum(c,p.id)); },0); }
   var go0=window.go; window.go=function(id){ if(id==='plans') id='pl_'+(S.planOpen||'bud'); return go0.apply(this,arguments.length?[id].concat([].slice.call(arguments,1)):arguments); };
   document.addEventListener('change', function(e){ var t=e.target;
