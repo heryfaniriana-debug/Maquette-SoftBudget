@@ -30704,7 +30704,7 @@ function buildPlans(){
     plans = [
       {id:'bud', lib:'Plan analytique (composantes, sous-composantes, activités)', niv:['Composante','Sous-composante','Activité'], used:true, principal:true, master:'SB', sync:true, ex:'C3-3.2.2', postes: Object.entries(PROGS.pub).map(([k,v])=>P_(k,v.replace(/^Composante \d — /,''),'Composante')).concat(Object.entries(SUB_LIB).map(([k,v])=>P_(k,v.replace(/^\d\.\d /,''),'Sous-composante','C'+k[0]))).concat(L.map(l=>P_(l.code,l.lib,'Activité',l.sub)))},
       {id:'cpt', lib:'Plan comptable', niv:['Classe','Compte'], used:true, master:'SA', sync:true, ex:'628100', postes:cptP},
-      {id:'fin', lib:'Plan de financement', niv:['Bailleur'], used:true, master:'SA', sync:true, ex:'UE', postes:['IDA','IDAD','BAD','RPI'].map(k=>P_(k,FIN_LIB[k],'Bailleur'))},
+      {id:'fin', lib:'Plan de financement', niv:['Convention','Catégorie'], used:true, master:'SA', sync:true, ex:'UE', postes:['IDA','IDAD','BAD','RPI'].map(k=>P_(k,FIN_LIB[k],'Convention')).concat(CATS.map(c=>P_(c.fin+'-'+c.code,'Cat. '+c.code+' — '+c.lib,'Catégorie',c.fin)))},
       {id:'cat', lib:'Catégories de dépenses (accords de financement)', niv:['Catégorie'], used:true, master:'SA', sync:true, ex:'CAT7', postes:uniq(L.map(l=>l.cat)).map((c,i)=>P_('CAT'+(i+1),c,'Catégorie'))},
       {id:'geo', lib:'Zones d’intervention (plan géographique)', niv:['Région'], used:true, master:'SA', sync:true, ex:'R05', postes:sites},
       {id:'rci', lib:'Composantes du cadre de résultats (RCI)', niv:['Résultat','Indicateur'], used:false, master:'SA', sync:false, ex:'R1', postes:[P_('R1','Accès durable à l’eau potable','Résultat'),P_('R2','Capacités locales renforcées','Résultat')]}
@@ -30748,7 +30748,7 @@ function buildPlans(){
       bud:{code:'P1',abr:'ACTI',sa:'Activité',lv:[['Composante','Alphanumérique',2,'Aucun'],['Sous-composante','Alphanumérique',3,'Aucun'],['Activité','Alphanumérique',8,'Aucun']]},
       cat:{code:'P2',abr:'BUDG',sa:'Budget',lv:[['Catégorie','Alphanumérique',4,'CATEGORIE']]},
       geo:{code:'P3',abr:'GEO',sa:'Géo',lv:[['Région','Alphanumérique',3,'Aucun']]},
-      fin:{code:'P4',abr:'FIN',sa:'Financier',lv:[['Bailleur','Alphabétique',4,'CONVENTION']]},
+      fin:{code:'P4',abr:'FIN',sa:'Financier',lv:[['Convention','Alphabétique',4,'CONVENTION'],['Catégorie','Alphanumérique',8,'CATEGORIE']]},
       rci:{code:'P5',abr:'RCI',sa:'Plan 5',lv:[['Résultat','Alphanumérique',2,'Aucun'],['Indicateur','Alphanumérique',4,'Aucun']]} }
     : {
       cpt:{code:'PC',abr:'CPT',sa:'Plan comptable',lv:[['Classe','Numérique',1,'Aucun'],['Compte','Numérique',6,'Aucun']]},
@@ -30759,6 +30759,7 @@ function buildPlans(){
       inv:{code:'P6',abr:'INV',sa:'Plan 6',lv:[['Projet','Alphanumérique',6,'Aucun']]} };
   plans.forEach(p=>{ const c=CONF[p.id]; p.code=c.code; p.abr=c.abr; p.saName=c.sa; p.lv=c.lv.map(x=>({lib:x[0],fmt:x[1],nb:x[2],type:x[3]}));
     p.postes.forEach(y=>{ const last = p.niv.indexOf(y.niv)===p.niv.length-1; y.racine = p.id==='cpt' ? (y.niv==='Classe'?y.code:y.code[0]) : (p.id==='prod'?'7':y.code.startsWith('C')&&p.id==='bud'&&(L.find(l=>l.code===y.code)||{}).nat==='Investissement'?'2':'2, 6'); y.imput=last; y.budg=last&&p.id!=='cpt'||p.id==='cpt'&&last; y.qte=false; y.ventil=last&&p.principal; y.ctrl=last&&p.principal?'Bloquant':'Aucun'; y.actif=true; }); });
+  plans.find(p=>p.id==='fin').postes.forEach(y=>{ y.imput=true; y.budg=true; });
   sa.forEach(x=>{ const p=plans.find(q=>q.id===x.id); x.postes.forEach(y=>{ const ref=p.postes.find(z=>z.code===y.code); Object.assign(y, ref?{racine:ref.racine,imput:ref.imput,budg:ref.budg,qte:false,ventil:ref.ventil,ctrl:ref.ctrl,actif:true}:{racine:'6',imput:true,budg:true,qte:false,ventil:false,ctrl:'Aucun',actif:true}); }); });
   DB.plans = plans; DB.saPlans = sa; DB.cohIgn = {};
 }
@@ -31557,32 +31558,36 @@ function simplePrune(root){ if(!root) return; const ids=new Set(menu().flatMap(g
   /* ----- Financement du projet › Conventions de financement : montant de chaque convention et sa répartition par composante ou par un autre plan ----- */
   FIN_LIB.AUT='Dotation de l’entité (État, ressources propres)';
   var CONV = [
-    {id:'CV1', lib:'Crédit 7012-MG', fin:'IDA', mt:21000000000, sig:'15/03/2022', clo:'30/06/2029', v:{}},
-    {id:'CV2', lib:'Don D901-MG', fin:'IDAD', mt:5000000000, sig:'15/03/2022', clo:'30/06/2029', v:{}},
-    {id:'CV3', lib:'Prêt FAD 2100150', fin:'BAD', mt:11100000000, sig:'20/09/2022', clo:'30/06/2029', v:{}},
-    {id:'CV4', lib:'Contrepartie de l’État', fin:'RPI', mt:4500000000, sig:'—', clo:'31/12/2029', v:{}}
-  ], CVSEL='CV1', CVPL='bud', CVN=4;
-  function cvPlans(){ return DB.plans.filter(function(p){ return p.used && p.id!=='cpt' && p.id!=='fin'; }); }
-  function cvPostes(pid){ var p=DB.plans.find(function(x){ return x.id===pid; }); return p?p.postes.filter(function(x){ return !x.parent && x.actif!==false; }):[]; }
-  function cvSeed(){ var ps=cvPostes('bud'), r=[.5,.3,.2,0,0,0,0,0]; CONV.forEach(function(c,i){ if(c.fin==='RPI') return; var k=c.fin==='BAD'?.9:1, o={}, acc=0; ps.forEach(function(x,j){ var a=j<ps.length-1?Math.round(c.mt*k*(r[j]||0)/1e6)*1e6:Math.round(c.mt*k/1e6)*1e6-acc; if(j<ps.length-1) acc+=a; o[x.code]=Math.max(0,a); }); c.v.bud=o; }); }
+    {id:'IDA', lib:'Crédit 7012-MG', fin:'IDA', mt:21000000000, sig:'15/03/2022', clo:'30/06/2029', v:{}},
+    {id:'IDAD', lib:'Don D901-MG', fin:'IDAD', mt:5000000000, sig:'15/03/2022', clo:'30/06/2029', v:{}},
+    {id:'BAD', lib:'Prêt FAD 2100150', fin:'BAD', mt:11100000000, sig:'20/09/2022', clo:'30/06/2029', v:{}},
+    {id:'RPI', lib:'Contrepartie de l’État', fin:'RPI', mt:4500000000, sig:'—', clo:'31/12/2029', v:{}}
+  ], CVSEL='IDA', CVPL='fincat', CVN=4;
+  function cvPlans(){ return [{id:'fincat', lib:'Catégories de la convention'}].concat(DB.plans.filter(function(p){ return p.used && p.id!=='cpt' && p.id!=='fin' && p.id!=='cat'; })); }
+  function cvPlanLib(p){ return p.id==='bud'?'Composantes':p.id==='fincat'?p.lib:p.lib.replace(/ \(.*\)$/,''); }
+  function cvPostes(pid,cid){ if(pid==='fincat'){ var f=DB.plans.find(function(x){ return x.id==='fin'; }); return f?f.postes.filter(function(x){ return x.parent===cid; }):[]; } var p=DB.plans.find(function(x){ return x.id===pid; }); return p?p.postes.filter(function(x){ return !x.parent && x.actif!==false; }):[]; }
+  function cvSeed(){ CATS.forEach(function(k){ var c=CONV.find(function(x){ return x.id===k.fin; }); if(c){ (c.v.fincat=c.v.fincat||{})[k.fin+'-'+k.code]=k.alloc; } }); var ps=cvPostes('bud'), r=[.5,.3,.2,0,0,0,0,0]; CONV.forEach(function(c,i){ if(c.fin==='RPI') return; var k=c.fin==='BAD'?.9:1, o={}, acc=0; ps.forEach(function(x,j){ var a=j<ps.length-1?Math.round(c.mt*k*(r[j]||0)/1e6)*1e6:Math.round(c.mt*k/1e6)*1e6-acc; if(j<ps.length-1) acc+=a; o[x.code]=Math.max(0,a); }); c.v.bud=o; }); }
   function cvSum(c,pid){ var o=(c.v[pid]||{}); return Object.keys(o).reduce(function(a,k){ return a+(o[k]||0); },0); }
   var CVD = null;
+  function cvRep(c){ return cvPlans().reduce(function(a,p){ return Math.max(a,cvSum(c,p.id)); },0); }
+  function cvList(){ var p=DB.plans.find(function(x){ return x.id==='fin'; }); if(!p) return CONV; return p.postes.filter(function(x){ return !x.parent; }).map(function(po){ var c=CONV.find(function(x){ return x.id===po.code; }); if(!c){ c={id:po.code, lib:po.lib, fin:po.code, mt:0, sig:'—', clo:'—', v:{}, revs:[]}; CONV.push(c); } c.lib=po.lib; return c; }); }
   V.conventions = function(){
-    var plans=cvPlans(); if(!plans.find(function(p){ return p.id===CVPL; })) CVPL=plans[0].id;
-    var totM=CONV.reduce(function(a,x){ return a+x.mt; },0), totR=CONV.reduce(function(a,x){ return a+cvSum(x,'bud'); },0);
-    var rows=CONV.map(function(x){ var r=cvSum(x,'bud'), rest=x.mt-r, al=cvAlert(x); return '<tr><td><b>'+x.lib+'</b> <span class="muted" style="font-size:12px">V'+(x.revs.length)+(x.revs.length>1?' · '+x.revs[x.revs.length-1].motif.toLowerCase():'')+'</span><div class="muted" style="font-size:12px">'+FIN_LIB[x.fin]+'</div>'+(al?'<div style="font-size:12px;color:var(--ko)">'+al+'</div>':'')+'</td><td>'+x.sig+'</td><td>'+x.clo+'</td><td class="n">'+mga(x.mt)+'</td><td class="n">'+mga(r)+'</td><td class="n" style="color:'+(rest===0?'var(--ok)':'var(--ko)')+'">'+mga(rest)+'</td><td style="text-align:right;white-space:nowrap"><button class="btn sm" data-ev="cv-rev" data-id="'+x.id+'">Réviser</button> <button class="btn sm" data-ev="cv-open" data-id="'+x.id+'">Répartir</button></td></tr>'; }).join('');
-    return page('conventions','Conventions et dotations','','<button class="btn pri" data-ev="cv-new">+ Nouvelle convention ou dotation</button>')
-      +'<div class="card"><div class="tw"><table><thead><tr><th>Convention ou dotation</th><th>Signature</th><th>Clôture</th><th class="n">Montant (MGA)</th><th class="n">Réparti par composante</th><th class="n">Reste à répartir</th><th></th></tr></thead><tbody>'+rows+'<tr class="tot"><td colspan="3">Total</td><td class="n">'+mga(totM)+'</td><td class="n">'+mga(totR)+'</td><td class="n">'+mga(totM-totR)+'</td><td></td></tr></tbody></table></div></div>';
+    var list=cvList(), totM=list.reduce(function(a,x){ return a+x.mt; },0), totR=list.reduce(function(a,x){ return a+cvRep(x); },0);
+    var rows=list.map(function(x){ var r=cvRep(x), rest=x.mt-r, al=x.mt?cvAlert(x):'', has=x.mt>0;
+      return '<tr><td><b>'+x.lib+'</b>'+(x.revs.length>1?' <span class="muted" style="font-size:12px">V'+x.revs.length+' · '+x.revs[x.revs.length-1].motif.toLowerCase()+'</span>':'')+(al?'<div style="font-size:12px;color:var(--ko)">'+al+'</div>':'')+'</td><td>'+x.sig+'</td><td>'+x.clo+'</td><td class="n">'+(has?mga(x.mt):'—')+'</td><td class="n">'+(has?mga(r):'—')+'</td><td class="n" style="color:'+(rest===0?'var(--ok)':'var(--ko)')+'">'+(has?mga(rest):'—')+'</td><td style="text-align:right;white-space:nowrap">'+(has?'<button class="btn sm" data-ev="cv-rev" data-id="'+x.id+'">Réviser</button> <button class="btn sm" data-ev="cv-open" data-id="'+x.id+'">Répartir</button>':'<button class="btn sm pri" data-ev="cv-open" data-id="'+x.id+'">Saisir le montant</button>')+'</td></tr>'; }).join('');
+    return page('conventions','Conventions et dotations','','<button class="btn" data-ev="cv-plan-add">Ajouter dans le plan de financement</button>')
+      +'<div class="card"><div class="tw"><table><thead><tr><th>Convention ou dotation</th><th>Signature</th><th>Clôture</th><th class="n">Montant (MGA)</th><th class="n">Réparti</th><th class="n">Reste à répartir</th><th></th></tr></thead><tbody>'+rows+'<tr class="tot"><td colspan="3">Total</td><td class="n">'+mga(totM)+'</td><td class="n">'+mga(totR)+'</td><td class="n">'+mga(totM-totR)+'</td><td></td></tr></tbody></table></div></div>';
   };
-  function cvOpen(id){ var c=CONV.find(function(x){ return x.id===id; }); if(!c) return; CVD={id:id, plan:CVPL, mt:c.mt, v:JSON.parse(JSON.stringify(c.v))}; cvModal(); }
+  function cvOpen(id){ var c=cvList().find(function(x){ return x.id===id; }); if(!c) return; CVD={id:id, plan:CVPL, mt:c.mt, sig:c.sig, clo:c.clo, v:JSON.parse(JSON.stringify(c.v))}; cvModal(); }
   function cvModal(){
-    var c=CONV.find(function(x){ return x.id===CVD.id; }), plans=cvPlans(), ps=cvPostes(CVD.plan), vals=CVD.v[CVD.plan]||{}, sum=Object.keys(vals).reduce(function(a,k){ return a+(vals[k]||0); },0), rest=CVD.mt-sum;
-    var plSel='<select data-ev="cvm-plan">'+plans.map(function(p){ return '<option value="'+p.id+'"'+(p.id===CVD.plan?' selected':'')+'>'+(p.id==='bud'?'Composantes':p.lib.replace(/ \(.*\)$/,''))+'</option>'; }).join('')+'</select>';
+    var c=CONV.find(function(x){ return x.id===CVD.id; }), plans=cvPlans(), ps=cvPostes(CVD.plan,CVD.id), vals=CVD.v[CVD.plan]||{}, sum=Object.keys(vals).reduce(function(a,k){ return a+(vals[k]||0); },0), rest=CVD.mt-sum;
+    var plSel='<select data-ev="cvm-plan">'+plans.map(function(p){ return '<option value="'+p.id+'"'+(p.id===CVD.plan?' selected':'')+'>'+cvPlanLib(p)+'</option>'; }).join('')+'</select>';
     var lines=ps.map(function(x){ var a=vals[x.code]||0; return '<tr><td><span class="code">'+x.code+'</span> '+x.lib+'</td><td class="n"><input class="f-in" data-ev="cvm-val" data-code="'+x.code+'" value="'+(a?fmt(a):'')+'" placeholder="0" style="text-align:right;width:170px"></td><td class="n">'+(CVD.mt?(a/CVD.mt*100).toFixed(1).replace('.',','):'0')+' %</td></tr>'; }).join('');
-    showModal('<div class="md-h"><h3>Répartition — '+c.lib+'</h3><button class="x" data-act="close-md">'+ico('x')+'</button></div><div class="md-b scroll"><div class="gate-g2" style="margin-bottom:12px"><div class="fld"><label>Répartir par</label>'+plSel+'</div><div class="fld"><label>Montant (MGA)</label><input data-ev="cvm-mt" value="'+fmt(CVD.mt)+'" style="text-align:right"></div></div>'
+    showModal('<div class="md-h"><h3>'+(c.mt?'Répartition':'Montant et répartition')+' — '+c.lib+'</h3><button class="x" data-act="close-md">'+ico('x')+'</button></div><div class="md-b scroll"><div class="gate-g2" style="margin-bottom:12px"><div class="fld"><label>Montant (MGA)</label><input data-ev="cvm-mt" value="'+(CVD.mt?fmt(CVD.mt):'')+'" placeholder="0" style="text-align:right"></div><div class="fld"><label>Répartir par</label>'+plSel+'</div>'
+      +(c.revs.length?'':'<div class="fld"><label>Date de signature</label><input data-ev="cvm-sig" value="'+(CVD.sig==='—'?'':CVD.sig)+'" placeholder="jj/mm/aaaa"></div><div class="fld"><label>Date de clôture</label><input data-ev="cvm-clo" value="'+(CVD.clo==='—'?'':CVD.clo)+'" placeholder="jj/mm/aaaa"></div>')+'</div>'
       +'<div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button class="btn sm" data-ev="cvm-eq">Répartir également</button></div>'
-      +'<div class="tw"><table><thead><tr><th>Poste du plan</th><th class="n">Montant (MGA)</th><th class="n">%</th></tr></thead><tbody>'+lines+'<tr class="tot"><td>Total réparti</td><td class="n">'+mga(sum)+'</td><td class="n">'+(CVD.mt?(sum/CVD.mt*100).toFixed(1).replace('.',','):'0')+' %</td></tr><tr class="sub"><td>Reste à répartir</td><td class="n" style="color:'+(rest===0?'var(--ok)':'var(--ko)')+'">'+mga(rest)+'</td><td></td></tr></tbody></table></div></div>'
-      +'<div class="md-f" style="justify-content:space-between"><button class="btn" data-ev="cvm-del">Supprimer</button><span style="display:flex;gap:8px"><button class="btn" data-act="close-md">Annuler</button><button class="btn pri" data-ev="cvm-save">Enregistrer</button></span></div>', true);
+      +'<div class="tw"><table><thead><tr><th>Poste du plan</th><th class="n">Montant (MGA)</th><th class="n">%</th></tr></thead><tbody>'+(lines||'<tr><td colspan="3" class="muted">Aucun poste dans ce plan pour cette convention.</td></tr>')+'<tr class="tot"><td>Total réparti</td><td class="n">'+mga(sum)+'</td><td class="n">'+(CVD.mt?(sum/CVD.mt*100).toFixed(1).replace('.',','):'0')+' %</td></tr><tr class="sub"><td>Reste à répartir</td><td class="n" style="color:'+(rest===0?'var(--ok)':'var(--ko)')+'">'+mga(rest)+'</td><td></td></tr></tbody></table></div></div>'
+      +'<div class="md-f"><button class="btn" data-act="close-md">Annuler</button><button class="btn pri" data-ev="cvm-save">Enregistrer</button></div>', true);
   }
   function cvDec(c){ return CATS.filter(function(k){ return k.fin===c.fin; }).reduce(function(a,k){ return a+k.ant+paidBy(k.fin,k.match); },0); }
   function cvAlert(c){ var d=cvDec(c); if(c.mt<d) return 'Montant inférieur au décaissé'; var p27=CATS.filter(function(k){ return k.fin===c.fin; }).reduce(function(a,k){ return a+cat27(k); },0); return (c.fin!=='RPI'&&p27>c.mt-d)?'PTBA 2027 supérieur au solde de la convention':''; }
@@ -31617,14 +31622,17 @@ function simplePrune(root){ if(!root) return; const ids=new Set(menu().flatMap(g
     if(ev==='cv-open'){ cvOpen(b.dataset.id); }
     else if(ev==='cv-new'){ cvNew(); }
     else if(ev==='cv-add'){ var lib=document.getElementById('cn-lib').value.trim(), mt=cvDig(document.getElementById('cn-mt').value); if(!lib||!mt){ document.getElementById('cn-err').textContent='Renseignez l’intitulé et le montant.'; return; } CVN++; var sg=document.getElementById('cn-sig').value||'20/12/2026'; CONV.push({id:'CV'+CVN, lib:lib, fin:document.getElementById('cn-fin').value, mt:mt, sig:sg, clo:document.getElementById('cn-clo').value||'—', v:{}, revs:[{n:0,date:sg,motif:'Convention initiale',ref:'',avant:null,mt:mt}]}); closeAll(); render(); cvOpen('CV'+CVN); }
-    else if(ev==='cvm-eq'){ var ps=cvPostes(CVD.plan); if(!ps.length) return; var o={}, part=Math.floor(CVD.mt/ps.length/1e6)*1e6, acc=0; ps.forEach(function(x,j){ o[x.code]=j<ps.length-1?part:CVD.mt-acc; acc+=part; }); CVD.v[CVD.plan]=o; cvModal(); }
-    else if(ev==='cvm-save'){ var c=CONV.find(function(x){ return x.id===CVD.id; }); c.mt=CVD.mt; c.v=CVD.v; CVPL=CVD.plan; CVD=null; closeAll(); render(); }
+    else if(ev==='cvm-eq'){ var ps=cvPostes(CVD.plan,CVD.id); if(!ps.length) return; var o={}, part=Math.floor(CVD.mt/ps.length/1e6)*1e6, acc=0; ps.forEach(function(x,j){ o[x.code]=j<ps.length-1?part:CVD.mt-acc; acc+=part; }); CVD.v[CVD.plan]=o; cvModal(); }
+    else if(ev==='cvm-save'){ var c=CONV.find(function(x){ return x.id===CVD.id; }); if(!c.revs.length&&CVD.mt>0){ c.sig=CVD.sig||'—'; c.clo=CVD.clo||'—'; c.revs=[{n:0,date:c.sig==='—'?'20/12/2026':c.sig,motif:'Convention initiale',ref:'',avant:null,mt:CVD.mt}]; } c.mt=CVD.mt; c.v=CVD.v; if(c.revs.length) c.revs[c.revs.length-1].v=JSON.parse(JSON.stringify(c.v)); CVPL=CVD.plan; CVD=null; closeAll(); render(); }
+    else if(ev==='cv-plan-add'){ S.planOpen='fin'; S.psSel=null; S.psDraft=null; go('plans'); }
     else if(ev==='cvm-del'){ CONV=CONV.filter(function(x){ return x.id!==CVD.id; }); CVD=null; closeAll(); render(); }
   });
   document.addEventListener('change', function(e){
     var t=e.target, ev=t.dataset&&t.dataset.ev; if(!ev||!CVD) return;
     if(ev==='cvm-plan'){ CVD.plan=t.value; cvModal(); }
     else if(ev==='cvm-mt'){ CVD.mt=cvDig(t.value); cvModal(); }
+    else if(ev==='cvm-sig'){ CVD.sig=t.value.trim()||'—'; }
+    else if(ev==='cvm-clo'){ CVD.clo=t.value.trim()||'—'; }
     else if(ev==='cvm-val'){ (CVD.v[CVD.plan]=CVD.v[CVD.plan]||{})[t.dataset.code]=cvDig(t.value); cvModal(); }
   });
   CONV.forEach(function(c){ c.revs=[{n:0,date:c.sig,motif:'Convention initiale',ref:'',avant:null,mt:c.mt}]; });
