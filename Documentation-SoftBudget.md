@@ -498,3 +498,5 @@ En mode Simple, un exercice sans donnée affiche : « Pas de collecte. Ajoutez d
 
 
 **Structure (EP V2).** Paramètres › Gestion des plans › « Structure » permet de créer plusieurs structures budgétaires, chacune avec son nom (par exemple « Structure standard », « Structure investissement »). La liste affiche pour chaque structure les plans à renseigner (* = obligatoire) avec les boutons Modifier, Dupliquer et Supprimer ; « Nouvelle structure » ouvre un écran de saisie séparé. Dans la structure, on définit pour chaque plan : s'il est utilisé, obligatoire ou facultatif, et le niveau à renseigner lors de la saisie du budget. Le plan principal est toujours utilisé et obligatoire. Le nom est obligatoire et unique ; on ne peut pas supprimer la dernière structure.
+
+**Structure budgétaire d'une campagne (EP V2).** À l'étape 1 de « Nouvelle campagne », le champ « Cadre budgétaire » est remplacé par **« Structure budgétaire »** : on choisit l'une des structures créées dans Paramètres › Gestion des plans › Structure. La structure retenue est rappelée dans la fiche de la campagne (onglet Instructions).
