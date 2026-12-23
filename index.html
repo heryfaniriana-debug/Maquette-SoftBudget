@@ -28421,6 +28421,7 @@ const S = {screen:'accueil', open:'g1'};
 const MODE = {pub:'Avancé', ent:'Simple'}, LIC = {pub:'Avancée', ent:'Avancée'};
 const MODE_TXT = {'Simple':'Préparation directe : vous saisissez le budget ligne par ligne et le validez en une étape, sans campagne ni collecte.', 'Avancé':'Parcours structuré : campagne budgétaire, collecte auprès des directions'+' et des partenaires, arbitrage, puis validation.'};
 const adv = () => MODE[DB.profil]==='Avancé';
+let SAP='5';
 const SAISIE = {pub:{st:'Brouillon',v:{}}, ent:{st:'Brouillon',v:{}}};
 function menu(){
   const pub=isPub(), A=adv();
@@ -30028,7 +30029,7 @@ const saisieTot = () => DB.lines.reduce((a,l)=>a+saisieVal(l),0);
 V.saisie = () => {
   const ss=SAISIE[DB.profil], ro=ss.st==='Validé', t26=TOT().vote, t27=saisieTot();
   return page('saisie','Saisie du budget 2027','Mode Simple : saisissez directement le montant de chaque ligne, puis validez. Pas de campagne ni de collecte préalable. Le budget validé devient la version 1 de 2027.',
-    ro?`<button class="btn" data-act="sa-reopen">Rouvrir la saisie</button>`:`<button class="btn" data-act="sa-copy">Recopier le budget 2026</button><button class="btn" data-act="sa-pct">Appliquer + 5 %</button><button class="btn pri" data-act="sa-val">${ico('check')}Valider le budget 2027</button>`)+
+    ro?`<button class="btn" data-act="sa-reopen">Rouvrir la saisie</button>`:`<button class="btn" data-act="sa-copy">Recopier le budget 2026</button><label class="muted" style="font-size:12px;align-self:center">Variation (%)</label><input id="sa-p" class="f-in" value="${SAP}" style="width:84px;text-align:right"><button class="btn" data-act="sa-pct">Appliquer</button><button class="btn pri" data-act="sa-val">${ico('check')}Valider le budget 2027</button>`)+
   `<div class="callout ${ro?'ok':'info'}">${ico(ro?'check':'edit')}<div>${ro?'<b>Budget 2027 validé le 20/12/2026.</b> Il est verrouillé ; toute modification passera par une révision.':'Vous travaillez en <b>mode Simple</b>. Pour un parcours avec campagne, propositions des directions et des partenaires, et arbitrage, passez en mode Avancé dans <a href="#" data-go="modes">Paramètres › Profil et mode de gestion</a>.'}</div></div>
   <div class="kpis"><div class="kpi"><div class="l">Budget 2026</div><div class="v">${mio(t26)}</div></div><div class="kpi"><div class="l">Réalisé 2026 à date</div><div class="v">${mio(TOT().liq)}</div></div><div class="kpi"><div class="l">Budget 2027 saisi</div><div class="v">${mio(t27)}</div><div class="s">${t27>=t26?'+':''}${pct(t27-t26,t26)} % par rapport à 2026</div></div><div class="kpi"><div class="l">Statut</div><div style="margin-top:8px">${stB(ro?'Approuvé':'En cours de saisie')}</div></div></div>
   ${ro?'':fxBudBar()}<div class="card"><div class="tw"><table><thead><tr><th>Ligne budgétaire</th><th>${isPub()?'Composante':'Direction'}</th><th class="n">Budget 2026</th><th class="n">Réalisé 2026</th><th class="n">Budget 2027${FX.bdev[DB.profil]!=='MGA'&&!ro?' (en '+FX.bdev[DB.profil]+')':''}</th><th class="n">Variation</th><th>Répartition dans l’année</th><th style="min-width:200px">Commentaire</th></tr></thead><tbody>
@@ -31004,7 +31005,7 @@ document.addEventListener('click', e=>{
     case 'mode-set': { const pp=el.dataset.p, m=el.dataset.m; if(m==='Avancé'&&LIC[pp]!=='Avancée'){ toast('Le mode Avancé n’est pas inclus dans votre licence.'); break; } MODE[pp]=m; syncChrome(); go(menu().some(g=>g.items.some(i=>i[0]===S.screen))?S.screen:'accueil'); toast(`${pp==='pub'?'Entité publique':'Entreprise'} : mode ${m}. Le menu « Préparer le budget » s’adapte.`); break; }
     case 'lic-sim': { const pp=el.dataset.p; LIC[pp]=LIC[pp]==='Avancée'?'Standard':'Avancée'; if(LIC[pp]==='Standard') MODE[pp]='Simple'; syncChrome(); renderNav(); render(); break; }
     case 'sa-copy': DB.lines.forEach(l=>SAISIE[DB.profil].v[siteKey(l.code)]=l.vote); render(); break;
-    case 'sa-pct': DB.lines.forEach(l=>SAISIE[DB.profil].v[siteKey(l.code)]=Math.round(saisieVal(l)*1.05/1e5)*1e5); render(); break;
+    case 'sa-pct': { const raw=($('#sa-p')||{value:'0'}).value.replace(',','.').replace(/\s/g,''), p=parseFloat(raw); SAP=isNaN(p)?'0':String(raw); const k=1+(isNaN(p)?0:p)/100; DB.lines.forEach(l=>SAISIE[DB.profil].v[siteKey(l.code)]=Math.round(l.vote*k/1e5)*1e5); render(); break; }
     case 'sa-val': SAISIE[DB.profil].st='Validé'; toast('Budget 2027 validé et verrouillé.'); renderNav(); render(); break;
     case 'sa-reopen': SAISIE[DB.profil].st='Brouillon'; renderNav(); render(); break;
     case 'ptab-pt': S.propTab='pt'; render(); break;
