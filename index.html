@@ -28403,7 +28403,9 @@ const allowedSites = u => saisieSites().filter(c=>levelOf(u,c)!=='Aucun');
 function selectableSites(u){ const al=allowedSites(u); return siteList().filter(x=> x.type==='saisie' ? al.includes(x.code) : x.members.some(m=>al.includes(m)) ); }
 function visibleSites(){ const al=allowedSites(DB.me), x=siteObj(S.site||'00'); if(!x) return al; return x.type==='saisie' ? [x.code].filter(c=>al.includes(c)) : x.members.filter(m=>al.includes(m)); }
 const isConso = () => (siteObj(S.site||'00')||{}).type==='conso';
-const canWrite = () => !isConso() && ['Saisie','Validation'].includes(levelOf(DB.me,S.site));
+const canWriteAt = c => ['Saisie','Validation'].includes(levelOf(DB.me,c));
+const writeSite = () => { if(!isConso()) return S.site; const f=(c,g)=>{ const o=siteObj(c); if(!o) return null; if(o.type!=='conso') return canWriteAt(c)?c:null; if(g>4) return null; for(const m of (o.members||[])){ const r=f(m,g+1); if(r) return r; } return null; }; return f(S.site,0); };
+const canWrite = () => !!writeSite();
 const allVisible = () => { const v=visibleSites(); return saisieSites().every(c=>v.includes(c)); };
 function installSiteView(){
   const M = {ops:DB.ops, lines:DB.lines}; DB._m = M; const cache = {};
@@ -28411,7 +28413,7 @@ function installSiteView(){
   Object.defineProperty(DB,'ops',{configurable:true, get(){
     if(allVisible()) return M.ops;
     const vs=visibleSites(), f=M.ops.filter(o=>vs.includes(o.site||'01'));
-    f.push=(...x)=>{ x.forEach(o=>{ if(!o.site||!vs.includes(o.site)) o.site=S.site&&!isConso()?S.site:vs[0]; }); M.ops.push(...x); return Array.prototype.push.apply(f,x); };
+    f.push=(...x)=>{ x.forEach(o=>{ if(!o.site||!vs.includes(o.site)) o.site=writeSite()||vs[0]; }); M.ops.push(...x); return Array.prototype.push.apply(f,x); };
     f.splice=(i,n,...it)=>{ const r=Array.prototype.splice.call(f,i,n,...it); r.forEach(o=>{ const k=M.ops.indexOf(o); if(k>-1) M.ops.splice(k,1); }); it.forEach(o=>M.ops.push(o)); return r; };
     return f; }, set(v){ M.ops=v; }});
   Object.defineProperty(DB,'lines',{configurable:true, get(){
@@ -29926,7 +29928,7 @@ const HOWTO = () => { const pub=isPub(); return [
   [['atterrissage'],'Préparer l’atterrissage',['Ouvrez <b>Analyser › '+(pub?'Atterrissage budgétaire':'Atterrissage et prévisions')+'</b>.','Choisissez la méthode ligne par ligne ou saisissez votre estimation, commentez les écarts de plus de 10 %.','Soumettez l’atterrissage pour validation.'],'atterrissage'],
   [['ecart','justif'],'Justifier un écart',['Ouvrez <b>Analyser › Écarts et alertes</b>, onglet « Écarts commentés ».','Choisissez la cause, écrivez l’explication et l’action corrective.','L’écart passe à « Justifié », puis il est validé.'],'alertes#ecarts'],
   [['portail','partenaire','compte'],'Gérer les partenaires du portail',['Ouvrez <b>Paramètres › Comptes du portail et affectations</b>.','Ajoutez le partenaire, ses activités, ses sites et son enveloppe.','Il reçoit son accès ; ses propositions arrivent activité par activité chez les responsables.'],'ptacc'],
-  [['site'],'Travailler par site',['Le site se choisit dans l’en-tête : 00 Consolidation est en lecture seule.','Les autorisations par site se règlent dans <b>Paramètres › Sites et autorisations</b>.'],'sites'],
+  [['site'],'Travailler par site',['Le site se choisit dans l’en-tête ; en vue consolidée (00 Consolidation), la saisie reste possible et se rattache au premier site de la consolidation où vous avez le droit de saisir.','Les autorisations par site se règlent dans <b>Paramètres › Sites et autorisations</b>.'],'sites'],
   [['ordonnanc','paye','type de depense'],'Ordonnancé ou payé',['Dans le Tableau de suivi, choisissez le « Type de dépense réalisée » : réalisé ordonnancé ou réalisé payé.','Cochez si besoin les marchés en cours et les mandats non engagés : chaque montant n’est compté qu’une fois.'],'suivi'],
   [['detail','export','clique'],'Voir le détail d’un montant',['Cliquez sur n’importe quel montant d’un état : la liste des opérations s’affiche.','« Exporter vers Excel » télécharge ce détail.'],'suivi']]; };
 function aiAnswer(k,q){ const n=aiNorm(q), pub=isPub(), code=(q.match(/[A-Z]{1,4}-?\d[\d.\-]*/)||[])[0], l=code&&DB.lines.find(x=>x.code===code||x.code===code.toUpperCase());
@@ -30472,7 +30474,7 @@ let SEQ = 900;
 function newRef(p){ return `${p}-2026-${String(++SEQ).padStart(4,'0')}`; }
 function addOp(t, r, via, extra){
   const l = lineOf(r.line) || DB.lines[0];
-  const defSite = (!isConso()&&S.site) ? S.site : (l.cells[0]||{}).site||'01';
+  const defSite = writeSite() || (l.cells[0]||{}).site || '01';
   const o = Object.assign({t, ref:r.ref||newRef(t==='ENG'?'ENG':t==='LIQ'?(isPub()?'LIQ':'ECR'):t==='MAN'?'MDT':'PAY'), orig:r.orig||'', line:l.code, tiers:r.tiers||'Tiers divers', amt:+r.amt||0, date:r.date||today, src:via, st:'', obj:r.obj||'Opération saisie', fin:r.fin||l.cells[0].fin, site:r.site||defSite}, extra||{});
   DB.ops.push(o); return o;
 }
@@ -30615,7 +30617,7 @@ function entryBar(key){
   const sy=sp.sync, on = sy && CONN[sy.src]!==false;
   const lbl = sy ? (sy.src==='PORTAL'?'Portail de services':sy.src==='EP'?'e-procurement':APPS[sy.src]) : '';
   const info = !sy ? sp.why : on ? (sy.src==='PORTAL'?'':`Dernière synchronisation : ${DB.sync[sy.src]||'—'}`) : `${APPS[sy.src]} non connecté (Paramètres › Liaisons)`;
-  const ro = !sp.portal && !['plan'].includes(key) && !canWrite(), why = isConso() ? 'Site consolidé : lecture seule. Choisissez un site de saisie dans l’en-tête pour saisir.' : `Accès « ${levelOf(DB.me,S.site)} » sur le site ${siteLbl(S.site)} : saisie non autorisée.`;
+  const ro = !sp.portal && !['plan'].includes(key) && !canWrite(), why = isConso() ? 'Aucun site de saisie accessible dans cette consolidation : saisie non autorisée.' : `Accès « ${levelOf(DB.me,S.site)} » sur le site ${siteLbl(S.site)} : saisie non autorisée.`;
   if(ro) return `<div class="entry"><span class="lb">Alimenter :</span><button class="ent-b" disabled>${ico('edit')}Saisie manuelle</button><button class="ent-b" disabled>${ico('dl')}Import Excel</button><button class="ent-b" disabled>${ico('sync')}Synchronisation</button>${CASC(key)?`<button class="ent-b" disabled>${ico('flow')}${CASC(key).label}</button>`:''}<span class="info" style="color:var(--warn)">${ico('lock','ico" style="width:13px;height:13px;vertical-align:-2px')} ${why}</span></div>`;
   return `<div class="entry"><span class="lb">Alimenter${sp.portal?'':` · site ${siteLbl(S.site)}`} :</span>
     <button class="ent-b" data-entry="${key}|man">${ico('edit')}Saisie manuelle</button>
@@ -30724,7 +30726,7 @@ function syncChips(){ ['EP','SA','DOCS'].forEach(k=>{ const c=$('#chip-'+k); if(
 
 V.sites = () => {
   const L=siteList(), U=USERS[DB.profil];
-  return page('sites','','Les sites sont les centres de saisie : chaque opération est saisie sur un site. Des regroupements consolident plusieurs sites, en lecture seule. Le site se choisit dans l’en-tête et s’applique à tous les écrans ; chaque utilisateur ne voit que les sites qui lui sont autorisés.',`<button class="btn" data-act="site-grp">+ Regroupement</button><button class="btn pri" data-act="site-new">+ Site de saisie</button>`)+
+  return page('sites','','Les sites sont les centres de saisie : chaque opération est saisie sur un site. Des regroupements consolident plusieurs sites ; on peut y saisir, la saisie se rattachant à un site de saisie du regroupement. Le site se choisit dans l’en-tête et s’applique à tous les écrans ; chaque utilisateur ne voit que les sites qui lui sont autorisés.',`<button class="btn" data-act="site-grp">+ Regroupement</button><button class="btn pri" data-act="site-new">+ Site de saisie</button>`)+
   `<div class="callout info">${ico('lock')}<div>Le site n’est pas un axe d’analyse : il précède la saisie. Les zones d’intervention ou centres de coûts se gèrent dans les <a href="#" data-go="plans">plans analytiques</a>.</div></div>
   <div class="card"><h2>Sites de saisie et regroupements</h2><table><thead><tr><th>Code</th><th>Libellé</th><th>Type</th><th>Regroupe</th><th>Responsable</th><th class="n">Opérations 2026</th></tr></thead><tbody>
   ${L.map(x=>`<tr class="${x.type==='conso'?'sub':''}"><td class="code">${x.code}</td><td><b>${x.lib}</b></td><td>${x.type==='conso'?'<span class="b b-info">Regroupement (consolidé)</span>':'<span class="b b-ok">Site de saisie</span>'}</td><td>${x.type==='conso'?x.members.map(m=>siteLbl(m)).join(', '):'—'}</td><td>${x.resp||'—'}</td><td class="n">${x.type==='conso'?DB._m.ops.filter(o=>x.members.includes(o.site||'01')).length:DB._m.ops.filter(o=>(o.site||'01')===x.code).length}</td></tr>`).join('')}
@@ -31254,7 +31256,7 @@ document.addEventListener('change', e=>{
   if(e.target.dataset.attr){ ATT[DB.profil].rar[e.target.dataset.attr]=+(e.target.value.replace(/[^\d]/g,''))||0; render(); return; }
   if(e.target.dataset.attc!==undefined){ ATT[DB.profil].com[e.target.dataset.attc]=e.target.value; return; }
   if(e.target.dataset.attca){ ATT[DB.profil].ca[e.target.dataset.attca]=+(e.target.value.replace(/[^\d]/g,''))||0; render(); return; }
-  if(e.target.dataset.site){ S.site=e.target.value; SV.site=''; syncSite(); renderNav(); render(); toast(`Site ${siteLbl(S.site)}${isConso()?' — vue consolidée, lecture seule':''}.`); return; }
+  if(e.target.dataset.site){ S.site=e.target.value; SV.site=''; syncSite(); renderNav(); render(); toast(`Site ${siteLbl(S.site)}${isConso()?' — vue consolidée : la saisie se rattache à '+(writeSite()?siteLbl(writeSite()):'aucun site (accès insuffisant)'):''}.`); return; }
   if(e.target.dataset.acc){ const [u,c]=e.target.dataset.acc.split('|'); (ACCESS[DB.profil][u]=ACCESS[DB.profil][u]||{})[c]=e.target.value; syncSite(); render(); toast(`${u} : accès « ${e.target.value} » sur ${siteLbl(c)}.`); return; }
   if(e.target.dataset.plm){ const p=DB.plans.find(x=>x.id===e.target.dataset.plm); p.master=e.target.value; toast(`${p.lib} : référentiel maître ${p.master==='SB'?'SoftBudget':'Soft Accounting'}.`); render(); return; }
   if(e.target.dataset.cs!==undefined){ CS.sel[+e.target.dataset.cs]=e.target.checked; cascCheck(); return; }

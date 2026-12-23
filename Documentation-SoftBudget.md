@@ -512,3 +512,5 @@ En mode Simple, un exercice sans donnée affiche : « Pas de collecte. Ajoutez d
 **Plan Financier simplifié.** Pour la maquette, le plan Financier ne compte plus que 4 conventions et 10 catégories (FIDA01, Gouvernement malagasy, IDA01, BAD01) au lieu de 47 postes.
 
 **Devises et cours.** L'écran « Devises et cours » est conservé, mais il se trouve désormais dans Paramètres › Organisation ; le groupe « Plans et référentiels » n'existe plus dans le menu.
+
+**Saisie en site consolidé (EP V2).** La vue « 00 Consolidation » n'est plus en lecture seule : on peut y saisir (engagements, liquidations, etc.). Chaque opération est rattachée au premier site de saisie du regroupement sur lequel l'utilisateur a le droit de saisir ; un utilisateur en consultation seule ne peut toujours pas saisir. Le site de rattachement est rappelé quand on change de site dans l'en-tête.
