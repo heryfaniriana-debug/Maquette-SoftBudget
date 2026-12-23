@@ -29152,7 +29152,7 @@ V.cloture = () => {
   ].filter(Boolean);
   const all = cks.every(c=>c[1]);
   return page('cloture','Clôture de l’exercice','Liste de contrôle avant de clôturer 2026. La clôture verrouille l’exercice : plus aucune opération ne peut y être imputée.')+
-  `<div class="card checklist">${cks.map(c=>`<div class="ck"><span class="st" style="background:${c[1]?'var(--ok-bg)':'var(--warn-bg)'};color:${c[1]?'var(--ok)':'var(--warn)'}">${c[1]?'✓':'!'}</span><div style="flex:1">${c[0]}</div>${c[1]?'<span class="b b-ok">Fait</span>':`<button class="btn sm" data-go="${c[2]}">Traiter</button>`}</div>`).join('')}</div>
+  `<div class="card checklist">${cks.map(c=>`<div class="ck"><span class="st" style="background:${c[1]?'var(--ok-bg)':'var(--warn-bg)'};color:${c[1]?'var(--ok)':'var(--warn)'}">${c[1]?'✓':'!'}</span><div style="flex:1">${c[0]}</div>${c[1]?'<span class="b b-ok">Fait</span>':'<span class="b b-warn">À traiter</span>'}</div>`).join('')}</div>
   <div class="card" style="display:flex;align-items:center;gap:12px"><div style="flex:1">${DB.closed?'<span class="b b-ok">Exercice 2026 clôturé</span>':all?'Toutes les conditions sont remplies.':`Encore ${cks.filter(c=>!c[1]).length} point(s) à traiter avant de pouvoir clôturer.`}</div><button class="btn pri" data-act="close" ${(!all||DB.closed)?'disabled':''}>${ico('lock')}Clôturer 2026</button></div>`;
 };
 
