@@ -28523,7 +28523,7 @@ function crumbOf(id){const g=menu().find(g=>g.items.some(i=>i[0]===id)); return 
 function page(id, title, hint, acts='', feed=''){
   const _chips = isPub()&&typeof srcChips==='function' ? srcChips(id) : '';
   const _it = menu().flatMap(g=>g.items).find(i=>i[0]===id); if(_it) title=_it[1];
-  return `<div class="crumb">${crumbOf(id)}</div><div class="ph"><div><h1>${title}</h1>${_chips?`<div style="margin-top:6px">${_chips}</div>`:''}<p>${hint}</p>${feed}</div><div class="acts">${acts}</div></div>` + (ENTRY[id] && !(id==='propositions' && S.propTab==='pt') ? entryBar(ENTRY[id]) : '');
+  return `<div class="crumb">${crumbOf(id)}</div><div class="ph"><div><h1>${title}</h1>${_chips?`<div style="margin-top:6px">${_chips}</div>`:''}<p>${hint}</p>${feed}</div><div class="acts">${acts}</div></div>` + (ENTRY[id] && !(id==='propositions' && S.propTab==='pt') && !(id==='virements'&&isPub()) ? entryBar(ENTRY[id]) : '');
 }
 const SRCF = {
   conventions:['SB','SA'], recettes:['SA'], campagne:['SB'], propositions:['SB','PORTAL'], arbitrage:['SB'],
@@ -28866,8 +28866,8 @@ V.propositions = () => {
     `<button class="btn" data-act="prop-back">Changer de campagne</button>${(()=>{ const c0=curCamp(), P0=campPerims(c0), miss0=P0.filter(p=>!doneSt(p.st)).length, off=['Planifiée','Approuvée'].includes(c0.st), lab=c0.st==='Collecte ouverte'?(miss0?`Clôturer la campagne (${miss0} à traiter)`:'Clôturer la campagne'):'Ouvrir l’arbitrage'; return `<button class="btn pri" data-act="prop-arb" ${off?'disabled':''}>${lab}</button>`; })()}`);
   const cc = curCamp(); const campBar = `<div class="entry" style="margin-top:-4px"><span class="lb">Campagne :</span><b>${cc.lib}</b><span class="info">${cc.id} · ${cc.st} · collecte du ${cc.ouv} au ${cc.clo}</span></div>`;
   if(!cc.seed){ const P=campPerims(cc); return head + campBar + `<div class="card"><h2>Périmètres de la campagne</h2><table><thead><tr><th>Périmètre</th><th>Type</th><th>Contributeur</th><th>Statut</th><th class="n">Montant demandé</th></tr></thead><tbody>${P.map(p=>`<tr><td><b>${p.code}</b></td><td>${p.kind}</td><td>${p.contrib}</td><td>${stB(p.st==='Validé'?'Approuvé':p.st)}</td><td class="n">${p.dem?mga(p.dem):'—'}</td></tr>`).join('')}</tbody></table>${cc.st==='Approuvée'?'<div class="legend"><span>Campagne approuvée : les propositions sont archivées dans SoftDocs.</span></div>':'<div class="legend"><span>Les contributeurs ont été prévenus ; aucune proposition reçue pour l’instant.</span></div>'}</div>`; }
-  const nP=DB.partners.length, nS=DB.partners.filter(x=>x.st==='Soumis').length, f=tab==='dir'||tab==='pt'?tab:'all';
-  const tabs = `<div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:14px"><div class="seg" style="margin:0"><button class="${f==='all'?'on':''}" data-act="ptab-all">Tous (${DIRS().length+nP})</button><button class="${f==='dir'?'on':''}" data-act="ptab-dir">Directions (${DIRS().length})</button><button class="${f==='pt'?'on':''}" data-act="ptab-pt">Partenaires techniques (${nP})${nS?' <span class="cnt" style="background:#E11D48;color:#fff;border-radius:9px;padding:0 6px;font-size:10.5px">'+nS+'</span>':''}</button></div><span style="font-size:14px">Campagne <b>${cc.lib}</b> · ${CSTB(cc.st)} · collecte du ${cc.ouv} au ${cc.clo}</span></div>`;
+  const nP=DB.lines.filter(l=>DB.partners.some(x=>x.acts.some(a=>a===l.code||actLine(a)===l.code))).length, nL=DB.lines.length, nS=DB.partners.filter(x=>x.st==='Soumis').length, f=tab==='dir'||tab==='pt'?tab:'all';
+  const tabs = `<div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:14px"><div class="seg" style="margin:0"><button class="${f==='all'?'on':''}" data-act="ptab-all">Toutes les activités (${nL})</button><button class="${f==='dir'?'on':''}" data-act="ptab-dir">Directions (${nL})</button><button class="${f==='pt'?'on':''}" data-act="ptab-pt">Avec partenaires techniques (${nP})${nS?' <span class="cnt" style="background:#E11D48;color:#fff;border-radius:9px;padding:0 6px;font-size:10.5px">'+nS+'</span>':''}</button></div><span style="font-size:14px">Campagne <b>${cc.lib}</b> · ${CSTB(cc.st)} · collecte du ${cc.ouv} au ${cc.clo}</span></div>`;
   const vp = v => v==null?'<span class="muted">—</span>':(v>=0?'+':'')+v+' %';
   const acRows = DB.lines.map(l=>{ const d=DIRS().find(z=>z[0]===l.dir), nc=!d||d[3]==='Non commencé', dd=(nc||f==='pt')?0:demOf(l)-ptOn(l.code), ps=f==='dir'?[]:ptAll().filter(x=>x.acts.some(a=>a===l.code||actLine(a)===l.code)); return {l,d,nc,dd,ps}; }).filter(r=>f==='pt'?r.ps.length:true);
   const pTot = (r,x)=>x.lines.filter(z=>z.act===r.l.code||actLine(z.act)===r.l.code).reduce((s,z)=>s+z.q*z.pu,0);
@@ -30155,7 +30155,7 @@ V.modes = () => {
     <div style="margin-top:12px;font-size:12.5px" class="muted">Licence : <b style="color:#1F2433">${LIC[id]}</b>${la?'':' — le mode Avancé n’est pas inclus.'} <button class="btn sm" style="margin-left:8px" data-act="lic-sim" data-p="${id}">Maquette : simuler une licence ${la?'Standard':'Avancée'}</button></div></div>`;
   };
   return page('modes','Profil et mode de gestion','Le profil (Entité publique ou Entreprise) se choisit dans l’en-tête. Ici, vous fixez pour chaque profil le mode de préparation du budget : Simple ou Avancé. Les menus s’adaptent automatiquement.')+
-  `<div class="callout info">${ico('lock')}<div>Changer de mode ne modifie pas les budgets existants : chaque budget conserve le mode applicable à sa création. L’exécution, le suivi et le compte administratif sont identiques dans les deux modes.</div></div>${card('pub')}${card('ent')}`;
+  `<div class="callout info">${ico('lock')}<div>Changer de mode ne modifie pas les budgets existants : chaque budget conserve le mode applicable à sa création. L’exécution, le suivi et le compte administratif sont identiques dans les deux modes.</div></div>${card(DB.profil)}`;
 };
 
 /* ============ Budget par période ============ */
@@ -30184,7 +30184,7 @@ V.phasage = () => {
   <tr><td class="muted">Cumul</td>${pub?'<td></td><td></td>':''}<td></td><td></td>${T.map(v=>{cum+=v;return `<td class="n muted">${pct(cum,tot)} %</td>`}).join('')}${SHS?'<td></td>':''}<td></td></tr>`;
   const src = y===2026 ? `budget ${pub?'voté':'approuvé'} 2026, en cours d’exécution` : (adv()?'montants retenus à l’arbitrage 2027':'montants de la saisie du budget 2027');
   return page(FUS?'versions':'phasage','Budget par période',`Chaque ligne reçoit une clé de répartition ; les montants mensuels sont calculés automatiquement à partir du montant annuel. Vous ne saisissez mois par mois que pour les lignes « Personnalisées ».`,
-    `<button class="btn" data-toast="Export Excel de la répartition (simulé)">${ico('dl')}Excel</button>${!FUS&&y===2026&&DB.phDirty?`<button class="btn pri" data-act="ph-save2">Envoyer la nouvelle répartition au visa</button>`:''}`)+(FUS?tabsOf('versions')+entryBar(ENTRY.phasage):'')+
+    `<button class="btn" data-toast="Export Excel de la répartition (simulé)">${ico('dl')}Excel</button>${!FUS&&y===2026&&DB.phDirty?`<button class="btn pri" data-act="ph-save2">Envoyer la nouvelle répartition au visa</button>`:''}`)+(FUS?tabsOf('versions'):'')+
   `${FUS?'':`<div class="card" style="padding:12px 16px"><div class="toolbar" style="margin:0">
      ${FUS?'':`     <div class="seg">${pub?`<button class="${y===2026?'on':''}" data-act="ph-y" data-y="2026">Budget 2026 — en vigueur</button><button class="${y===2027?'on':''}" data-act="ph-y" data-y="2027">Budget 2027 — ${DB.p27&&DB.p27.st==='Approuvé'?'approuvé':'en préparation'}</button>`:`<button class="${y===2027?'on':''}" data-act="ph-y" data-y="2027">Budget 2027 — en préparation</button><button class="${y===2026?'on':''}" data-act="ph-y" data-y="2026">Budget 2026 — en exécution</button>`}</div>
      <div class="seg"><button class="${q?'on':''}" data-act="ph-q">Par trimestre</button><button class="${!q?'on':''}" data-act="ph-m">Par mois</button></div>`}
@@ -31936,6 +31936,7 @@ function simplePrune(root){ if(!root) return; const ids=new Set(menu().flatMap(g
     try{ html=_acc(); } finally { T=oT; TOT=oTOT; exLine=oEx; }
     return html.replace(/(Chaîne de la dépense|ouverts|révisé) 2026/g,'$1 '+G.ex);
   };
+  function dropVal(){ if(S.screen!=='accueil') return; document.querySelectorAll('#content .card h2').forEach(function(h){ if(/^Mes validations/.test(h.textContent.trim())){ var c=h.closest('.card'); if(c) c.remove(); } }); }
   function GATED(){ return GATE_SCR.test(S.screen); }
   var _go = go;
   go = function(id){
@@ -31985,7 +31986,7 @@ function simplePrune(root){ if(!root) return; const ids=new Set(menu().flatMap(g
       b.addEventListener('click', function(){ openGate(); });
     });
   }
-  var _enh0=enhance; enhance=function(){ _enh0(); try{ var c=document.getElementById('content'); if(c&&GATED()&&TABS()[S.screen]) c.querySelectorAll('.seg').forEach(function(s){ if(s.querySelector('[data-a2="tabq"][data-s="'+S.screen+'"]')) s.style.display='none'; }); }catch(e){} };
+  var _enh0=enhance; enhance=function(){ dropVal(); _enh0(); try{ var c=document.getElementById('content'); if(c&&GATED()&&TABS()[S.screen]) c.querySelectorAll('.seg').forEach(function(s){ if(s.querySelector('[data-a2="tabq"][data-s="'+S.screen+'"]')) s.style.display='none'; }); }catch(e){} };
   new MutationObserver(function(){ clearTimeout(enhance._t); enhance._t=setTimeout(enhance,0); }).observe(document.getElementById('content'),{childList:true}); setTimeout(enhance,0);
   function post(){
     var m = menu(), g = m.find(function(x){return x.items.some(function(i){return i[0]===S.screen})}), it = g && g.items.find(function(i){return i[0]===S.screen});
