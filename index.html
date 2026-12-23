@@ -1776,6 +1776,9 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
   body.ep2-on #ep2-wrap { margin-top: -43px; position: relative; z-index: 2; }
   #ep2-nav { padding: 8px 0 0; flex: 1; overflow-y: auto; min-height: 0; }
   #ep2-nav .item .num { display: none; }
+  #ep2-nav .item.mod .chev { margin-left: auto; width: 15px; height: 15px; opacity: .7; }
+  #ep2-nav .item.back { gap: 10px; height: 52px; font-weight: 700; border-bottom: 1px solid rgba(255,255,255,.12); margin-bottom: 4px; }
+  #ep2-nav .item.back .chev { width: 16px; height: 16px; margin: 0; transform: none; }
   #ep2-nav .nav-sub { display: flex; align-items: center; gap: 7px; width: 100%; height: 30px; background: none; border: 0; cursor: pointer; text-align: left; font-size: 13px; color: #CAD9FB; padding-right: 14px; }
   #ep2-nav .nav-sub:hover { color: #fff; background: rgba(255,255,255,.04); }
   #ep2-nav .nav-sub .si { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: .8; flex: none; }
@@ -7400,18 +7403,27 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
     document.getElementById('ep2-frame').srcdoc = src;
   }
   function ep2Nav(d) {
-    var nv = document.getElementById('ep2-nav'), box = document.createElement('div'); box.innerHTML = d.html; var out = '';
+    EP2.last = d; ep2NavRender();
+    document.getElementById('crumbs').innerHTML = homeSvg + '<span>' + d.crumb[0].replace(/^\d+\.\s*/, '') + '</span><span class="sep">›</span><span class="current">' + d.crumb[1] + '</span>';
+  }
+  function ep2NavRender() {
+    var d = EP2.last; if (!d) return; var nv = document.getElementById('ep2-nav'), box = document.createElement('div'); box.innerHTML = d.html; var G = [];
     Array.prototype.forEach.call(box.children, function (g) {
-      var open = /\bopen\b/.test(g.className), cur = /\bcur\b/.test(g.className), h = g.querySelector('.grp-h'), items = g.querySelector('.grp-items');
+      var cur = /\bcur\b/.test(g.className), h = g.querySelector('.grp-h'), items = g.querySelector('.grp-items');
       var ic = h.querySelector('.num svg'), lab = h.childNodes[1] ? h.childNodes[1].textContent : h.textContent.trim(), icon = ic ? ic.outerHTML.replace('class=""', 'class="ico"') : '';
       var gid = h.getAttribute('data-grp'), sub = items.innerHTML.replace(/class="nav-it on"/g, 'class="on"').replace(/class="nav-it "/g, '').replace(/ data-go=/g, ' data-ep2go=').replace(/ data-a2=/g, ' data-ep2a2=').replace(/ data-p=/g, ' data-ep2p=').replace(/ data-o="\d"/g, '');
-      out += '<div class="group' + (open ? ' open' : '') + '"><button class="item' + (cur ? ' active' : '') + '" data-ep2-grp="' + gid + '">' + icon + lab + '<svg class="ico chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><div class="sub">' + sub + '</div></div>';
+      G.push({ gid: gid, lab: lab, icon: icon, sub: sub, cur: cur });
     });
+    var cg = G.filter(function (g) { return g.cur; })[0]; if ((cg ? cg.gid : null) !== EP2.curG) { EP2.curG = cg ? cg.gid : null; EP2.mod = EP2.curG; }
+    var chevL = '<svg class="ico chev" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>', chevR = '<svg class="ico chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>', out = '';
+    var mg = EP2.mod ? G.filter(function (g) { return g.gid === EP2.mod; })[0] : null;
+    if (!mg) { G.forEach(function (g) { out += '<button class="item mod' + (g.cur ? ' active' : '') + '" data-ep2-mod="' + g.gid + '">' + g.icon + g.lab + chevR + '</button>'; }); }
+    else { out += '<button class="item back" data-ep2-mod="">' + chevL + '<span>' + mg.lab + '</span></button><div class="group open"><div class="sub">' + mg.sub + '</div></div>'; }
     nv.innerHTML = out;
-    document.getElementById('crumbs').innerHTML = homeSvg + '<span>' + d.crumb[0].replace(/^\d+\.\s*/, '') + '</span><span class="sep">›</span><span class="current">' + d.crumb[1] + '</span>';
   }
   window.addEventListener('message', function (e) { var d = e.data; if (d && d.ep2 === 'nav' && EP2.on) ep2Nav(d); });
   document.getElementById('ep2-nav').addEventListener('click', function (e) {
+    var m = e.target.closest('[data-ep2-mod]'); if (m) { EP2.mod = m.dataset.ep2Mod || null; ep2NavRender(); return; }
     var w = ep2Win(), t = e.target.closest('[data-ep2-grp],[data-ep2go],[data-ep2a2]'); if (!t || !w) return; var sel;
     if (t.dataset.ep2Grp) sel = '#nav [data-grp="' + t.dataset.ep2Grp + '"]';
     else if (t.dataset.ep2go) sel = '#nav [data-go="' + t.dataset.ep2go + '"]';
