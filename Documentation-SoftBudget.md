@@ -463,3 +463,17 @@ En mode Simple, un exercice sans donnée affiche : « Pas de collecte. Ajoutez d
 - Les groupes « États financiers prévisionnels » et « Trésorerie » n'ont pas d'entrées détaillées dans ce profil.
 - Le verrouillage des plans s'applique au PTBA et au PTA ; PPM et plan de décaissement n'ont pas de verrou.
 - **Fiabilité de ce guide.** Ont été vérifiés dans la maquette : le menu, les titres, sous-titres, colonnes et boutons de chaque écran ; le détail du PTBA/PTA, des révisions, des filtres, du portail Partenaire technique. Ont aussi été vérifiés dans le code : *Taux de change → conversions des engagements et paiements*, *Alertes (règle A1) → Tableau de bord*, *comptes partenaires → tâche de validation*. Les autres rubriques **« D'où viennent les informations »** et **« Alimente »** décrivent la logique de la maquette telle que ses écrans et leurs sous-titres l'indiquent et sont **déduites de la logique des écrans** (non rejouées une à une). De même, l'effet précis de certains boutons secondaires (Relancer, Retourner, Décider, Synchroniser, Ouvrir…) est déduit de leur libellé.
+
+---
+
+## SoftBudget EP V2 (version affichée par défaut)
+
+**Sert à** : proposer, pour une entité publique financée par des bailleurs, le parcours complet dans l'ordre naturel du budget : Accueil · Préparer le PTBA · Suivre le budget · Exécuter la dépense · Financement du projet · Compte administratif et RFI · Analyser · Clôturer l'exercice · Budget AI · Paramètres.
+
+**Où** : le sélecteur en haut à gauche propose **SoftBudget EP V2**, **SoftBudget Entité publique** et **SoftBudget Entreprise**. EP V2 s'ouvre au démarrage ; les deux autres restent disponibles et inchangés.
+
+**Fonctionnement** : la barre latérale et le fil d'Ariane sont ceux de la maquette ; le contenu est celui de la version V3 (données simulées du projet PAEPA : lignes budgétaires, engagements, mandats, devises et cours). Un bandeau fin au-dessus de chaque écran donne le choix **Simple / Avancé** (Avancé selon la licence), le **site** de saisie et les exercices.
+
+**Simple et Avancé** : en Simple, le PTBA se saisit directement (« Saisie du PTBA 2027 »). En Avancé, la saisie directe disparaît : le PTBA passe par la campagne, les propositions des responsables et partenaires, l'arbitrage puis la demande d'ANO du bailleur. « Compte administratif et RFI » n'apparaît qu'en Avancé.
+
+**Site** : au site « Consolidation », tout est en lecture seule ; il faut choisir un site de saisie pour modifier.
