@@ -31556,6 +31556,7 @@ function simplePrune(root){ if(!root) return; const ids=new Set(menu().flatMap(g
       +(!mine?'<div class="ts" style="margin-top:6px">En attente de <b>'+a.actor+'</b> · délai '+c.steps[v.step].delai+' h</div>':'')
       +'</div></details>';
   }
+  window.valItem = valItem;
   V.avalider = function(){
     var mine=myVals(), U=USERS[DB.profil];
     return page('avalider','Mes validations','','<label class="muted" style="font-size:12px;align-self:center">Voir comme</label><select class="f" data-me="1">'+U.map(function(u){ return '<option '+(u[0]===DB.me?'selected':'')+'>'+u[0]+'</option>'; }).join('')+'</select>')
