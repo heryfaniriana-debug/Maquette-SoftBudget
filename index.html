@@ -7415,7 +7415,7 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
       var gid = h.getAttribute('data-grp'), sub = items.innerHTML.replace(/class="nav-it on"/g, 'class="on"').replace(/class="nav-it "/g, '').replace(/ data-go=/g, ' data-ep2go=').replace(/ data-a2=/g, ' data-ep2a2=').replace(/ data-p=/g, ' data-ep2p=').replace(/ data-o="\d"/g, '');
       G.push({ gid: gid, lab: lab, icon: icon, sub: sub, cur: cur });
     });
-    var cg = G.filter(function (g) { return g.cur; })[0]; if ((cg ? cg.gid : null) !== EP2.curG) { EP2.curG = cg ? cg.gid : null; EP2.mod = EP2.curG; }
+    var cg = G.filter(function (g) { return g.cur; })[0]; if ((cg ? cg.gid : null) !== EP2.curG) { var first = EP2.curG === undefined; EP2.curG = cg ? cg.gid : null; EP2.mod = first ? null : EP2.curG; }
     var chevL = '<svg class="ico chev" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>', chevR = '<svg class="ico chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>', out = '';
     var mg = EP2.mod ? G.filter(function (g) { return g.gid === EP2.mod; })[0] : null;
     if (!mg) { G.forEach(function (g) { out += '<button class="item mod' + (g.cur ? ' active' : '') + '" data-ep2-mod="' + g.gid + '">' + g.icon + g.lab + chevR + '</button>'; }); }
@@ -28460,16 +28460,16 @@ function menu(){
          : [['saisie','Saisie du budget 2027'],['salaires','Plan des salaires'],['cles','Charges communes et clés de répartition'],['scenarios','Simulations et scénarios']]),['versions','Budget approuvé et versions'],['phasage','Budget par période']];
   const G = [
     {label:'Accueil',items:[['accueil','Tableau de bord'],['avalider','Mes validations']]},
-    pub && {label:'Financement',items:[['conventions','Conventions et dotations'],['categories','Budget par financement et par catégorie'],['recettes','Ressources reçues']]},
+    pub && {label:'Financement',items:[['conventions','Conventions et dotations'],['recettes','Ressources reçues']]},
     {label:pub?'Préparer le PTBA':'Préparer le budget',items:prep},
     {label:'Suivre le budget',items: pub
-      ? [['suivi','Tableau de suivi budgétaire'],['dispo','Disponible par activité'],['virements','Réaménagements budgétaires'],['epl','Modèle Listing','États personnalisés › Paramètres'],['epr','Modèle Récapitulatif','États personnalisés › Paramètres'],['epe-l','Liste','États personnalisés › Édition'],['epe-r','Récapitulatif','États personnalisés › Édition']]
-      : [['suivi','Tableau de suivi budgétaire'],['dispo','Disponible par ligne'],['engagementsE','Engagements (bons de commande)'],['realisations','Réalisations et paiements'],['recettes','Chiffre d’affaires'],['virements','Réallocations budgétaires'],['epl','Modèle Listing','États personnalisés › Paramètres'],['epr','Modèle Récapitulatif','États personnalisés › Paramètres'],['epe-l','Liste','États personnalisés › Édition'],['epe-r','Récapitulatif','États personnalisés › Édition']]},
+      ? [['suivi','Situation budgétaire'],['dispo','Disponible par activité'],['virements','Réaménagements budgétaires'],['epl','Modèle Listing','États personnalisés › Paramètres'],['epr','Modèle Récapitulatif','États personnalisés › Paramètres'],['epe-l','Liste','États personnalisés › Édition'],['epe-r','Récapitulatif','États personnalisés › Édition']]
+      : [['suivi','Situation budgétaire'],['dispo','Disponible par ligne'],['engagementsE','Engagements (bons de commande)'],['realisations','Réalisations et paiements'],['recettes','Chiffre d’affaires'],['virements','Réallocations budgétaires'],['epl','Modèle Listing','États personnalisés › Paramètres'],['epr','Modèle Récapitulatif','États personnalisés › Paramètres'],['epe-l','Liste','États personnalisés › Édition'],['epe-r','Récapitulatif','États personnalisés › Édition']]},
     pub && {label:'Exécuter la dépense',items:[['ppm','Exécution du PPM'],['engagements','Engagements'],['liquidations','Liquidations'],['mandats','Ordonnancement'],['paiements','Paiements']]},
     pub && A && {label:'Compte administratif et RFI',items:[['ca','Tableau de restitution'],['concordance','Concordance avec la comptabilité'],['rfi','Rapports financiers intermédiaires'],['edition','Édition et transmission']]},
     {label:'Analyser',items: pub
-      ? [['alertes','Écarts et alertes'],['pluri','Exécution depuis le démarrage'],['atterrissage','Atterrissage budgétaire'],['rapports','Rapports et exports']]
-      : [['synthese','Synthèse du contrôleur de gestion'],['cr','Compte de résultat budgétaire'],['alertes','Écarts et alertes'],['atterrissage','Atterrissage et prévisions'],['etats','États prévisionnels'],['pluri','Analyse pluriannuelle'],['rapports','Rapports et exports']]},
+      ? [['alertes','Écarts et alertes'],['atterrissage','Atterrissage budgétaire'],['rapports','Rapports et exports']]
+      : [['synthese','Synthèse du contrôleur de gestion'],['cr','Compte de résultat budgétaire'],['alertes','Écarts et alertes'],['atterrissage','Atterrissage et prévisions'],['etats','États prévisionnels'],['rapports','Rapports et exports']]},
     {label:'Clôturer l’exercice',items:[['reports','Report des crédits'],['cloture','Clôture de l’exercice']]},
     {label:'Budget AI',items:[['ai-bud','Assistance budgétaire AI'],['ai-fin','Assistance financière AI'],['ai-fon','Assistance fonctionnelle AI']]},
     {label:'Paramètres',items:[['modes','Profil et mode de gestion','Organisation'],['sites','Sites et autorisations','Organisation'],['plansconf','Configuration des plans','Gestion des plans'],...((DB&&DB.plans)||[]).filter(p=>p.used).sort((a,b)=>['cpt','bud','cat','geo','fin'].concat(['prod','inv']).indexOf(a.id)-['cpt','bud','cat','geo','fin'].concat(['prod','inv']).indexOf(b.id)).map(p=>['pl_'+p.id,p.saName,'Gestion des plans › Saisie des plans']),['structure','Structure','Gestion des plans'],['devises','Devises et cours','Plans et référentiels'],['liaisons','Liaisons SoftAppli','Intégration SoftAppli'],['coherence','Cohérence avec Soft Accounting','Intégration SoftAppli'],['circuits','Circuits de visa','Circuits et règles'],['trev','Types de révision','Circuits et règles'],['seuils','Seuils d’alerte et relances','Circuits et règles'],['utilisateurs','Utilisateurs et droits','Utilisateurs et accès'],...(adv()?[['ptacc','Comptes du portail et affectations','Utilisateurs et accès']]:[]),['audit','Historique des actions','Utilisateurs et accès']]}
@@ -28736,6 +28736,7 @@ const doneSt = st => ['Soumis','Validé'].includes(st);
 const CSTB = st => `<span class="b b-${st==='Collecte ouverte'?'info':st==='Planifiée'?'neu':st==='Approuvée'?'ok':'warn'}">${st}</span>`;
 V.campagne = () => {
   const pub=isPub();
+  if(S.cwOn) return campNew();
   if(S.campOpen){ const c=DB.camps.find(x=>x.id===S.campOpen); if(c) return campDetail(c); }
   const rows = DB.camps.map(c=>{ const P=campPerims(c), n=P.filter(p=>doneSt(p.st)).length; return `<tr class="click" data-camp="${c.id}"><td class="code">${c.id}</td><td><b>${c.lib}</b></td><td>${c.type}</td><td>${c.ex}</td><td>${c.ouv} → ${c.clo}</td><td>${CSTB(c.st)}</td><td style="width:170px"><div style="display:flex;align-items:center"><div class="bar" style="flex:1"><i style="width:${pct(n,P.length)}%;background:var(--c-sb)"></i></div><span class="pct">${n}/${P.length}</span></div></td><td><button class="btn sm">Ouvrir</button></td></tr>`; }).join('');
   const open = DB.camps.filter(c=>c.st==='Collecte ouverte').length;
@@ -28761,33 +28762,35 @@ function campDetail(c){
   <div class="kpis"><div class="kpi"><div class="l">Périmètres</div><div class="v">${P.length}</div><div class="s">${P.filter(p=>p.kind.startsWith('Partenaire')).length} partenaires via le portail</div></div><div class="kpi"><div class="l">Contributions reçues</div><div class="v">${n} / ${P.length}</div><div class="s">${pct(n,P.length)} % de collecte</div></div><div class="kpi"><div class="l">Montant demandé</div><div class="v">${mio(dem)}</div></div><div class="kpi"><div class="l">Clôture de la collecte</div><div class="v" style="font-size:17px">${c.clo}</div></div></div>
   <div class="card"><div class="p-tabs" style="margin-bottom:14px">${tabs.map(t=>`<button class="${tab===t[0]?'on':''}" data-act="camp-tab" data-t="${t[0]}">${t[1]}</button>`).join('')}</div>${body}</div>`;
 }
-function openCampWizard(step){
-  const pub=isPub(), W=S.cw||(S.cw={lib:pub?'PTBA 2028':'Budget 2028', type:pub?'PTBA annuel':'Budget annuel', ex:2028, ouv:'15/09/2027', clo:'15/11/2027', reports:true, pj:'Facultative', sites:'Tous les sites', instr:'', sel:{}});
+function openCampWizard(step){ const pub=isPub(); S.cw=S.cw||{lib:pub?'PTBA 2028':'Budget 2028', type:pub?'PTBA annuel':'Budget annuel', ex:2028, ouv:'15/09/2027', clo:'15/11/2027', reports:true, pj:'Facultative', sites:'Tous les sites', instr:'', sel:{}}; S.cwOn=true; S.cwStep=step; render(); }
+function actCount(name){ const pl=mainPlan(); if(!pl) return 0; respSeed(); return pl.postes.filter(y=>!pl.postes.some(z=>z.parent===y.code)&&((respEff(pl,y,true)||{}).n||respDef(pl,y))===name).length; }
+function campNew(){
+  const pub=isPub(), W=S.cw, step=S.cwStep||1; stInit();
   const types = pub?['PTBA annuel','Révision du PTBA']:['Budget annuel','Révision budgétaire','Budget d’investissement'];
-  const perims = dirTotals().map(x=>({code:x.d[0], lib:x.d[1]||x.d[0], kind:pub?'Responsable':'Direction', contrib:x.d[2], b:x.b26})).concat(DB.partners.map(x=>({code:x.id, lib:x.org, kind:'Partenaire (portail)', contrib:x.contact, b:x.env})));
+  const stepper = `<div class="card" style="padding:12px 18px"><div style="display:flex;gap:28px;font-size:14px">${[['1','Paramètres'],['2','Périmètres de contribution']].map((s,i)=>`<div style="display:flex;align-items:center;gap:9px;${i+1===step?'font-weight:700;color:var(--c-sb)':'color:var(--muted)'}"><span style="width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12.5px;${i+1===step?'background:var(--c-sb);color:#fff':i+1<step?'background:#D1FAE5;color:#065F46':'background:#E5E7EB'}">${i+1<step?'✓':s[0]}</span>${s[1]}</div>`).join('')}</div></div>`;
   if(step!==2){
-    showModal(`<div class="md-h"><h3 style="color:#2E427B">Nouvelle campagne — étape 1 sur 2 : paramètres</h3><button class="x" data-act="close-md">${ico('x')}</button></div>
-    <div class="md-b scroll"><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 14px">
+    const st=DB.structs.find(s=>s.id===W.struct)||DB.structs[0], on=DB.plans.filter(p=>p.id!=='rci'&&st.cfg[p.id]&&st.cfg[p.id].use);
+    const recap = `<div class="card"><h2>Plans à renseigner : ${st.name}</h2><div class="tw"><table><thead><tr><th>Plan</th><th>Rôle dans la saisie</th><th>Renseignement</th><th>Niveau à renseigner</th></tr></thead><tbody>${on.map(p=>{ const c=st.cfg[p.id]; return `<tr><td><b>${p.saName}</b></td><td>${stRole(p.id)}</td><td>${c.req?'<span class="b b-ok">Obligatoire</span>':'<span class="b b-neu">Facultatif</span>'}</td><td>${c.niv+1} — ${(p.lv[c.niv]||{}).lib||''}</td></tr>`; }).join('')}</tbody></table></div></div>`;
+    return page('campagne','','',`<button class="btn" data-act="cw-cancel">Annuler</button><button class="btn pri" data-act="cw-next">Suivant →</button>`)+stepper+
+    `<div class="card"><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 14px">
       <div class="fld"><label>Libellé <span style="color:var(--ko)">*</span></label><input id="cw-lib" value="${W.lib}"></div>
-      <div class="fld"><label>Structure budgétaire <span style="color:var(--ko)">*</span></label><select id="cw-cad">${(stInit(),DB.structs).map(s=>`<option value="${s.id}" ${s.id===W.struct?'selected':''}>${s.name}</option>`).join('')}</select></div>
+      <div class="fld"><label>Structure budgétaire <span style="color:var(--ko)">*</span></label><select id="cw-cad">${DB.structs.map(s=>`<option value="${s.id}" ${s.id===st.id?'selected':''}>${s.name}</option>`).join('')}</select></div>
       <div class="fld"><label>Type <span style="color:var(--ko)">*</span></label><select id="cw-type">${types.map(t=>`<option ${t===W.type?'selected':''}>${t}</option>`).join('')}</select></div>
       <div class="fld"><label>Exercice préparé <span style="color:var(--ko)">*</span></label><select id="cw-ex">${[2026,2027,2028].map(y=>`<option ${y==W.ex?'selected':''}>${y}</option>`).join('')}</select></div>
-      <div class="fld"><label>Sites qui renseignent la collecte</label><select id="cw-sites">${['Tous les sites'].concat(Object.values(SITE_LIB[DB.profil])).map(x=>`<option ${x===W.sites?'selected':''}>${x}</option>`).join('')}</select></div>
       <div class="fld"><label>Ouverture de la collecte <span style="color:var(--ko)">*</span></label><input id="cw-ouv" value="${W.ouv}"></div>
       <div class="fld"><label>Clôture de la collecte <span style="color:var(--ko)">*</span></label><input id="cw-clo" value="${W.clo}"></div>
+      <div class="fld"><label>Sites qui renseignent la collecte</label><select id="cw-sites">${['Tous les sites'].concat(Object.values(SITE_LIB[DB.profil])).map(x=>`<option ${x===W.sites?'selected':''}>${x}</option>`).join('')}</select></div>
       <div class="fld"><label>Pièce justificative demandée</label><select id="cw-pj">${['Non requise','Facultative','Obligatoire','Obligatoire si variation au-delà du seuil'].map(x=>`<option ${x===W.pj?'selected':''}>${x}</option>`).join('')}</select></div>
-      <div class="fld" style="align-self:end"><label style="display:flex;gap:8px;align-items:center;font-weight:500;color:var(--text)"><input type="checkbox" id="cw-rep" ${W.reports?'checked':''} style="width:auto">Reprendre automatiquement les reports de l’exercice précédent</label></div>
-    </div><div class="fld"><label>Instructions aux contributeurs</label><textarea class="fld-c" id="cw-instr" placeholder="Hypothèses, priorités, règles de justification…">${W.instr}</textarea></div><div id="cw-err" style="color:var(--ko);font-size:13px"></div></div>
-    <div class="md-f"><button class="btn" data-act="close-md">Annuler</button><button class="btn pri" data-act="cw-next">Suivant →</button></div>`, true);
-    return;
+      <div class="fld" style="grid-column:span 2"><label style="display:flex;gap:8px;align-items:center;font-weight:500;color:var(--text)"><input type="checkbox" id="cw-rep" ${W.reports?'checked':''} style="width:auto">Reprendre automatiquement les reports de l’exercice précédent</label></div>
+      <div class="fld" style="grid-column:span 2"><label>Instructions aux contributeurs</label><textarea class="fld-c" id="cw-instr" placeholder="Hypothèses, priorités, règles de justification…">${W.instr}</textarea></div>
+    </div><div id="cw-err" style="color:var(--ko);font-size:13px"></div></div>`+recap;
   }
-  showModal(`<div class="md-h"><h3 style="color:#2E427B">Nouvelle campagne — étape 2 sur 2 : périmètres de contribution</h3><button class="x" data-act="close-md">${ico('x')}</button></div>
-  <div class="md-b scroll"><p class="muted" style="margin-top:0;font-size:13px">Cochez les périmètres qui contribuent et affectez un contributeur. ${pub?'Fixez ici l’enveloppe de chaque responsable (minimum et maximum) : c’est le seul endroit où elle se saisit. Les enveloppes des partenaires viennent de « Comptes du portail ».':'Les enveloppes ne se ressaisissent pas : celles des directions viennent du <b>Cadrage budgétaire</b>, celles des partenaires de « Comptes du portail ».'} Elles se contrôlent à la soumission.</p>
-  <table><thead><tr><th></th><th>Périmètre</th><th>Type</th><th>Contributeur</th><th class="n">Enveloppe min (MGA)</th><th class="n">Enveloppe max (MGA)</th></tr></thead><tbody>
-  ${perims.map((p,k)=>`<tr><td><input type="checkbox" data-cwp="${k}" ${W.sel[k]===false?'':'checked'}></td><td><b>${p.code}</b>${p.lib!==p.code?`<br><span class="muted" style="font-size:12px">${p.lib}</span>`:''}</td><td>${p.kind}</td><td>${p.kind.startsWith('Partenaire')?p.contrib:`<select class="pin" id="cwc${k}">${USERS[DB.profil].map(u=>`<option ${u[0]===p.contrib?'selected':''}>${u[0]}</option>`).join('')}${USERS[DB.profil].some(u=>u[0]===p.contrib)?'':`<option selected>${p.contrib}</option>`}</select>`}</td>${pub&&!p.kind.startsWith('Partenaire')?`<td class="n"><input class="f-in" style="width:130px" id="cwmin${k}" value="${fmt(Math.round(p.b*.9/1e6)*1e6)}"></td><td class="n"><input class="f-in" style="width:130px" id="cwmax${k}" value="${fmt(Math.round(p.b*1.15/1e6)*1e6)}"></td>`:`<td class="n muted">—</td><td class="n">${mga(envSrc(p).max)}<div class="muted" style="font-size:11px">${envSrc(p).src}</div></td>`}</tr>`).join('')}
-  </tbody></table></div>
-  <div class="md-f"><button class="btn" data-act="cw-prev">← Retour</button><span style="flex:1"></span><button class="btn" data-act="close-md">Annuler</button><button class="btn pri" data-act="cw-create">Créer la campagne</button></div>`, true);
+  const perims = dirTotals().map(x=>({code:x.d[0], lib:x.d[1]||x.d[0], kind:pub?'Responsable':'Direction', contrib:x.d[2], b:x.b26})).concat(DB.partners.map(x=>({code:x.id, lib:x.org, kind:'Partenaire (portail)', contrib:x.contact, b:x.env})));
   S.cwPerims = perims;
+  return page('campagne','','',`<button class="btn" data-act="cw-prev">← Retour</button><button class="btn" data-act="cw-cancel">Annuler</button><button class="btn pri" data-act="cw-create">Créer la campagne</button>`)+stepper+
+  `<div class="card"><table><thead><tr><th></th><th>Périmètre</th><th>Type</th><th>Contributeur</th><th class="n">Activités du plan</th><th class="n">Enveloppe min (MGA)</th><th class="n">Enveloppe max (MGA)</th></tr></thead><tbody>
+  ${perims.map((p,k)=>{ const part=p.kind.startsWith('Partenaire'); return `<tr><td><input type="checkbox" data-cwp="${k}" ${W.sel[k]===false?'':'checked'}></td><td><b>${p.code}</b>${p.lib!==p.code?`<br><span class="muted" style="font-size:12px">${p.lib}</span>`:''}</td><td>${p.kind}</td><td>${part?p.contrib:`<select class="pin" id="cwc${k}" data-cwk="${k}">${USERS[DB.profil].map(u=>`<option ${u[0]===p.contrib?'selected':''}>${u[0]}</option>`).join('')}${USERS[DB.profil].some(u=>u[0]===p.contrib)?'':`<option selected>${p.contrib}</option>`}</select>`}</td><td class="n" id="cwa${k}">${part?'<span class="muted">—</span>':actCount(p.contrib)}</td>${pub&&!part?`<td class="n"><input class="f-in" style="width:130px" id="cwmin${k}" value="${fmt(Math.round(p.b*.9/1e6)*1e6)}"></td><td class="n"><input class="f-in" style="width:130px" id="cwmax${k}" value="${fmt(Math.round(p.b*1.15/1e6)*1e6)}"></td>`:`<td class="n muted">—</td><td class="n">${mga(envSrc(p).max)}<div class="muted" style="font-size:11px">${envSrc(p).src}</div></td>`}</tr>`; }).join('')}
+  </tbody></table></div>`;
 }
 const dnum = d => { const [a,b,c]=d.split('/'); return +(c+b+a); };
 function dirTotals(){
@@ -29261,11 +29264,11 @@ const TODAY_S = '21/12/2026';
 /* Onglets des écrans regroupés : go('ecran#onglet') ouvre directement l’onglet */
 const TABQ = {};
 const TABS = () => ({alertes:[['cons','Alertes de consommation'],['ecarts','Écarts commentés']], versions:[['list','Versions'],['cmp','Comparer deux versions']],
-  atterrissage:isPub()?null:[['att','Atterrissage 2026'],['roll','Prévisions glissantes 12 mois']], categories:[['cat','Par catégorie'],['fin','Par bailleur'],['ptba','PTBA 2027 et solde']]});
+  atterrissage:isPub()?null:[['att','Atterrissage 2026'],['roll','Prévisions glissantes 12 mois']], categories:[['cat','Par catégorie'],['fin','Par bailleur'],['ptba','PTBA 2027 et solde']], suivi:[['crit','Par critère et période'],['pluri',isPub()?'Depuis le démarrage':'Pluriannuelle']].concat(isPub()?[['fin','Par financement et catégorie']]:[])});
 const tabOf = sc => { const T=TABS()[sc]; return T ? (T.some(t=>t[0]===TABQ[sc])?TABQ[sc]:T[0][0]) : ''; };
 const tabsOf = sc => { const T=TABS()[sc]; if(!T) return ''; const c=tabOf(sc); return `<div class="seg" style="margin:0 0 14px">${T.map(t=>`<button class="${t[0]===c?'on':''}" data-a2="tabq" data-s="${sc}" data-t="${t[0]}">${t[1]}</button>`).join('')}</div>`; };
 const _go0 = go;
-go = function(id){ if(typeof id==='string'&&id.includes('#')){ const [a,t]=id.split('#'); TABQ[a]=t; id=a; } else if(typeof id==='string') delete TABQ[id]; S.hl=null; if(id!=='epl'&&id!=='epr') EPS.open=null; if(typeof UIX!=='undefined') Object.keys(UIX.tab).forEach(k=>{ if(k.startsWith('c|'+id+'|')) delete UIX.tab[k]; }); return _go0(id); };
+go = function(id){ if(id==='categories') id='suivi#fin'; else if(id==='pluri') id='suivi#pluri'; if(typeof id==='string'&&id.includes('#')){ const [a,t]=id.split('#'); TABQ[a]=t; id=a; } else if(typeof id==='string') delete TABQ[id]; S.hl=null; if(id!=='epl'&&id!=='epr') EPS.open=null; if(typeof UIX!=='undefined') Object.keys(UIX.tab).forEach(k=>{ if(k.startsWith('c|'+id+'|')) delete UIX.tab[k]; }); return _go0(id); };
 const nowHM = () => { const d=new Date(); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
 const opt2 = (arr,v) => arr.map(o=>Array.isArray(o)?`<option value="${o[0]}" ${String(o[0])===String(v)?'selected':''}>${o[1]}</option>`:`<option ${o===v?'selected':''}>${o}</option>`).join('');
 const pctS = (a,b) => b ? (Math.round(a/b*1000)/10).toLocaleString('fr-FR')+' %' : '—';
@@ -30274,7 +30277,8 @@ function svRow(cls,label,z,key,flag){
   <td class="n sep">${D(z[EX.base],{...P,k:'x',ks:[EX.base],t:L.baseL()+' — '+lb})}</td>${EX.both?`<td class="n">${D(z.pay,{...P,k:'x',ks:['pay'],base:'pay',t:'Réalisé payé — '+lb})}</td><td class="n">${fmt(z.ord-z.pay)}</td>`:''}${EX.man?`<td class="n">${D(z.man,{...P,k:'x',ks:['man'],t:'Mandats non engagés — '+lb})}</td>`:''}${EX.mar?`<td class="n">${D(z.mar,{...P,k:'x',ks:['mar'],t:L.mar+' — '+lb})}</td>`:''}<td class="n"><b>${D(z.tot,{...P,k:'x',ks:cs,t:'Total consommé — '+lb})}</b></td><td class="n">${D(z.bP,{...P,k:'bud',p:1,t:'Budget de la période — '+lb})}</td><td class="n" style="color:${z.bP-z.tot<0?'var(--ko)':'inherit'}">${D(z.bP-z.tot,{...P,k:'disp',p:1,ks:cs,t:'Disponible sur la période — '+lb})}</td>${execCell(z.tot,z.bP)}
   <td class="n sep">${D(z.bA,{...Y,k:'bud',t:'Budget annuel 2026 — '+lb})}</td><td class="n">${D(z.totA,{...Y,k:'x',ks:cs,t:'Total consommé 2026 — '+lb})}</td>${EX.both?`<td class="n">${D(z.payA,{...Y,k:'x',ks:['pay'],base:'pay',t:'Réalisé payé 2026 — '+lb})}</td>`:''}<td class="n" style="color:${z.bA-z.totA<0?'var(--ko)':'inherit'}">${D(z.bA-z.totA,{...Y,k:'disp',ks:cs,t:'Disponible annuel — '+lb})}</td>${execCell(z.totA,z.bA)}${EX.both?payCell(z.payA,z.bA):''}</tr>`;
 }
-V.suivi = () => {
+V.suivi = () => { const tb=tabOf('suivi'), tmp=document.createElement('div'); tmp.innerHTML=tb==='crit'?V.suivi0():tb==='pluri'?V.pluri():V.categories(); const cr=tmp.querySelector('.crumb'), ph=tmp.querySelector('.ph'); if(cr) cr.innerHTML=crumbOf('suivi'); if(ph){ const h1=ph.querySelector('h1'); if(h1) h1.textContent='Situation budgétaire'; ph.insertAdjacentHTML('afterend', tabsOf('suivi')); } return tmp.innerHTML; };
+V.suivi0 = () => {
   const pub=isPub(), A=axes(), d=suiviData(), mo=(m,end)=>`${end?['31','28','31','30','31','30','31','31','30','31','30','31'][m]:'01'}/${String(m+1).padStart(2,'0')}/2026`;
   const opt=(arr,val)=>arr.map(x=>`<option value="${x[0]}" ${String(x[0])===String(val)?'selected':''}>${x[1]}</option>`).join('');
   const months=MONTHS.map((m,i)=>[i,m.charAt(0).toUpperCase()+m.slice(1)+' 2026']);
@@ -30737,49 +30741,16 @@ const SAFIN = `01|Prêt FIDA – FIDA01|1|
 0101|Génie civil|2|01
 0102|Consultants|2|01
 0103|Équipements et matériels|2|01
-0104|Dons et subventions|2|01
-0105|Coûts de fonctionnement|2|01
-0106|Formation|2|01
-0108|Non alloué|2|01
-02|Fonds fiduciaires ASAP|1|
-0201|ASAP — catégorie 1|2|02
 03|Gouvernement malagasy|1|
 0301|Contrepartie de l’État|2|03
-04|Apport bénéficiaires|1|
-0401|Apport bénéficiaires|2|04
 05|Crédit IDA – IDA01|1|
-0501|Biens, travaux, services, coûts opérationnels|2|05
+0501|Biens, travaux, services|2|05
 0502|Services de consultants|2|05
 0503|Transferts aux sous-projets|2|05
-0504|Réponse d’urgence (CERC)|2|05
-06|Crédit IDA – IDA02|1|
-0601|Biens, travaux, services, coûts opérationnels|2|06
-0602|Services de consultants|2|06
-0603|Transferts aux sous-projets|2|06
-0604|Réponse d’urgence (CERC)|2|06
 07|Prêt BAD – BAD01|1|
 0701|Biens (GOODS)|2|07
 0702|Travaux (WORKS)|2|07
-0703|Services (SERVICES)|2|07
-0707|Non alloué (Unallocated)|2|07
-08|Prêt BAD – BAD02|1|
-0801|Biens (GOODS)|2|08
-0802|Travaux (WORKS)|2|08
-0803|Services (SERVICES)|2|08
-0807|Non alloué (Unallocated)|2|08
-09|Prêt BAD – BAD03|1|
-0901|Biens (GOODS)|2|09
-0902|Travaux (WORKS)|2|09
-0903|Services (SERVICES)|2|09
-0907|Non alloué (Unallocated)|2|09
-10|Don FIDA – FIDA02|1|
-1001|Génie civil|2|10
-1002|Consultants|2|10
-1003|Équipements et matériels|2|10
-1004|Dons et subventions|2|10
-1005|Coûts de fonctionnement|2|10
-1006|Formation|2|10
-1008|Non alloué|2|10`.split('\n').map(l=>{ const a=l.split('|'); return {code:a[0],lib:a[1],lvl:+a[2],parent:a[3]||''}; });
+0703|Services (SERVICES)|2|07`.split('\n').map(l=>{ const a=l.split('|'); return {code:a[0],lib:a[1],lvl:+a[2],parent:a[3]||''}; });
 function buildPlans(){
   const pub=isPub(), L=DB.lines, uniq=a=>[...new Set(a)];
   const cpts = uniq(L.map(l=>l.cpt)).sort();
@@ -31180,6 +31151,7 @@ document.addEventListener('click', e=>{
     case 'dup-del': { const k=DB.ops.findIndex(o=>o.ref===el.dataset.ref); const key=S.dupKey; if(k>-1) DB.ops.splice(k,1); toast(`Doublon ${el.dataset.ref} annulé ; les totaux sont recalculés.`); renderNav(); render(); openDup(ENTKEY_DUP); break; }
     case 'dup-ok': { el.dataset.ref.split(',').forEach(r=>{ const o=DB.ops.find(x=>x.ref===r); if(o) o.notdup=true; }); toast('Marqué comme « pas un doublon » : ne sera plus signalé.'); renderNav(); render(); openDup(ENTKEY_DUP); break; }
     case 'camp-new': S.cw=null; openCampWizard(1); break;
+    case 'cw-cancel': S.cwOn=false; S.cw=null; render(); break;
     case 'cw-next': { const W=S.cw; W.struct=$('#cw-cad').value; W.lib=$('#cw-lib').value.trim(); W.type=$('#cw-type').value; W.ex=+$('#cw-ex').value; W.ouv=$('#cw-ouv').value.trim(); W.clo=$('#cw-clo').value.trim(); W.pj=$('#cw-pj').value; W.sites=$('#cw-sites').value; W.reports=$('#cw-rep').checked; W.instr=$('#cw-instr').value;
       if(!W.lib||!/^\d\d\/\d\d\/\d{4}$/.test(W.ouv)||!/^\d\d\/\d\d\/\d{4}$/.test(W.clo)){ $('#cw-err').textContent='Renseignez le libellé et des dates au format JJ/MM/AAAA.'; break; }
       if(dnum(W.clo)<=dnum(W.ouv)){ $('#cw-err').textContent='La clôture doit être postérieure à l’ouverture.'; break; }
@@ -31190,7 +31162,7 @@ document.addEventListener('click', e=>{
       if(!P.length){ toast('Sélectionnez au moins un périmètre.'); break; }
       const n=DB.camps.filter(c=>c.ex===W.ex).length+1, id=(isPub()?'CP-':'BUD-')+W.ex+'-'+String(n).padStart(2,'0'), st=dnum(W.ouv)<=20261220?'Collecte ouverte':'Planifiée';
       DB.camps.unshift({id, lib:W.lib, type:W.type, ex:W.ex, ouv:W.ouv, clo:W.clo, st, reports:W.reports, sites:W.sites, pj:W.pj, struct:W.struct||(DB.structs&&DB.structs[0].id), instr:W.instr, perims:P, hist:[{d:'20/12/2026',t:`Campagne créée par ${DB.me} — ${P.length} périmètres`}].concat(st==='Collecte ouverte'?[{d:'20/12/2026',t:'Collecte ouverte — les contributeurs sont prévenus (SoftBudget et portail de services)'}]:[])});
-      closeAll(); S.campOpen=id; S.campTab='per'; toast(st==='Collecte ouverte'?`Campagne ${id} lancée : ${P.length} contributeurs prévenus.`:`Campagne ${id} planifiée : la collecte s’ouvrira le ${W.ouv}.`); go('campagne'); break; }
+      closeAll(); S.cwOn=false; S.cw=null; S.campOpen=id; S.campTab='per'; toast(st==='Collecte ouverte'?`Campagne ${id} lancée : ${P.length} contributeurs prévenus.`:`Campagne ${id} planifiée : la collecte s’ouvrira le ${W.ouv}.`); go('campagne'); break; }
     case 'camp-back': S.campOpen=null; render(); break;
     case 'camp-tab': S.campTab=el.dataset.t; render(); break;
     case 'camp-go': S.campOpen=el.dataset.id; go('campagne'); break;
@@ -31665,6 +31637,7 @@ function simplePrune(root){ if(!root) return; const ids=new Set(menu().flatMap(g
   function cvSeed(){ var W=[.4,.3,.2,.1]; CONV.forEach(function(c){ if(c.fin==='RPI') return; var ks=cvPostes('fincat',c.id), k=c.fin==='BAD'?.9:1, o={}, acc=0; ks.forEach(function(x,j){ var a=j<ks.length-1?Math.round(c.mt*k*(W[j]||0)/1e6)*1e6:Math.round(c.mt*k/1e6)*1e6-acc; if(j<ks.length-1) acc+=a; o[x.code]=Math.max(0,a); }); c.v.fincat=o; }); var ps=cvPostes('bud'), r=[.5,.3,.2,0,0,0,0,0]; CONV.forEach(function(c,i){ if(c.fin==='RPI') return; var k=c.fin==='BAD'?.9:1, o={}, acc=0; ps.forEach(function(x,j){ var a=j<ps.length-1?Math.round(c.mt*k*(r[j]||0)/1e6)*1e6:Math.round(c.mt*k/1e6)*1e6-acc; if(j<ps.length-1) acc+=a; o[x.code]=Math.max(0,a); }); c.v.bud=o; }); }
   function cvSum(c,pid){ var o=(c.v[pid]||{}); return Object.keys(o).reduce(function(a,k){ return a+(o[k]||0); },0); }
   var CVD = null;
+  document.addEventListener('change', function(e){ var t=e.target; if(t.id==='cw-cad'&&S.cwOn){ var W=S.cw; W.struct=t.value; W.lib=document.getElementById('cw-lib').value; W.type=document.getElementById('cw-type').value; W.ex=+document.getElementById('cw-ex').value; W.ouv=document.getElementById('cw-ouv').value; W.clo=document.getElementById('cw-clo').value; W.pj=document.getElementById('cw-pj').value; W.sites=document.getElementById('cw-sites').value; W.reports=document.getElementById('cw-rep').checked; W.instr=document.getElementById('cw-instr').value; render(); } else if(t.dataset&&t.dataset.cwk){ var c=document.getElementById('cwa'+t.dataset.cwk); if(c) c.textContent=actCount(t.value); } });
   document.addEventListener('click', function(e){
     var b=e.target.closest('[data-ev^="st-"]'); if(!b||b.tagName==='SELECT'||b.tagName==='INPUT') return; var ev=b.dataset.ev, id=b.dataset.id, E=S.stEdit, st=DB.structs&&DB.structs.find(function(x){ return x.id===id; });
     var cp=function(c){ return JSON.parse(JSON.stringify(c)); };
