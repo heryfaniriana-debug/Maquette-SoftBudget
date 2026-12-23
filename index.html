@@ -28006,6 +28006,19 @@ tr.tot td{background:var(--n50)!important;border-top:1px solid var(--n200)!impor
 .vacc summary:hover{background:#F8FAFD}.vacc .vic{width:32px;height:32px;border-radius:8px;background:var(--n50);display:grid;place-items:center;color:var(--navy-700);flex:none}.vacc .vic svg{width:16px;height:16px}
 .vacc .vt{flex:1;min-width:0}.vacc .vt small{display:block;font-weight:400;font-size:12.5px;color:var(--n600);margin-top:2px}.vacc .vch{width:16px;height:16px;fill:none;stroke:var(--n600);stroke-width:2;transition:transform .15s}.vacc[open] .vch{transform:rotate(180deg)}
 tr.cv-on td{background:#EEF2FB!important}
+body[data-scr="plansconf"] .ph h1,body[data-scr^="pl_"] .ph h1,body[data-scr="plansconf"] .ph .eyebrow,body[data-scr^="pl_"] .ph .eyebrow{display:none}
+body[data-scr="plansconf"] .ph,body[data-scr^="pl_"] .ph{min-height:0;padding:10px 24px;justify-content:flex-end}
+body[data-scr="plansconf"] .ph .acts,body[data-scr^="pl_"] .ph .acts{flex-wrap:wrap;justify-content:flex-end;gap:8px}
+body[data-scr="plansconf"] .ph .acts .btn:disabled,body[data-scr^="pl_"] .ph .acts .btn:disabled{display:inline-flex;opacity:.45}
+.ph .acts .btn.sm .ico,.ph .acts .btn.sm svg{width:14px;height:14px;margin-right:6px}
+.sa-card{background:#fff;border:1px solid #D6D9E0;border-radius:16px;padding:0 18px 18px;margin:14px 0}
+.sa-tabs{display:flex;gap:6px;border-bottom:1px solid #E9EBF0;margin:0 0 16px}
+.sa-tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:14px 16px;font:600 13.5px var(--fb);color:#5B606D;cursor:pointer;margin-bottom:-1px}
+.sa-tabs button.on{color:#2E427B;border-bottom-color:#2E427B}
+.sa-tabs .pill{background:#E9EBF0;border-radius:8px;padding:2px 8px;font-size:11.5px;font-weight:700;margin-left:8px;color:#474C58}
+.sa-sub{display:flex;justify-content:space-between;align-items:center;padding:0 4px 12px}.sa-sub b{font-size:14px}.sa-sub span{font-size:13px;color:#5B606D}
+.srt{opacity:.45;margin-left:6px;font-size:12px}
+body[data-scr^="pl_"] .ux-exp,body[data-scr="plansconf"] .ux-exp{display:none}
 .sa-bar{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:0 0 12px}.sa-bar input{width:84px;text-align:right}body[data-scr="saisie"] .ph .acts .btn:disabled{display:none}
 .vacc .vbody{padding:4px 4px 18px 48px}.vacc .vbt{display:flex;gap:8px;flex:none}
 body[data-gate="wait"] .ph .acts{display:flex}
@@ -28089,7 +28102,7 @@ const mga = n => fmt(n);
 const mio = n => (n/1e6).toLocaleString('fr-FR',{maximumFractionDigits:1}) + ' M';
 const pct = (a,b) => b ? Math.round(a/b*100) : 0;
 function prng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-const ICO = {plus:'<path d="M12 5v14M5 12h14"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',pin:'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',layers:'<path d="M12 3 2 8l10 5 10-5-10-5z"/><path d="m2 13 10 5 10-5"/>',
+const ICO = {plus:'<path d="M12 5v14M5 12h14"/>',print:'<path d="M6 9V3h12v6M6 18H4v-7h16v7h-2"/><path d="M6 14h12v7H6z"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',ul:'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',save:'<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',pin:'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',layers:'<path d="M12 3 2 8l10 5 10-5-10-5z"/><path d="m2 13 10 5 10-5"/>',
   home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
   edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4z"/>',
   gauge:'<path d="M12 14 16 9"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/>',
@@ -30829,12 +30842,14 @@ const FMT = ['Numérique','Alphabétique','Alphanumérique'], LVT = ['Aucun','CO
 const saBar = (btns) => `<div class="satb">${btns.map(b=>b?`<button class="btn sm ${b[2]||''}" data-act="${b[1]}" ${b[3]?'disabled':''}>${b[0]}</button>`:'<span class="sep"></span>').join('')}</div>`;
 const saModes = (cur, act) => `<div class="seg" style="margin-left:auto">${['Saisie','Liste'].map(m=>`<button class="${cur===m?'on':''}" data-act="${act}" data-m="${m}">${m}</button>`).join('')}</div>`;
 /* --- Configuration des plans (même écran que Soft Accounting) --- */
-V.plansconf = () => {
+V.plansconf0 = () => {
   const A=cohAnoms(), mode=S.pcMode||'Liste', sel=DB.plans.find(p=>p.id===S.pcSel)||DB.plans[0], d=S.pcDraft;
-  const head = page('plansconf','','Base commune avec Soft Accounting : même écran (Paramétrages › Gestion des plans › Configuration des plans), sans synchronisation : code, libellé, abréviation et niveaux de chaque plan. SoftBudget y ajoute, pour chaque plan, son utilisation et les niveaux proposés dans les analyses (tableau de suivi, états personnalisés, analyses pluriannuelles), avec le niveau par défaut.');
-  const bar = `<div class="card" style="padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">${saBar([[ico('edit')+'Modifier','pc-mod','',mode==='Saisie'&&d],[ico('check')+'Enregistrer','pc-save','pri',!d],['Annuler','pc-cancel','',!d],null,['Imprimer','pc-print'],[ico('dl')+'Exporter','pc-exp']])}${saModes(mode,'pc-mode')}</div>`;
+  const tbA=(l,a,c,off,ic)=>`<button class="btn sm ${c||''}" data-act="${a}" ${off?'disabled':''}>${ic?ico(ic):''}${l}</button>`;
+  const acts = tbA('Imprimer','pc-print','',false,'print')+tbA('Exporter','pc-exp','',false,'dl')+tbA('Modifier','pc-mod','',mode==='Saisie'&&d?true:false,'edit')+tbA('Annuler','pc-cancel','',!d,'x')+tbA('Enregistrer','pc-save',d?'pri':'',!d,'save')+'<!--/sa-->';
+  const head = page('plansconf','','',acts);
+  const bar = '';
   if(mode==='Liste') return head + bar + `<div class="card"><div class="muted" style="font-size:12px;margin-bottom:8px">Double-clic ou « Modifier » pour ouvrir la ligne en saisie.</div><table><thead><tr><th>Code</th><th>Libellé du plan</th><th>Abréviation</th><th class="n">Nombre de niveaux</th><th>Niveaux d’analyse</th><th>Utilisé dans SoftBudget</th></tr></thead><tbody>
-    ${DB.plans.map(p=>{const n=A.filter(a=>a.plan===p).length; return `<tr class="click ${p===sel?'selr':''}" data-pcrow="${p.id}"><td class="code">${p.code}</td><td><b>${p.lib}</b>${p.principal?`<br><span class="b b-info">${isPub()?'Plan obligatoire — axe du PTBA':'Plan obligatoire — axe budgétaire'}</span>`:''}</td><td class="code">${p.abr}</td><td class="n">${p.lv.length}</td><td style="font-size:12.5px">${p.lv.map((l,i)=>anaOn(l)?(i===anaDef(p)?'<b>'+l.lib+'</b>':l.lib):'').filter(Boolean).join(' › ')}</td><td>${p.principal?'<span class="muted" style="font-size:12px">Obligatoire</span>':`<label class="sw ${p.used?'on':''}" data-act="pl-use" data-id="${p.id}"><i></i>${p.used?'Oui':'Non'}</label>`}</td></tr>`;}).join('')}</tbody></table></div>`;
+    ${DB.plans.filter(p=>p.id!=='rci').map(p=>{const n=A.filter(a=>a.plan===p).length; return `<tr class="click ${p===sel?'selr':''}" data-pcrow="${p.id}"><td class="code">${p.code}</td><td><b>${p.saName}</b>${p.principal?`<br><span class="b b-info">${isPub()?'Plan obligatoire — axe du PTBA':'Plan obligatoire — axe budgétaire'}</span>`:''}</td><td class="code">${p.abr}</td><td class="n">${p.lv.length}</td><td style="font-size:12.5px">${p.lv.map((l,i)=>anaOn(l)?(i===anaDef(p)?'<b>'+l.lib+'</b>':l.lib):'').filter(Boolean).join(' › ')}</td><td>${p.principal?'<span class="muted" style="font-size:12px">Obligatoire</span>':`<label class="sw ${p.used?'on':''}" data-act="pl-use" data-id="${p.id}"><i></i>${p.used?'Oui':'Non'}</label>`}</td></tr>`;}).join('')}</tbody></table></div>`;
   const x = d || sel, ro = !d;
   return head + bar + `<div class="card"><div class="safrm"><div class="fld"><label>Code</label><input value="${x.code}" disabled></div>
     <div class="fld"><label>Libellé du plan <span class="req-s">*</span></label><input data-pcf="lib" value="${x.lib.replace(/"/g,'&quot;')}" ${ro?'disabled':''}></div>
@@ -30850,26 +30865,28 @@ const posteSt = (p,y) => { if(!(p.sync&&CONN.SA)) return '<span class="b b-neu">
 function orderPostes(p){ const o=[]; const add=par=>p.postes.filter(y=>(y.parent||'')===par).forEach(y=>{ if(o.includes(y)) return; o.push(y); add(y.code); }); add(''); p.postes.forEach(y=>{ if(!o.includes(y)) o.push(y); }); return o; }
 const behLast = y => [y.imput?'Imputable':'',y.budg?'Budgétisable':'',y.qte?'Quantités':''].filter(Boolean).join(', ')||'—';
 const behAna = y => [y.ventil?'Ventilation obligatoire':'', y.ctrl&&y.ctrl!=='Aucun'?'Contrôle '+y.ctrl.toLowerCase():''].filter(Boolean).join(', ')||'—';
-V.plans = (pid) => { respSeed(); if(pid){ if(S.psLast!==pid){ S.psFilt={}; S.psPage=0; S.psSel=null; S.psDraft=null; S.psMode='Liste'; S.psLast=pid; } S.planOpen=pid; }
+V.plans0 = (pid) => { respSeed(); if(pid){ if(S.psLast!==pid){ S.psFilt={}; S.psPage=0; S.psSel=null; S.psDraft=null; S.psMode='Liste'; S.psLast=pid; } S.planOpen=pid; }
   const used = DB.plans.filter(p=>p.used);
   if(!used.find(p=>p.id===S.planOpen)) S.planOpen = (used.find(p=>p.principal)||used[0]).id;
   const p=curPlan(), mode=S.psMode||'Liste', d=S.psDraft, selY=p.postes.find(y=>y.code===S.psSel), sync=false;
-  const head = page('pl_'+p.id,'','');
+  const tbA=(l,a,c,off,ic)=>`<button class="btn sm ${c||''}" data-act="${a}" ${off?'disabled':''}>${ic?ico(ic):''}${l}</button>`;
+  const acts = tbA('Importer','ps-imp','',!!d||!canPlan(),'ul')+tbA('Imprimer','pc-print','',false,'print')+tbA('Exporter','pc-exp','',false,'dl')+tbA('Modifier','ps-mod','',!!d||!selY,'edit')+tbA('Supprimer','ps-del','',!!d||!selY,'trash')+tbA('Annuler','ps-cancel','',!d,'x')+tbA('Enregistrer','ps-save',d?'pri':'',!d,'save')+tbA('Ajouter','ps-add','pri',!!d,'plus')+'<!--/sa-->';
+  const head = page('pl_'+p.id,'','',acts);
   const tabs = '';
-  const bar = `<div class="card" style="padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">${saBar([['+ Ajouter','ps-add','',!!d],[ico('edit')+'Modifier','ps-mod','',!!d||!selY],['Supprimer','ps-del','',!!d||!selY],[ico('check')+'Enregistrer','ps-save','pri',!d],['Annuler','ps-cancel','',!d],null,[ico('dl')+'Importer','ps-imp','',!!d||!canPlan()],['Imprimer','pc-print'],[ico('dl')+'Exporter','pc-exp']])}${sync?`<button class="btn sm" data-entry="plan|sync">${ico('sync')}Synchroniser avec Soft Accounting</button>`:''}${saModes(mode,'ps-mode')}</div>`;
-  const info = `<div class="muted" style="font-size:12.5px;margin:-6px 0 12px">${p.lib} · code ${p.code} · ${p.lv.map(l=>`${l.lib} (${l.fmt.toLowerCase()}, ${l.nb} car.)`).join(' › ')} · base commune Soft Accounting / SoftBudget</div>`;
+  const bar = '';
+  const info = '';
   if(mode==='Liste'){
     const F=S.psFilt||{}, sz=S.psSize||10, spec=p.id==='fin'?'Bailleur':p.id==='cpt'?'Sens habituel':'';
     const cl = y => ({code:y.code, lib:y.lib, niv:String(p.niv.indexOf(y.niv)+1), par:y.parent||'', spec:p.id==='fin'?finBail(p,y):p.id==='cpt'?(y.sens||(/^[79]/.test(y.code)?'Crédit':'Débit')):'', st:y.actif!==false?'Actif':'Inactif'});
-    const rows=orderPostes(p).filter(y=>{ const c=cl(y); return Object.keys(F).every(k=>!F[k]||(k==='st'?c.st===F[k]:String(c[k]).toLowerCase().includes(F[k].toLowerCase()))); });
+    let rows=orderPostes(p).filter(y=>{ const c=cl(y); return Object.keys(F).every(k=>!F[k]||(k==='st'?c.st===F[k]:String(c[k]).toLowerCase().includes(F[k].toLowerCase()))); }); if(S.psSort){ const k=S.psSort.k, dd=S.psSort.d; rows=rows.slice().sort((a,b)=>String(cl(a)[k]).localeCompare(String(cl(b)[k]),'fr',{numeric:true})*dd); }
     const pages=Math.max(1,Math.ceil(rows.length/sz)), pg=Math.min(S.psPage||0,pages-1), vis=rows.slice(pg*sz,pg*sz+sz);
     const fi=(k,l)=>`<td><input class="pin" data-psfilt="${k}" value="${(F[k]||'').replace(/"/g,'&quot;')}" placeholder="Filtrer ${l}"></td>`, nc=spec?6:5;
-    return head + info + bar + `<div class="card"><div class="muted" style="font-size:12px;margin-bottom:8px">Double-clic ou « Modifier » pour ouvrir la ligne en saisie.</div><div class="tw"><table><thead><tr><th>Code</th><th>Libellé</th><th>Niveau</th><th>Code parent</th>${spec?`<th>${spec}</th>`:''}<th>Statut</th></tr>
+    return head + info + bar + `<div class="card"><div class="sa-sub"><b>Plan ${p.saName}</b><span>Double-clic ou « Modifier » pour ouvrir la ligne en saisie</span></div><div class="tw"><table><thead><tr>${[['code','Code'],['lib','Libellé'],['niv','Niveau'],['par','Code parent']].concat(spec?[['spec',spec]]:[],[['st','Statut']]).map(c=>`<th data-pssort="${c[0]}" style="cursor:pointer">${c[1]}<span class="srt">${S.psSort&&S.psSort.k===c[0]?(S.psSort.d>0?'↑':'↓'):'↕'}</span></th>`).join('')}</tr>
       <tr>${fi('code','Code')}${fi('lib','Libellé')}${fi('niv','Niveau')}${fi('par','Code parent')}${spec?fi('spec',spec):''}<td><select class="pin" data-psfilt="st"><option value="">Tous</option><option ${F.st==='Actif'?'selected':''}>Actif</option><option ${F.st==='Inactif'?'selected':''}>Inactif</option></select></td></tr></thead><tbody>
       <tr class="click" data-act="ps-add1"><td colspan="${nc}"><b>+ Nouvel élément de niveau 1</b></td></tr>
       ${vis.map(y=>{const c=cl(y), lvl=p.niv.indexOf(y.niv); return `<tr class="click ${y.code===S.psSel?'selr':''} ${lvl===0&&p.niv.length>1?'sub':''}" data-prow="${y.code}"><td class="code" style="padding-left:${10+lvl*14}px">${y.code}</td><td style="min-width:230px">${y.lib}${y.man?' <span class="src src-MAN" style="cursor:default">Saisie manuelle</span>':''}</td><td>${c.niv}</td><td class="code">${c.par}</td>${spec?`<td>${c.spec}</td>`:''}<td>${y.actif!==false?'<span class="b b-ok">Actif</span>':'<span class="b b-neu">Inactif</span>'}</td></tr>`;}).join('')}
       </tbody></table></div>
-      <div style="display:flex;align-items:center;gap:8px;justify-content:flex-end;margin-top:10px;font-size:13px">Lignes par page <select class="pin" data-pssize style="width:auto">${[10,25,50,100].map(n=>`<option ${n===sz?'selected':''}>${n}</option>`).join('')}</select><button class="btn sm" data-pspage="${pg-1}" ${pg?'':'disabled'}>Précédent</button><span>${pg+1} / ${pages}</span><button class="btn sm" data-pspage="${pg+1}" ${pg<pages-1?'':'disabled'}>Suivant</button></div></div>`;
+      <div style="display:flex;align-items:center;gap:8px;justify-content:flex-end;margin-top:10px;font-size:13px">Lignes par page <select class="pin" data-pssize style="width:auto">${[10,25,50,100].map(n=>`<option ${n===sz?'selected':''}>${n}</option>`).join('')}</select><button class="btn sm" data-pspage="${pg-1}" ${pg?'':'disabled'}>Précédent</button>${Array.from({length:pages},(_,i)=>i).filter(i=>Math.abs(i-pg)<3||i===0||i===pages-1).map(i=>`<button class="btn sm ${i===pg?'pri':''}" data-pspage="${i}" style="min-width:34px">${i+1}</button>`).join('')}<button class="btn sm" data-pspage="${pg+1}" ${pg<pages-1?'':'disabled'}>Suivant</button></div></div>`;
   }
   const y = d || selY;
   if(!y) return head + tabs + info + bar + `<div class="card"><p class="muted">Sélectionnez une ligne dans la liste, ou utilisez « Ajouter ».</p></div>`;
@@ -30889,6 +30906,9 @@ V.plans = (pid) => { respSeed(); if(pid){ if(S.psLast!==pid){ S.psFilt={}; S.psP
     ${ro?`<div style="margin-top:10px">${posteSt(p,y)}</div>`:''}<div id="ps-err" style="color:var(--ko);font-size:13px;margin-top:8px"></div></div>`;
 };
 const canPlan = () => true;
+function saWrap(out, mode, act, cnt){ const k=out.indexOf('<!--/sa-->'); if(k<0) return out; const cut=k+10+'</div></div>'.length; return out.slice(0,cut)+'<div class="sa-card"><div class="sa-tabs">'+['Saisie','Liste'].map(m=>`<button class="${mode===m?'on':''}" data-act="${act}" data-m="${m}">${m}${m==='Liste'?`<span class="pill">${cnt}</span>`:''}</button>`).join('')+'</div><div class="sa-in">'+out.slice(cut)+'</div></div>'; }
+V.plans = (pid) => { const o=V.plans0(pid), p=curPlan(); return saWrap(o, S.psMode||'Liste', 'ps-mode', p.postes.length+' lignes'); };
+V.plansconf = () => saWrap(V.plansconf0(), S.pcMode||'Liste', 'pc-mode', DB.plans.filter(p=>p.id!=='rci').length+' plans');
 function finBail(p,y){ const r=y.parent?(p.postes.find(z=>z.code===y.parent)||y):y, l=r.lib; return /FIDA/.test(l)?'FIDA':/ASAP/.test(l)?'ASAP':/IDA/.test(l)?'IDA':/BAD/.test(l)?'BAD':/Gouvernement/.test(l)?'Gouvernement malagasy':/bénéficiaires/i.test(l)?'Bénéficiaires':''; }
 ['cpt','bud','cat','geo','fin','prod','inv','rci'].forEach(id=>{ V['pl_'+id]=()=>V.plans(id); });
 function psCheck(p, y){
@@ -31625,14 +31645,14 @@ function simplePrune(root){ if(!root) return; const ids=new Set(menu().flatMap(g
   document.addEventListener('change', function(e){ var t=e.target;
     if(t.dataset&&t.dataset.psfilt!==undefined){ S.psFilt=S.psFilt||{}; S.psFilt[t.dataset.psfilt]=t.value; S.psPage=0; render(); enhance&&0; }
     else if(t.dataset&&t.dataset.pssize!==undefined){ S.psSize=+t.value; S.psPage=0; render(); } });
-  document.addEventListener('click', function(e){ var b=e.target.closest('[data-pspage],[data-act="ps-add1"]'); if(!b) return;
+  document.addEventListener('click', function(e){ var s=e.target.closest('[data-pssort]'); if(s){ var k=s.dataset.pssort; S.psSort=(S.psSort&&S.psSort.k===k)?(S.psSort.d>0?{k:k,d:-1}:null):{k:k,d:1}; render(); return; } var b=e.target.closest('[data-pspage],[data-act="ps-add1"]'); if(!b) return;
     if(b.dataset.pspage!==undefined){ S.psPage=+b.dataset.pspage; render(); }
     else { var p=curPlan(); S.psDraft={isNew:true,code:'',lib:'',niv:p.niv[0],parent:'',racine:p.id==='cpt'?'6':'2, 6',imput:true,budg:true,qte:false,ventil:false,ctrl:'Aucun',actif:true}; S.psMode='Saisie'; render(); } });
   /* Impression et export des plans (écran Gestion des plans) */
   var XP=null;
   function xpEsc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
   function xpData(){
-    if(S.screen==='plansconf') return {title:'Configuration des plans', file:'configuration-des-plans', H:['Code','Libellé du plan','Abréviation','Nombre de niveaux'], R:DB.plans.map(function(p){ return [p.code,p.lib,p.abr,p.lv.length]; })};
+    if(S.screen==='plansconf') return {title:'Configuration des plans', file:'configuration-des-plans', H:['Code','Libellé du plan','Abréviation','Nombre de niveaux'], R:DB.plans.filter(function(p){ return p.id!=='rci'; }).map(function(p){ return [p.code,p.saName,p.abr,p.lv.length]; })};
     var p=curPlan(); if(!p) return null; var F=S.psFilt||{}, spec=p.id==='fin'?'Bailleur':p.id==='cpt'?'Sens habituel':'';
     var cl=function(y){ return {code:y.code,lib:y.lib,niv:String(p.niv.indexOf(y.niv)+1),par:y.parent||'',spec:p.id==='fin'?finBail(p,y):p.id==='cpt'?(y.sens||(/^[79]/.test(y.code)?'Crédit':'Débit')):'',st:y.actif!==false?'Actif':'Inactif'}; };
     var rows=orderPostes(p).map(function(y){ return cl(y); }).filter(function(c){ return Object.keys(F).every(function(k){ return !F[k]||(k==='st'?c.st===F[k]:String(c[k]).toLowerCase().indexOf(F[k].toLowerCase())>=0); }); });
