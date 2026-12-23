@@ -28001,6 +28001,7 @@ tr.tot td{background:var(--n50)!important;border-top:1px solid var(--n200)!impor
 .gate-blk{border:0;padding:0;margin:0}.gate-blk h4{display:none}.gate-g2{gap:16px 16px}
 .gate-ph{padding:0}.gate-ph .btn{display:none}
 body[data-gate="wait"] .ph .acts{display:flex}
+.ux-tabs{overflow:visible}.ux-tabs button{flex:1 1 0;text-align:center;white-space:nowrap;padding:0 4px;font-size:13.5px}
 
 tr.tot td{background:#CBD7F0;font-weight:800;border-top:2px solid #8FA3D6}tr.sub td{background:#EAEFFA;font-weight:700;border-top:1px solid #C5D1EC}
 </style>
@@ -31536,9 +31537,46 @@ function simplePrune(root){ if(!root) return; const ids=new Set(menu().flatMap(g
     });
   }
   /* ----- Entrée dans un écran : on choisit d'abord le cadre, l'exercice et les filtres, puis seulement les données s'affichent ----- */
-  var GATE_SCR = /^(campagne|propositions|arbitrage|versions|phasage|saisie|suivi|dispo|virements|ppm|engagements|engagementsE|liquidations|mandats|paiements|realisations|categories|recettes|ca|concordance|rfi|edition|alertes|pluri|atterrissage|rapports|reports|cloture|synthese|cr|etats)$/;
-  var G = { cadre:'PAEPA', ex:'2027', ok:true, prev:'accueil', pending:false };
-  var GCAD = [['PAEPA','Plan de travail — Projet PAEPA (financement IDA et BAD)']], GEX = [['2027','Exercice 2027 (préparation)'],['2026','Exercice 2026 (exécution)']];
+  var GATE_SCR = /^(accueil|campagne|propositions|arbitrage|versions|phasage|saisie|suivi|dispo|virements|ppm|engagements|engagementsE|liquidations|mandats|paiements|realisations|categories|recettes|ca|concordance|rfi|edition|alertes|pluri|atterrissage|rapports|reports|cloture|synthese|cr|etats)$/;
+  var G = { cadre:'PAEPA', ex:'2026', ok:true, prev:'accueil', pending:false };
+  var GCAD = [['PAEPA','Plan de travail — Projet PAEPA (financement IDA et BAD)']], GEX = [['2025','Exercice 2025 (clôturé)'],['2026','Exercice 2026 (exécution)'],['2027','Exercice 2027 (préparation)']];
+  /* ----- Mes validations : seulement ce qui est à valider, sans les étapes ; la liste s'affiche après le choix d'un type d'opération ----- */
+  var VK = null;
+  function valItem(v, mine){
+    var c=circ(v.c), a=actorOf(v), id=DB.vals.indexOf(v);
+    return '<div class="vitem"><div class="ic">'+ico(KIND_ICO[v.kind]||'check')+'</div><div style="flex:1;min-width:0"><div class="tt">'+v.obj+'</div><div class="ts">'+c.op+' · '+mga(v.amt)+' MGA · '+v.sub+'</div>'+(mine&&a.deleg?'<div class="ts" style="margin-top:6px;color:var(--warn)">Par délégation de '+a.holder+'</div>':'')+'</div>'
+      +'<div class="acts">'+(mine?'<button class="btn sm" data-act="v-rej" data-id="'+id+'">Rejeter</button><button class="btn sm pri" data-act="v-ok" data-id="'+id+'">'+ico('check')+'Valider</button>':'<button class="btn sm" data-act="v-relance" data-id="'+id+'">Relancer</button>')+'<button class="btn sm" data-go="'+v.go+'">Ouvrir</button></div></div>';
+  }
+  V.avalider = function(){
+    var mine=myVals(), U=USERS[DB.profil], ops={};
+    mine.forEach(function(v){ var k=circ(v.c).op; ops[k]=(ops[k]||0)+1; });
+    var keys=Object.keys(ops), sel=(VK&&(VK==='*'||ops[VK]))?VK:null;
+    var opt='<option value=""'+(sel?'':' selected')+'>Choisir un type d’opération…</option><option value="*"'+(sel==='*'?' selected':'')+'>Toutes les opérations ('+mine.length+')</option>'+keys.map(function(k){ return '<option value="'+k+'"'+(sel===k?' selected':'')+'>'+k+' ('+ops[k]+')</option>'; }).join('');
+    var list=sel?mine.filter(function(v){ return sel==='*'||circ(v.c).op===sel; }):[];
+    var rows=list.map(function(v){ var a=actorOf(v), id=DB.vals.indexOf(v);
+      return '<tr><td><b>'+v.obj+'</b><div class="muted" style="font-size:12px">'+v.sub+(a.deleg?' · par délégation de '+a.holder:'')+'</div></td><td>'+circ(v.c).op+'</td><td class="n">'+mga(v.amt)+'</td><td style="text-align:right;white-space:nowrap"><button class="btn sm" data-act="v-rej" data-id="'+id+'">Rejeter</button> <button class="btn sm pri" data-act="v-ok" data-id="'+id+'">'+ico('check')+'Valider</button> <button class="btn sm" data-go="'+v.go+'">Ouvrir</button></td></tr>'; }).join('');
+    var body = '<div class="card"><div class="fld" style="max-width:420px;margin-bottom:16px"><label>Type d’opération</label><select id="va-k">'+opt+'</select></div>'
+      + (sel ? (list.length?'<div class="tw"><table><thead><tr><th>Opération</th><th>Type</th><th class="n">Montant (MGA)</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<p class="muted">Rien à valider.</p>') : '<p class="muted">'+(mine.length?mine.length+' opération(s) en attente de votre visa.':'Rien à valider pour le moment.')+'</p>')+'</div>';
+    return page('avalider','Mes validations','','<label class="muted" style="font-size:12px;align-self:center">Voir comme</label><select class="f" data-me="1">'+U.map(function(u){ return '<option '+(u[0]===DB.me?'selected':'')+'>'+u[0]+'</option>'; }).join('')+'</select>')+body;
+  };
+  document.addEventListener('change', function(e){ if(e.target.id==='va-k'){ VK=e.target.value||null; render(); } });
+  /* ----- Tableau de bord : situation de l'exercice choisi (2025 clôturé, 2026 en exécution, 2027 en préparation) ----- */
+  var _acc = V.accueil;
+  V.accueil = function(){
+    if(G.ex==='2026') return _acc();
+    var z=TOT(), pub=isPub(), acts='<button class="btn" data-go="suivi">Tableau de suivi budgétaire</button><button class="btn" data-go="rapports">'+ico('dl')+'Rapports</button>';
+    var kp=function(l,v,s){ return '<div class="kpi"><div class="l">'+l+'</div><div class="v">'+v+'</div>'+(s?'<div class="s">'+s+'</div>':'')+'</div>'; };
+    if(G.ex==='2025'){
+      var o=7900000000, y={ouv:o, res:0, eng:Math.round(o*.96), liq:Math.round(o*.93), man:Math.round(o*.92), pay:Math.round(o*.88), dispo:Math.round(o*.04)};
+      return page('accueil','Tableau de bord','',acts)+'<div class="kpis">'+kp('Crédits ouverts 2025',mio(y.ouv)+' M','MGA')+kp('Engagé',pct(y.eng,y.ouv)+' %','')+kp('Ordonnancé',pct(y.man,y.ouv)+' %','')+kp('Payé',pct(y.pay,y.ouv)+' %','')+kp('Non consommé',mio(y.dispo)+' M','MGA')+'</div>'
+        +'<div class="card"><h2>Chaîne de la dépense 2025</h2>'+chainHTML(y)+'</div>'
+        +'<div class="card"><h2>Passage à l’exercice 2026</h2><table><thead><tr><th>Décision de clôture</th><th class="n">Montant (MGA)</th></tr></thead><tbody><tr><td>Reporté sur 2026</td><td class="n">'+mga(210000000)+'</td></tr><tr><td>Abandonné</td><td class="n">'+mga(95000000)+'</td></tr><tr><td>Annulé</td><td class="n">'+mga(40000000)+'</td></tr></tbody></table></div>';
+    }
+    var dem=saisieTot();
+    return page('accueil','Tableau de bord','',acts)+'<div class="kpis">'+kp('Voté 2026',mio(z.vote)+' M','MGA')+kp('Proposé 2027',mio(dem)+' M','MGA')+kp('Évolution',(z.vote?((dem/z.vote-1)*100).toFixed(1).replace('.',','):0)+' %','')+kp('Lignes',DB.lines.length,'')+'</div>'
+      +'<div class="card"><h2>Préparation budgétaire</h2>'+(adv()?'<div class="muted" style="margin-bottom:6px">'+curCamp().lib+' · '+curCamp().st+'</div>'+campSteps()+'<div style="margin-top:12px"><button class="btn sm" data-go="campagne">Voir les campagnes</button></div>':'<p class="muted">Saisie directe du PTBA 2027.</p><div style="margin-top:12px"><button class="btn sm" data-go="saisie">Saisir le PTBA 2027</button></div>')+'</div>'
+      +echCard();
+  };
   function GATED(){ return GATE_SCR.test(S.screen); }
   var _go = go;
   go = function(id){
@@ -31564,7 +31602,7 @@ function simplePrune(root){ if(!root) return; const ids=new Set(menu().flatMap(g
     showModal(h, list.some(function(o){return o.card})); G.pending=true;
     list.forEach(function(o,i){ var slot=document.querySelector('#modal [data-gtc="'+i+'"]'); if(!slot) return; if(o.card){ var cl=o.card.cloneNode(true); cl.classList.remove('enh-off'); cl.style.cssText='border:0;padding:0;margin:0'; slot.appendChild(cl); } else slot.appendChild(o.c.cloneNode(true)); });
     document.getElementById('gt-ok').addEventListener('click', function(){
-      G.cadre=document.getElementById('gt-cad').value; G.ex=document.getElementById('gt-ex').value; G.ok=true; G.pending=false; document.body.dataset.gate=''; _ca(); enhance();
+      G.cadre=document.getElementById('gt-cad').value; G.ex=document.getElementById('gt-ex').value; G.ok=true; G.pending=false; document.body.dataset.gate=''; _ca(); render(); enhance();
     });
   }
   function eyebrow(c){ var ph=c.querySelector('.ph'); if(!ph||ph.querySelector('.eyebrow')) return; var on=document.querySelector('#nav .nav-it.on'), g=on&&on.closest('.grp'), h=g&&g.querySelector('.grp-h'), lab=h&&h.childNodes[1]?h.childNodes[1].textContent.trim():''; if(!lab) return; var d=ph.firstElementChild; if(!d) return; var e=document.createElement('div'); e.className='eyebrow'; e.textContent=lab.replace(/^\d+\.\s*/,''); d.insertBefore(e,d.firstChild); }
