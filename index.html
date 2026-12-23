@@ -28457,8 +28457,8 @@ const SAISIE = {pub:{st:'Brouillon',v:{}}, ent:{st:'Brouillon',v:{}}};
 function menu(){
   const pub=isPub(), A=adv();
   const prep = pub
-    ? (A ? [['campagne','Campagnes PTBA'],['propositions','Propositions des responsables et partenaires'],['arbitrage','Arbitrage et ANO du bailleur'],...(((DB.camps||[]).some(c=>c.ex===2027&&c.st!=='Abandonnée')&&SAISIE[DB.profil].st!=='Validé'&&!Object.keys(SAISIE[DB.profil].v).length)?[]:[['saisie','Saisie du PTBA 2027','Saisie directe']]),['versions','PTBA approuvé et versions'],['phasage','Budget par période']]
-         : [['saisie','Saisie du PTBA 2027'],['versions','PTBA approuvé et versions'],['phasage','Budget par période']])
+    ? (A ? [['campagne','Campagnes PTBA'],['propositions','Propositions des responsables et partenaires'],['arbitrage','Arbitrage et ANO du bailleur'],...(((DB.camps||[]).some(c=>c.ex===2027&&c.st!=='Abandonnée')&&SAISIE[DB.profil].st!=='Validé'&&!Object.keys(SAISIE[DB.profil].v).length)?[]:[['saisie','Saisie du PTBA 2027','Saisie directe']])]
+         : [['saisie','Saisie du PTBA 2027']])
     : [['cadrage','Cadrage budgétaire'],...(A ? [['campagne','Campagnes budgétaires'],['propositions','Propositions des directions et partenaires'],['salaires','Plan des salaires'],['cles','Charges communes et clés de répartition'],['scenarios','Simulations et scénarios'],['arbitrage','Arbitrage et validation']]
          : [['saisie','Saisie du budget 2027'],['salaires','Plan des salaires'],['cles','Charges communes et clés de répartition'],['scenarios','Simulations et scénarios']]),['versions','Budget approuvé et versions'],['phasage','Budget par période']];
   const G = [
@@ -28467,7 +28467,7 @@ function menu(){
     {label:pub?'Préparer le PTBA':'Préparer le budget',items:prep},
     pub && {label:'Exécuter la dépense',items:[['ppm','Exécution du PPM'],['engagements','Engagements'],['liquidations','Liquidations'],['mandats','Ordonnancement'],['paiements','Paiements']]},
     {label:'Suivre le budget',items: pub
-      ? [['suivi','Situation budgétaire'],['dispo','Disponible par activité'],['virements','Révision budgétaire'],['epl','Modèle Listing','États personnalisés › Paramètres'],['epr','Modèle Récapitulatif','États personnalisés › Paramètres'],['epe-l','Liste','États personnalisés › Édition'],['epe-r','Récapitulatif','États personnalisés › Édition']]
+      ? [['suivi','Situation budgétaire'],['dispo','Disponible par activité'],['virements','Révision budgétaire'],['versions','PTBA approuvé et versions'],['phasage','Budget par période'],['epl','Modèle Listing','États personnalisés › Paramètres'],['epr','Modèle Récapitulatif','États personnalisés › Paramètres'],['epe-l','Liste','États personnalisés › Édition'],['epe-r','Récapitulatif','États personnalisés › Édition']]
       : [['suivi','Situation budgétaire'],['dispo','Disponible par ligne'],['engagementsE','Engagements (bons de commande)'],['realisations','Réalisations et paiements'],['recettes','Chiffre d’affaires'],['virements','Réallocations budgétaires'],['epl','Modèle Listing','États personnalisés › Paramètres'],['epr','Modèle Récapitulatif','États personnalisés › Paramètres'],['epe-l','Liste','États personnalisés › Édition'],['epe-r','Récapitulatif','États personnalisés › Édition']]},
     pub && A && {label:'Compte administratif et RFI',items:[['ca','Tableau de restitution'],['concordance','Concordance avec la comptabilité'],['rfi','Rapports financiers intermédiaires'],['edition','Édition et transmission']]},
     {label:'Analyser',items: pub
