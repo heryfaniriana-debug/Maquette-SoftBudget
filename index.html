@@ -28004,7 +28004,7 @@ tr.tot td{background:var(--n50)!important;border-top:1px solid var(--n200)!impor
 .vacc{border-bottom:1px solid var(--n100)}.vacc:last-child{border-bottom:0}
 .vacc summary{display:flex;align-items:center;gap:12px;padding:14px 4px;cursor:pointer;list-style:none;font-weight:600;color:var(--navy-950)}.vacc summary::-webkit-details-marker{display:none}
 .vacc summary:hover{background:#F8FAFD}.vacc .vic{width:32px;height:32px;border-radius:8px;background:var(--n50);display:grid;place-items:center;color:var(--navy-700);flex:none}.vacc .vic svg{width:16px;height:16px}
-.vacc .vt{flex:1;min-width:0}.vacc .vch{width:16px;height:16px;fill:none;stroke:var(--n600);stroke-width:2;transition:transform .15s}.vacc[open] .vch{transform:rotate(180deg)}
+.vacc .vt{flex:1;min-width:0}.vacc .vt small{display:block;font-weight:400;font-size:12.5px;color:var(--n600);margin-top:2px}.vacc .vch{width:16px;height:16px;fill:none;stroke:var(--n600);stroke-width:2;transition:transform .15s}.vacc[open] .vch{transform:rotate(180deg)}
 .vacc .vbody{padding:4px 4px 18px 48px}.vacc .vbt{display:flex;gap:8px;flex:none}
 body[data-gate="wait"] .ph .acts{display:flex}
 .ux-tabs{overflow:visible}.ux-tabs button{flex:1 1 0;text-align:center;white-space:nowrap;padding:0 4px;font-size:13.5px}
@@ -31550,8 +31550,8 @@ function simplePrune(root){ if(!root) return; const ids=new Set(menu().flatMap(g
   /* ----- Mes validations : tout ce qui est à valider, en lignes repliées (titre seul) ; un clic déplie les étapes de validation ----- */
   function valItem(v, mine){
     var c=circ(v.c), a=actorOf(v), id=DB.vals.indexOf(v);
-    return '<details class="vacc"><summary><span class="vic">'+ico(KIND_ICO[v.kind]||'check')+'</span><span class="vt">'+v.obj+'</span>'+'<span class="vbt">'+(mine?'<button class="btn sm" data-act="v-rej" data-id="'+id+'">Rejeter</button><button class="btn sm pri" data-act="v-ok" data-id="'+id+'">'+ico('check')+'Valider</button>':'<button class="btn sm" data-act="v-relance" data-id="'+id+'">Relancer</button>')+'<button class="btn sm" data-go="'+v.go+'">Ouvrir</button></span>'+'<svg class="vch" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>'
-      +'<div class="vbody"><div class="ts">'+c.op+' · étape '+(v.step+1)+' sur '+c.steps.length+' · '+mga(v.amt)+' MGA · '+v.sub+'</div>'+progHTML(v)
+    return '<details class="vacc"><summary><span class="vic">'+ico(KIND_ICO[v.kind]||'check')+'</span><span class="vt">'+v.obj+'<small>'+c.op+' · '+mga(v.amt)+' MGA · '+v.sub+'</small></span>'+'<span class="vbt">'+(mine?'<button class="btn sm" data-act="v-rej" data-id="'+id+'">Rejeter</button><button class="btn sm pri" data-act="v-ok" data-id="'+id+'">'+ico('check')+'Valider</button>':'<button class="btn sm" data-act="v-relance" data-id="'+id+'">Relancer</button>')+'<button class="btn sm" data-go="'+v.go+'">Ouvrir</button></span>'+'<svg class="vch" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>'
+      +'<div class="vbody">'+progHTML(v)
       +(mine&&a.deleg?'<div class="ts" style="margin-top:6px;color:var(--warn)">Vous validez par délégation de '+a.holder+'.</div>':'')
       +(!mine?'<div class="ts" style="margin-top:6px">En attente de <b>'+a.actor+'</b> · délai '+c.steps[v.step].delai+' h</div>':'')
       +'</div></details>';
