@@ -31078,7 +31078,7 @@ document.addEventListener('click', e=>{
   if(el.dataset.open){ e.stopPropagation(); toast(`Ouverture dans ${APPS[el.dataset.open]}${el.dataset.ref?' : '+el.dataset.ref:''} (simulé dans la maquette)`); return; }
   if(el.dataset.toast){ toast(el.dataset.toast); return; }
   if(el.dataset.grp){ S.open = S.open===el.dataset.grp ? null : el.dataset.grp; renderNav(); return; }
-  if(el.dataset.go){ if(el.dataset.go==='propositions'){ S.propCamp=curCamp().id; S.campSel=S.propCamp; S.__keep=true; } if(el.dataset.go==='propositions'&&el.closest('.tasks')&&el.closest('.t')&&el.closest('.t').textContent.includes('partenaire')) S.propTab='pt'; closeAll(); go(el.dataset.go); return; }
+  if(el.dataset.go){ if(el.dataset.go==='propositions'&&el.closest('#content')){ S.propCamp=curCamp().id; S.campSel=S.propCamp; S.__keep=true; } if(el.dataset.go==='propositions'&&el.closest('.tasks')&&el.closest('.t')&&el.closest('.t').textContent.includes('partenaire')) S.propTab='pt'; closeAll(); go(el.dataset.go); return; }
   if(el.dataset.line){ openLine(el.dataset.line); return; }
   if(el.dataset.sg){ openGroup(el.dataset.sg); return; }
   if(el.dataset.pt){ openPartner(el.dataset.pt); return; }
