@@ -1777,6 +1777,7 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
   #ep2-nav { padding: 8px 0 0; flex: 1; overflow-y: auto; min-height: 0; }
   #ep2-nav .item .num { display: none; }
   #ep2-nav .item.mod .chev { margin-left: auto; width: 15px; height: 15px; opacity: .7; }
+  #ep2-nav .group.modv .sub button, #ep2-nav .group.modv .sub .nav-sub { padding-left: calc(46px + (var(--pl, 46px) - 46px)) !important; }
   #ep2-nav .item.back { gap: 10px; height: 52px; font-weight: 700; border-bottom: 1px solid rgba(255,255,255,.12); margin-bottom: 4px; }
   #ep2-nav .item.back .chev { width: 16px; height: 16px; margin: 0; transform: none; }
   #ep2-nav .nav-sub { display: flex; align-items: center; gap: 7px; width: 100%; height: 30px; background: none; border: 0; cursor: pointer; text-align: left; font-size: 13px; color: #CAD9FB; padding-right: 14px; }
@@ -7418,7 +7419,7 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
     var chevL = '<svg class="ico chev" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>', chevR = '<svg class="ico chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>', out = '';
     var mg = EP2.mod ? G.filter(function (g) { return g.gid === EP2.mod; })[0] : null;
     if (!mg) { G.forEach(function (g) { out += '<button class="item mod' + (g.cur ? ' active' : '') + '" data-ep2-mod="' + g.gid + '">' + g.icon + g.lab + chevR + '</button>'; }); }
-    else { out += '<button class="item back" data-ep2-mod="">' + chevL + '<span>' + mg.lab + '</span></button><div class="group open"><div class="sub">' + mg.sub + '</div></div>'; }
+    else { out += '<button class="item back" data-ep2-mod="">' + chevL + '<span>' + mg.lab + '</span></button><div class="group open modv"><div class="sub">' + mg.sub.replace(/style="padding-left:(\d+)px"/g, 'style="--pl:$1px"') + '</div></div>'; }
     nv.innerHTML = out;
   }
   window.addEventListener('message', function (e) { var d = e.data; if (d && d.ep2 === 'nav' && EP2.on) ep2Nav(d); });
