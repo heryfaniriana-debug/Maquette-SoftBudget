@@ -28932,16 +28932,18 @@ V.arbitrage = () => {
 function arbMonthly(rows,cc){ const f1=n=>n?(n/1e6).toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1}):'—', W=l=>PHY(2027).a[l.code]||PROFILES.lin, M=rows.map(r=>({r,m:W(r.l).map(w=>Math.round(r.arb*w))})), tm=MONTHS.map((_,i)=>M.reduce((a,x)=>a+x.m[i],0)); let cum=0; const cu=tm.map(v=>cum+=v);
   return `<div class="card"><h2>Répartition mensuelle du montant retenu ${cc.ex} <small>en millions de MGA</small></h2><div class="tw"><table style="font-size:12.5px"><thead><tr><th style="min-width:200px">Ligne budgétaire</th>${MONTHS.map(m=>`<th class="n">${m.charAt(0).toUpperCase()+m.slice(1)}</th>`).join('')}<th class="n">Total</th></tr></thead><tbody>${M.map(x=>`<tr><td><span class="code">${x.r.l.code}</span> ${x.r.l.lib.length>34?x.r.l.lib.slice(0,33)+'…':x.r.l.lib}<div class="muted" style="font-size:11.5px">${PH_SHORT[PHY(2027).k[x.r.l.code]||defKey(x.r.l)]}</div></td>${x.m.map(v=>`<td class="n">${f1(v)}</td>`).join('')}<td class="n"><b>${f1(x.r.arb)}</b></td></tr>`).join('')}<tr class="tot"><td>Total du mois</td>${tm.map(v=>`<td class="n">${f1(v)}</td>`).join('')}<td class="n">${f1(tm.reduce((a,v)=>a+v,0))}</td></tr><tr><td class="muted">Cumul</td>${cu.map(v=>`<td class="n muted">${f1(v)}</td>`).join('')}<td></td></tr></tbody></table></div></div>`; }
 V.versions = () => tabOf('versions')==='cmp' ? V.vcmp() : tabOf('versions')==='per' ? V.phasage() : versionsV();
+const lnSt = l => { stInit(); return DB.structs.some(s=>s.id===l.struct)?l.struct:DB.structs[0].id; };
+const lnKeep = l => !isPub()||!S.bStruct||lnSt(l)===S.bStruct;
 const ORIG = {'V1':'Campagne CP-2026-01','V2':'Campagne CP-2026-02','V2.1':'Réaménagements','V1 (2027)':'Saisie directe'};
 const versionsV = () => {
   const v = isPub() ? [['V1','PTBA initial 2026 — ANO de la Banque mondiale','15/12/2025','Approuvé', TOT().vote-160e6],['V2','PTBA révisé à mi-parcours — ANO','28/06/2026','Approuvé',TOT().vote],['V2.1','Réaménagements approuvés en cours d’exercice','02/09/2026','En vigueur',TOT().ouv]]
                      : [['V1','Budget initial 2026','12/12/2025','Approuvé',TOT().vote-120e6],['V2','Révision de mi-année','30/06/2026','Approuvé',TOT().vote],['V2.1','Virements approuvés','21/08/2026','En vigueur',TOT().ouv]];
-  stInit(); const stOf = x => { const cid={'V1':'CP-2026-01','V2':'CP-2026-02','V2.1':'CP-2026-02'}[x[0]], c=(DB.camps||[]).find(k=>k.id===cid); return (c&&c.struct)||DB.structs[0].id; };
+  stInit(); const stOfOLD = x => { const cid={'V1':'CP-2026-01','V2':'CP-2026-02','V2.1':'CP-2026-02'}[x[0]], c=(DB.camps||[]).find(k=>k.id===cid); return (c&&c.struct)||DB.structs[0].id; };
   if(SAISIE[DB.profil].st==='Validé') v.push(['V1 (2027)',(isPub()?'PTBA 2027':'Budget 2027')+' saisi directement','20/12/2026','Approuvé',saisieTot()]);
-  if(isPub()&&S.bStruct){ for(let i=v.length-1;i>=0;i--) if(stOf(v[i])!==S.bStruct) v.splice(i,1); }
+  if(isPub()&&S.bStruct){ v.forEach(x=>{ if(x[0]!=='V1 (2027)') x[4]=DB.lines.filter(lnKeep).reduce((s,l)=>s+verVal(x[0]==='V1'?'V1':x[0],l),0); }); }
   return page('versions','Budget voté et versions',isPub()?'Le PTBA de référence de l’exercice et son historique. Une version approuvée (ANO du bailleur) est verrouillée : toute modification passe par un réaménagement ou une révision du PTBA.':'Le budget de référence de l’exercice et son historique. Une version approuvée est verrouillée : toute modification passe par une réallocation ou une révision.')+tabsOf('versions')+
   `<div class="card"><h2>Historique des versions</h2><table><thead><tr><th>Version</th><th>Libellé</th><th>Date</th><th>Origine</th><th>Statut</th><th class="n">Montant total (MGA)</th><th></th></tr></thead><tbody>${v.map(x=>`<tr><td><b>${x[0]}</b></td><td>${x[1]}</td><td>${x[2]}</td><td>${ORIG[x[0]]||'Campagne'}</td><td>${x[3]==='En vigueur'?'<span class="b b-ok">En vigueur</span>':`<span class="b b-neu">${x[3]}</span>`}</td><td class="n">${mga(x[4])}</td><td><button class="btn sm" data-act="vc-go" data-v="${x[0]}">Comparer à la version en vigueur</button></td></tr>`).join('')}</tbody></table></div>
-  <div class="card"><h2>Budget en vigueur par ligne</h2><table><thead><tr><th>Ligne</th><th>${isPub()?'Composante':'Direction'}</th><th>${isPub()?'Catégorie':'Nature'}</th><th class="n">Approuvé</th><th class="n">${isPub()?'Réaménagements':'Réallocations'}</th><th class="n">En vigueur</th></tr></thead><tbody>${DB.lines.map(l=>`<tr><td><span class="code">${l.code}</span><br>${l.lib}</td><td>${isPub()?l.prog:l.dir}</td><td>${isPub()?l.cat:l.nat}</td><td class="n">${mga(l.vote)}</td><td class="n">${l.vir?(l.vir>0?'+':'')+mga(l.vir):'—'}</td><td class="n"><b>${mga(l.vote+l.vir)}</b></td></tr>`).join('')}</tbody></table></div>`;
+  <div class="card"><h2>Budget en vigueur par ligne</h2><table><thead><tr><th>Ligne</th><th>${isPub()?'Composante':'Direction'}</th><th>${isPub()?'Catégorie':'Nature'}</th><th class="n">Approuvé</th><th class="n">${isPub()?'Réaménagements':'Réallocations'}</th><th class="n">En vigueur</th></tr></thead><tbody>${DB.lines.filter(lnKeep).map(l=>`<tr><td><span class="code">${l.code}</span><br>${l.lib}</td><td>${isPub()?l.prog:l.dir}</td><td>${isPub()?l.cat:l.nat}</td><td class="n">${mga(l.vote)}</td><td class="n">${l.vir?(l.vir>0?'+':'')+mga(l.vir):'—'}</td><td class="n"><b>${mga(l.vote+l.vir)}</b></td></tr>`).join('')}</tbody></table></div>`;
 };
 
 /* --- Suivre --- */
@@ -28968,7 +28970,7 @@ V.dispo = () => {
 };
 V.virements = () => page('virements','Révision budgétaire','Modifiez le budget en vigueur : transférez des crédits d’une ligne à l’autre (le total ne change pas), ou augmentez ou diminuez le montant d’une ligne (le total change : budget rectificatif). Chaque révision suit le circuit de visa défini dans les paramètres.',`<button class="btn pri" data-act="vir-new">Nouvelle révision</button>`)+
   `<div class="card"><table><thead><tr><th>N°</th><th>Date</th><th>Nature</th><th>De</th><th>Vers</th><th>Type et approbation</th><th>Motif</th><th class="n">Montant (MGA)</th><th>Statut</th><th></th></tr></thead><tbody>
-  ${DB.vir.map((v,i)=>{ const t=revType(v); return `<tr><td class="code">${v.ref}</td><td>${v.date}</td><td><span class="b ${v.nat==='aug'?'b-ok':v.nat==='dim'?'b-warn':'b-neu'}">${NATV[v.nat||'tr']}</span></td><td>${v.de==='—'?'<span class="muted">Crédits complémentaires</span>':`<span class="code">${v.de}</span><br>${lineLib(v.de)}`}</td><td>${v.vers==='—'?'<span class="muted">Crédits libérés</span>':`<span class="code">${v.vers}</span><br>${lineLib(v.vers)}`}</td><td style="font-size:12.5px"><span class="b b-neu">${t.code}</span> ${t.lib}<div class="muted">${t.appr}${t.ano?' · <b>ANO requise</b>':''}</div></td><td>${v.motif}</td><td class="n">${mga(v.amt)}</td><td>${stB(v.st)}</td><td>${v.st==='À approuver'?`<button class="btn sm pri" data-act="vir-ok" data-i="${i}">Approuver</button>`:''}</td></tr>`; }).join('')}</tbody></table><div class="legend"><span>Une augmentation ou une diminution change le total du budget (type budget rectificatif).</span></div></div>`;
+  ${DB.vir.filter(v=>lnKeep(lineOf(v.de)||lineOf(v.vers)||{})).map((v,i)=>{ const t=revType(v); return `<tr><td class="code">${v.ref}</td><td>${v.date}</td><td><span class="b ${v.nat==='aug'?'b-ok':v.nat==='dim'?'b-warn':'b-neu'}">${NATV[v.nat||'tr']}</span></td><td>${v.de==='—'?'<span class="muted">Crédits complémentaires</span>':`<span class="code">${v.de}</span><br>${lineLib(v.de)}`}</td><td>${v.vers==='—'?'<span class="muted">Crédits libérés</span>':`<span class="code">${v.vers}</span><br>${lineLib(v.vers)}`}</td><td style="font-size:12.5px"><span class="b b-neu">${t.code}</span> ${t.lib}<div class="muted">${t.appr}${t.ano?' · <b>ANO requise</b>':''}</div></td><td>${v.motif}</td><td class="n">${mga(v.amt)}</td><td>${stB(v.st)}</td><td>${v.st==='À approuver'?`<button class="btn sm pri" data-act="vir-ok" data-i="${i}">Approuver</button>`:''}</td></tr>`; }).join('')}</tbody></table><div class="legend"><span>Une augmentation ou une diminution change le total du budget (type budget rectificatif).</span></div></div>`;
 V.engagementsE = () => page('engagementsE','Engagements','Les engagements naissent dans Soft e-procurement : un bon de commande validé engage automatiquement la ligne budgétaire. Rien n’est ressaisi ici.','',feedBy('EP','Alimenté par Soft e-procurement — '+DB.sync.EP))+propsCard()+
   `<div class="card"><h2>Engagements 2026</h2>${opsTable(DB.ops.filter(o=>o.t==='ENG'),{line:true})}</div>`;
 V.realisations = () => page('realisations','Réalisations et paiements','Une facture comptabilisée dans Soft Accounting devient une réalisation sur la ligne budgétaire ; son règlement devient un paiement. SoftBudget les reçoit automatiquement.','',feedBy('SA','Alimenté par Soft Accounting — '+DB.sync.SA))+
@@ -29354,7 +29356,7 @@ function verMotif(a,b,l){ const v=DB.vir.filter(x=>x.st==='Approuvé'&&(x.de===l
   if([a,b].includes('P27')) m.push(isPub()?'Proposition 2027 après arbitrage':'Proposition 2027 des directions');
   return m.join(' · '); }
 V.vcmp = () => {
-  const pub=isPub(), VL=verList(), R=DB.lines.map(l=>{ const A=verVal(VC.a,l), B=verVal(VC.b,l); return {l,A,B,d:B-A}; });
+  const pub=isPub(), VL=verList(), R=DB.lines.filter(lnKeep).map(l=>{ const A=verVal(VC.a,l), B=verVal(VC.b,l); return {l,A,B,d:B-A}; });
   const tA=R.reduce((s,r)=>s+r.A,0), tB=R.reduce((s,r)=>s+r.B,0), G={};
   R.forEach(r=>{ const g=pub?r.l.prog:r.l.prog; G[g]=G[g]||{A:0,B:0}; G[g].A+=r.A; G[g].B+=r.B; });
   const vl=id=>(VL.find(x=>x[0]===id)||[id,id])[1];
@@ -30132,20 +30134,20 @@ function profileFor(key, code){
 function phSel(y,code){ const k=PHY(y).k[code]; return `<select class="pin" style="min-width:170px" data-phk="${y}|${code}">${PH_KEYS.map(x=>`<option value="${x}" ${x===k?'selected':''}>${PH_SHORT[x]}</option>`).join('')}</select>`; }
 function setKey(y,code,key){ const P=PHY(y); if(key==='man'){ openPhMan(y,code); return; } P.k[code]=key; P.a[code]=profileFor(key,code); if(y===2026) DB.phDirty=true; }
 V.phasage = () => {
-  const FUS=S.screen==='versions';
+  const FUS=S.screen==='versions'; stInit(); const SHS=isPub()&&DB.structs.length>1;
   const y=DB.phYear, P=PHY(y), q=DB.phView!=='m', pub=isPub();
   const cols = q ? ['T1','T2','T3','T4'] : MONTHS.map(m=>m.charAt(0).toUpperCase()+m.slice(1));
   const amts = l => { const A=annualOf(y,l), a=P.a[l.code].map(x=>x*A); return q?[0,1,2,3].map(i=>a[i*3]+a[i*3+1]+a[i*3+2]):a; };
   let body='';
   Object.keys(PROGS[DB.profil]).forEach(p=>{
-    const ls=DB.lines.filter(l=>l.prog===p); if(!ls.length) return;
-    body += `<tr class="sub"><td colspan="${cols.length+4}">${PROGS[DB.profil][p]}</td></tr>`;
+    const ls=DB.lines.filter(l=>l.prog===p&&lnKeep(l)); if(!ls.length) return;
+    body += `<tr class="sub"><td colspan="${cols.length+4+(SHS?1:0)}">${PROGS[DB.profil][p]}</td></tr>`;
     ls.forEach(l=>{ const a=amts(l);
-      body += `<tr><td style="min-width:200px"><span class="code">${l.code}</span><br>${l.lib}</td><td class="n"><b>${fmt(annualOf(y,l))}</b></td><td>${phSel(y,l.code)}</td>${a.map(v=>`<td class="n" style="${v?'':'color:#B9BECA'}">${v?fmt(v):'—'}</td>`).join('')}<td><button class="btn sm" data-act="ph-man" data-code="${l.code}">${P.k[l.code]==='man'?'Modifier':'Ajuster'}</button></td></tr>`; });
+      body += `<tr><td style="min-width:200px"><span class="code">${l.code}</span><br>${l.lib}</td><td class="n"><b>${fmt(annualOf(y,l))}</b></td><td>${phSel(y,l.code)}</td>${a.map(v=>`<td class="n" style="${v?'':'color:#B9BECA'}">${v?fmt(v):'—'}</td>`).join('')}${SHS?`<td><select class="pin" style="min-width:190px" data-lst="${l.code}">${DB.structs.map(s=>`<option value="${s.id}" ${s.id===lnSt(l)?'selected':''}>${s.name}</option>`).join('')}</select></td>`:''}<td><button class="btn sm" data-act="ph-man" data-code="${l.code}">${P.k[l.code]==='man'?'Modifier':'Ajuster'}</button></td></tr>`; });
   });
-  const T = cols.map((_,i)=>DB.lines.reduce((s,l)=>s+amts(l)[i],0)), tot=DB.lines.reduce((s,l)=>s+annualOf(y,l),0); let cum=0;
-  body += `<tr class="tot"><td>Total</td><td class="n">${fmt(tot)}</td><td></td>${T.map(v=>`<td class="n">${fmt(v)}</td>`).join('')}<td></td></tr>
-  <tr><td class="muted">Cumul</td><td></td><td></td>${T.map(v=>{cum+=v;return `<td class="n muted">${pct(cum,tot)} %</td>`}).join('')}<td></td></tr>`;
+  const LS=DB.lines.filter(lnKeep), T = cols.map((_,i)=>LS.reduce((s,l)=>s+amts(l)[i],0)), tot=LS.reduce((s,l)=>s+annualOf(y,l),0); let cum=0;
+  body += `<tr class="tot"><td>Total</td><td class="n">${fmt(tot)}</td><td></td>${T.map(v=>`<td class="n">${fmt(v)}</td>`).join('')}${SHS?'<td></td>':''}<td></td></tr>
+  <tr><td class="muted">Cumul</td><td></td><td></td>${T.map(v=>{cum+=v;return `<td class="n muted">${pct(cum,tot)} %</td>`}).join('')}${SHS?'<td></td>':''}<td></td></tr>`;
   const src = y===2026 ? `budget ${pub?'voté':'approuvé'} 2026, en cours d’exécution` : (adv()?'montants retenus à l’arbitrage 2027':'montants de la saisie du budget 2027');
   return page(FUS?'versions':'phasage','Budget par période',`Chaque ligne reçoit une clé de répartition ; les montants mensuels sont calculés automatiquement à partir du montant annuel. Vous ne saisissez mois par mois que pour les lignes « Personnalisées ».`,
     `<button class="btn" data-toast="Export Excel de la répartition (simulé)">${ico('dl')}Excel</button>${y===2026&&DB.phDirty?`<button class="btn pri" data-act="ph-save2">Envoyer la nouvelle répartition au visa</button>`:''}`)+(FUS?tabsOf('versions')+entryBar(ENTRY.phasage):'')+
@@ -30157,7 +30159,7 @@ V.phasage = () => {
      <span class="muted" style="font-size:12px">à</span><select class="f" id="ph-bt"><option value="*">toutes les lignes</option>${[...new Set(DB.lines.map(l=>l.nat))].map(n=>`<option value="${n}">la nature « ${n} »</option>`).join('')}</select>
      <button class="btn sm" data-act="ph-bulk">Appliquer</button></div></div>
   <div class="callout info">${ico('flow')}<div><b>Comment la répartition est obtenue :</b> une clé est proposée d’office selon la nature de la ligne (personnel : linéaire ; investissement : plan de passation e-procurement ; transferts : semestrielle ; autres : saisonnière). ${y===2027?`Elle se choisit aussi directement dans ${adv()?'l’arbitrage':'la saisie du budget'}, colonne « Répartition dans l’année ». Montants annuels : ${src}.`:'Le montant annuel reste verrouillé ; une nouvelle répartition du budget en cours d’exécution suit le circuit de visa.'}</div></div>
-  <div class="card"><div class="tw"><table><thead><tr><th>Ligne budgétaire</th><th class="n">Annuel</th><th>Clé de répartition</th>${cols.map(c=>`<th class="n">${c}</th>`).join('')}<th></th></tr></thead><tbody>${body}</tbody></table></div>
+  <div class="card"><div class="tw"><table><thead><tr><th>Ligne budgétaire</th><th class="n">Annuel</th><th>Clé de répartition</th>${cols.map(c=>`<th class="n">${c}</th>`).join('')}${SHS?'<th>Structure</th>':''}<th></th></tr></thead><tbody>${body}</tbody></table></div>
   <div class="legend"><span>Les montants suivent automatiquement toute modification du montant annuel.</span><span>Le budget 2026 réparti sert de référence au tableau de suivi budgétaire.</span></div></div>`;
 };
 function openPhMan(y,code){
@@ -31306,6 +31308,7 @@ document.addEventListener('change', e=>{
   if(e.target.dataset.campsel){ S.campSel=e.target.value; render(); return; }
   if(e.target.dataset.me){ DB.me=e.target.value; syncSite(); const u=USERS[DB.profil].find(x=>x[0]===DB.me); document.querySelector('.user b').textContent=DB.me; $('#user-role').textContent=u?u[1]:''; document.querySelector('.user .avatar').textContent=DB.me.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase(); renderNav(); render(); return; }
   if(e.target.dataset.cu){ const [cid,k,f]=e.target.dataset.cu.split('|'); circ(cid).steps[+k][f]=e.target.value; return; }
+  if(e.target.dataset.lst){ const l=lineOf(e.target.dataset.lst); if(l){ l.struct=e.target.value; toast('Ligne rattachée à la structure « '+(DB.structs.find(s=>s.id===l.struct)||{}).name+' ».'); render(); } return; }
   if(e.target.dataset.phk){ const [y,c]=e.target.dataset.phk.split('|'); setKey(+y,c,e.target.value); if(e.target.value!=='man') render(); return; }
   if(e.target.dataset.sa){ SAISIE[DB.profil].v[siteKey(e.target.dataset.sa)]=Math.round((+(e.target.value.replace(/[^\d]/g,''))||0)*fxBR()); render(); return; }
   if(e.target.dataset.pl){ const [i,f]=e.target.dataset.pl.split('|'), l=me().lines[+i]; let v=e.target.value;
