@@ -30650,7 +30650,17 @@ function fieldFor(c,i){
   return `<div class="fld"><label>${c[0]}${c[1]?' <span style="color:var(--ko)">*</span>':''}</label>${inp}<div class="muted" style="font-size:11.5px;margin-top:3px">${c[2]}</div></div>`;
 }
 const FMAP = {'Devise':'dev','Cours':'crs','Code ligne':'line','Ligne de départ':'line','Ligne d’arrivée':'line2','Site':'site','Financier':'fin','Source de financement':'fin','Clé de répartition':'key','N° engagement':'eng','N° liquidation':'liq','N° mandat':'ref','N° écriture de la facture':'ref','Nature de recette':'rec','Tiers':'tiers','Objet':'obj','Motif':'motif','Code activité':'act','Libellé':'lib','Catégorie':'cat','Unité':'u','Quantité':'q','Coût unitaire':'pu','Répartition dans l’année':'rep','Justification':'just','N° de pièce':'piece','Date':'date'};
-let SPECCUR=null, ENTKEY=null;
+let SPECCUR=null, ENTKEY=null, IMPR=null;
+const normH = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+function dlTable(file,H,R){ const e=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); const html='<html><head><meta charset="utf-8"></head><body><table border="1"><tr>'+H.map(h=>'<th>'+e(h)+'</th>').join('')+'</tr>'+R.map(r=>'<tr>'+r.map(c=>'<td style="mso-number-format:\\@">'+e(c)+'</td>').join('')+'</tr>').join('')+'</table></body></html>'; const b=new Blob(['\ufeff'+html],{type:'application/vnd.ms-excel'}); window.__xpLast={kind:'excel',rows:R.length,size:b.size,file}; const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=file+'.xls'; document.body.appendChild(a); if(!window.__noPrint) a.click(); a.remove(); }
+function readTable(file,cb){ if(/\.xlsx?$/i.test(file.name)&&!/\.xls$/i.test(file.name)){ toast('Le format .xlsx n’est pas lu dans la maquette : utilisez le modèle .xls ou un fichier CSV.'); return; } const rd=new FileReader(); rd.onload=()=>{ const t=String(rd.result||'').replace(/^\ufeff/,''); let rows; if(/<table/i.test(t)){ const d=new DOMParser().parseFromString(t,'text/html'); rows=[...d.querySelectorAll('tr')].map(tr=>[...tr.children].map(c=>c.textContent.trim())); } else { const l0=t.split(/\r?\n/)[0]||'', dl=(l0.match(/;/g)||[]).length?';':(l0.match(/\t/g)||[]).length?'\t':','; rows=t.split(/\r?\n/).filter(l=>l.trim()).map(l=>{ const o=[]; let cur='', q=false; for(const ch of l){ if(ch==='"') q=!q; else if(ch===dl&&!q){ o.push(cur.trim()); cur=''; } else cur+=ch; } o.push(cur.trim()); return o; }); } cb(rows,file.name); }; rd.readAsText(file); }
+function pickFile(accept,cb){ const i=document.createElement('input'); i.type='file'; i.accept=accept||'.xls,.csv,.txt'; i.style.display='none'; document.body.appendChild(i); i.addEventListener('change',()=>{ if(i.files[0]) readTable(i.files[0],cb); i.remove(); }); i.click(); }
+const rowObjs = rows => { const H=(rows[0]||[]).map(normH); return rows.slice(1).map(r=>{ const o={}; H.forEach((h,i)=>o[h]=r[i]==null?'':r[i]); return o; }); };
+function impBuild(sp,rows,name){ const objs=rowObjs(rows), ok=[], rej=[], H=(rows[0]||[]).map(normH), absent=sp.cols.filter(c=>c[1]&&!H.includes(normH(c[0]))).map(c=>c[0]);
+  if(absent.length){ return {name, n:objs.length, ok:[], rej:[[1,absent.join(', '),'Colonne obligatoire absente de la première ligne']]}; }
+  objs.forEach((o,k)=>{ const r={}; let err=null; sp.cols.forEach(c=>{ if(err) return; const v=String(o[normH(c[0])]||'').trim(); if(c[1]&&!v){ err=[k+2,c[0],'Valeur obligatoire vide']; return; } const f=FMAP[c[0]]||(c[4]==='num'?'amt':c[0]); if(c[4]==='num'){ const x=+(v.replace(/[^\d,.]/g,'').replace(',','.')); if(v&&isNaN(x)){ err=[k+2,c[0],'Valeur non numérique']; return; } r[f]=x||0; if(/Montant/.test(c[0])) r.amt=r[f]; } else r[f]=v; }); if(err) rej.push(err); else ok.push(r); });
+  return {name, n:objs.length, ok, rej}; }
+
 function openManual(key){
   const sp=SPEC(key); SPECCUR=sp; ENTKEY=key;
   if(sp.manual==='inline'){ toast('Saisissez directement les montants dans le tableau ci-dessous.'); const f=document.querySelector('#content input.f-in'); if(f) f.focus(); return; }
@@ -30677,29 +30687,29 @@ function saveManual(){
 }
 function openImport(key, step){
   const sp=SPEC(key); SPECCUR=sp; ENTKEY=key;
-  if(step!=='check'){
+  if(step!=='check'){ IMPR=null;
     showModal(`<div class="md-h"><h3 style="color:#2E427B">Importer — ${sp.title}</h3><button class="x" data-act="close-md">${ico('x')}</button></div>
-    <div class="md-b scroll"><p style="margin-top:0;font-size:14px;line-height:1.55">Le fichier (Excel .xlsx ou CSV) doit comporter une première ligne d’en-têtes avec les colonnes ci-dessous. Téléchargez le modèle pour partir d’un fichier prêt à remplir : il reprend les données actuelles.</p>
+    <div class="md-b scroll"><p style="margin-top:0;font-size:14px;line-height:1.55">Le fichier (modèle Excel .xls ou CSV) doit comporter une première ligne d’en-têtes avec les colonnes ci-dessous. Téléchargez le modèle pour partir d’un fichier prêt à remplir : il reprend les données actuelles.</p>
     ${sp.note?`<div class="callout site">${ico('alert')}<div>${sp.note}</div></div>`:''}
     <div class="imp-t"><table><thead><tr><th>Colonne</th><th>Obligatoire</th><th>Format / valeurs acceptées</th><th>Exemple</th></tr></thead><tbody>
     ${sp.cols.map(c=>`<tr><td>${c[0]}</td><td><span class="req ${c[1]?'y':'n'}">${c[1]?'Oui':'Non'}</span></td><td>${c[2]}</td><td>${c[3]}</td></tr>`).join('')}</tbody></table></div></div>
-    <div class="md-f"><button class="btn" data-act="close-md">Annuler</button><button class="btn" data-toast="Modèle Excel téléchargé : Modele_${sp.title.replace(/\W+/g,'_')}.xlsx (simulé)">${ico('dl')}Télécharger le modèle Excel</button><button class="btn pri" data-act="imp-file">${ico('dl')}Choisir un fichier…</button></div>`, true);
+    <div class="md-f"><button class="btn" data-act="close-md">Annuler</button><button class="btn" data-ev="imp-tpl">${ico('dl')}Télécharger le modèle Excel</button><button class="btn pri" data-act="imp-file">${ico('dl')}Choisir un fichier…</button></div>`, true);
     return;
   }
-  const n=sp.n(), rej = Math.max(1, Math.round(n*.15)) + (['eng','liq','real','man','pay'].includes(key)?1:0), ok=n;
-  const errs0 = ['eng','liq','real','man','pay'].includes(key) ? [[11, sp.cols[0][0], 'Doublon : pièce déjà enregistrée ('+((DB.ops.find(o=>o.t===({eng:'ENG',liq:'LIQ',real:'LIQ',man:'MAN',pay:'PAY'})[key])||{}).ref||'—')+')']] : [];
-  const errs = [[3, sp.cols.find(c=>c[4]==='site')?'Site':sp.cols[0][0], sp.cols.find(c=>c[4]==='site')?'Site 07 non autorisé pour votre compte':'Valeur inconnue dans la liste de référence'],[7, sp.cols.find(c=>c[1]&&c[4]==='num')?.[0]||sp.cols[0][0], 'Valeur vide ou non numérique']].slice(0,rej).concat(errs0);
+  if(!IMPR){ openImport(key); return; }
+  const rej=IMPR.rej.length, ok=IMPR.ok.length, n=IMPR.n;
+  const errs=IMPR.rej.slice(0,50);
   showModal(`<div class="md-h"><h3 style="color:#2E427B">Importer — ${sp.title}</h3><button class="x" data-act="close-md">${ico('x')}</button></div>
-  <div class="md-b scroll"><div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">${ico('file')}<b>Import_${sp.title.replace(/\W+/g,'_')}_2026.xlsx</b><span class="muted" style="font-size:12.5px">${ok+rej} lignes lues</span></div>
+  <div class="md-b scroll"><div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">${ico('file')}<b>${IMPR.name}</b><span class="muted" style="font-size:12.5px">${n} lignes lues</span></div>
   <div class="kpis"><div class="kpi"><div class="l">Lignes valides</div><div class="v" style="color:var(--ok)">${ok}</div><div class="s">prêtes à être intégrées</div></div><div class="kpi"><div class="l">Lignes rejetées</div><div class="v" style="color:var(--ko)">${rej}</div><div class="s">à corriger dans le fichier</div></div></div>
   <div class="card" style="margin-bottom:12px"><h2>Lignes rejetées</h2><table><thead><tr><th>Ligne du fichier</th><th>Colonne</th><th>Motif</th></tr></thead><tbody>${errs.map(e=>`<tr><td>${e[0]}</td><td>${e[1]}</td><td>${e[2]}</td></tr>`).join('')}</tbody></table></div>
   <div class="fld"><label>Mode d’intégration</label><select id="imp-mode"><option>Ajouter aux données existantes</option><option>Remplacer les données de la période</option></select></div></div>
-  <div class="md-f"><button class="btn" data-act="imp-back">Corriger le fichier</button><span style="flex:1"></span><button class="btn" data-act="close-md">Annuler</button><button class="btn pri" data-act="imp-ok">Intégrer les ${ok} lignes valides</button></div>`, true);
+  <div class="md-f"><button class="btn" data-act="imp-back">Corriger le fichier</button><span style="flex:1"></span><button class="btn" data-act="close-md">Annuler</button><button class="btn pri" data-act="imp-ok" ${ok?'':'disabled'}>Intégrer les ${ok} lignes valides</button></div>`, true);
 }
 function applyImport(){
-  const sp=SPECCUR, n=sp.n(); let k=0;
-  for(let i=0;i<n;i++){ const r=sp.gen(i); if(r){ sp.add(r,'XLS'); k++; } }
-  toast(`${sp.title} : ${k} lignes intégrées depuis Excel. Les lignes rejetées sont conservées dans l’historique d’import.`); done();
+  const sp=SPECCUR; let k=0; if(!IMPR){ closeAll(); return; }
+  IMPR.ok.forEach(r=>{ sp.add(r,'XLS'); k++; });
+  toast(`${sp.title} : ${k} ligne(s) intégrée(s) depuis ${IMPR.name}${IMPR.rej.length?' ; '+IMPR.rej.length+' rejetée(s)':''}.`); IMPR=null; done();
 }
 function openSync(key){
   const sp=SPEC(key), sy=sp.sync; SPECCUR=sp; ENTKEY=key;
@@ -31191,7 +31201,7 @@ document.addEventListener('click', e=>{
     case 'drf-new': { const t4=paidBy('IDA',null,3)-DB.drf.filter(d=>d.t4&&d.st==='En préparation').reduce((a,d)=>a+d.dem,0); if(t4<1e6){ toast('Aucune dépense IDA du T4 restant à justifier.'); break; } const n=DB.drf.length+1; DB.drf.push({ref:'DRF-2026-'+String(n).padStart(2,'0'),date:'',fin:'IDA',type:'Réapprovisionnement du compte désigné',obj:'Dépenses payées d’octobre à décembre 2026 (état des dépenses joint)',dem:Math.round(t4/1e6)*1e6,recu:0,st:'En préparation',t4:true}); toast('DRF préparée à partir des dépenses payées non encore justifiées. Vérifiez-la puis transmettez-la.'); renderNav(); render(); break; }
     case 'drf-send': { const d=DB.drf[i]; markDone(d.ref); d.st='Transmise — en attente'; d.date='20/12/2026'; toast(d.fin.startsWith('IDA')?'DRF transmise via Client Connection (Soft Accounting).':'DRF transmise au bailleur.'); renderNav(); render(); break; }
     case 'rfi-gen': DB.rfiT4=true; toast('RFI du T4 2026 généré (PDF et Excel). Il est prêt à être transmis.'); render(); break;
-    case 'imp-file': openImport(ENTKEY,'check'); break;
+    case 'imp-file': pickFile('.xls,.csv,.txt',(rows,name)=>{ IMPR=impBuild(SPECCUR,rows,name); openImport(ENTKEY,'check'); }); break;
     case 'imp-back': openImport(ENTKEY); break;
     case 'imp-ok': applyImport(); break;
     case 'sync-ok': applySync(); break;
@@ -31667,7 +31677,13 @@ function simplePrune(root){ if(!root) return; const ids=new Set(menu().flatMap(g
   /* Impression et export des plans (écran Gestion des plans) */
   var XP=null;
   function xpEsc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function domData(b,R0){ var root=R0||(b&&(b.closest('.card')||b.closest('.md-b')))||document.getElementById('content'); var big=function(sc){ var best=null; [].forEach.call(sc.querySelectorAll('table'),function(q){ var n=q.querySelectorAll('tbody tr').length; if(!best||n>best.n) best={t:q,n:n}; }); return best; }, bb=big(root); if(!R0&&(!bb||bb.n<3)){ var b2=big(document.getElementById('content')); if(b2&&(!bb||b2.n>bb.n)) bb=b2; } var t=bb&&bb.t; if(!t) return null; if(!root.contains(t)) root=t.closest('.card')||root; var tx=function(c){ return (c.innerText||c.textContent||'').trim().replace(/\s+/g,' '); }, hr=t.querySelector('thead tr')||t.querySelector('tr'), H=[].map.call(hr.cells,tx).map(function(x){ return x.replace(/[↕↑↓]/g,'').trim(); });
+    var R=[].filter.call(t.querySelectorAll('tbody tr'),function(tr){ return tr.cells.length>1; }).map(function(tr){ var r=[].map.call(tr.cells,tx); while(r.length<H.length) r.push(''); return r.slice(0,Math.max(H.length,1)); });
+    var h2=root.querySelector('h2'), h1=R0?null:document.querySelector('#content h1'), title=tx(h2||h1||{textContent:'Export'}); if(!H.some(Boolean)) H=H.map(function(x,i){ return 'Colonne '+(i+1); });
+    return {title:title, file:title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'export', H:H, R:R}; }
+  document.addEventListener('click', function(e){ window.__xpBtn=e.target.closest('button'); }, true);
   function xpData(){
+    if(S.screen!=='plansconf'&&!/^pl_/.test(S.screen)) return domData(window.__xpBtn);
     if(S.screen==='plansconf') return {title:'Configuration des plans', file:'configuration-des-plans', H:['Code','Libellé du plan','Abréviation','Nombre de niveaux'], R:DB.plans.filter(function(p){ return p.id!=='rci'; }).map(function(p){ return [p.code,p.saName,p.abr,p.lv.length]; })};
     var p=curPlan(); if(!p) return null; var F=S.psFilt||{}, spec=p.id==='fin'?'Bailleur':p.id==='cpt'?'Sens habituel':p.principal?'Responsable':'';
     var cl=function(y){ return {code:y.code,lib:y.lib,niv:String(p.niv.indexOf(y.niv)+1),par:y.parent||'',spec:p.id==='fin'?finBail(p,y):p.id==='cpt'?(y.sens||(/^[79]/.test(y.code)?'Crédit':'Débit')):p.principal?((respEff(p,y,true)||{}).n||respDef(p,y)||'—'):'',st:y.actif!==false?'Actif':'Inactif'}; };
@@ -31691,6 +31707,28 @@ function simplePrune(root){ if(!root) return; const ids=new Set(menu().flatMap(g
     else if(a==='pc-exp'){ XP=xpData(); if(!XP) return; showModal('<div class="md-h"><h3>Exporter</h3><button class="x" data-act="close-md">'+ico('x')+'</button></div><div class="md-b"><div style="display:grid;gap:10px"><button class="btn" data-ev="xp-pdf" style="height:auto;padding:12px 16px;justify-content:flex-start;text-align:left"><span><b>PDF (.pdf)</b><br><span class="muted" style="font-weight:400">Mise en page d’édition A4</span></span></button><button class="btn" data-ev="xp-xls" style="height:auto;padding:12px 16px;justify-content:flex-start;text-align:left"><span><b>Excel (.xls)</b><br><span class="muted" style="font-weight:400">Filtres et tri appliqués</span></span></button></div></div><div class="md-f"><button class="btn" data-act="close-md">Annuler</button></div>'); }
     else if(ev==='xp-pdf'&&XP){ var d1=XP; closeAll(); xpPrint(d1); }
     else if(ev==='xp-xls'&&XP){ var d2=XP; closeAll(); xpExcel(d2); toast('Fichier Excel généré : '+d2.file+'.xls'); }
+  }, true);
+  /* Boutons de la maquette rendus réels : exports, impressions, aperçus, imports, modèles */
+  var PTH=['Activité','Catégorie','Libellé','Unité','Quantité','Prix unitaire'], SCHED={};
+  document.addEventListener('click', function(e){
+    var b=e.target.closest('[data-toast*="simulé"],[data-ev="imp-tpl"],[data-ev="pt-tpl"],[data-ev="pt-pick"]'); if(!b) return;
+    var ev=b.dataset.ev, tx=b.dataset.toast||'';
+    if(!ev&&!/Export Excel|Impression|Aperçu|Génération|Envoi programmé|Import depuis le modèle|Import Excel des cours|Ouverture de la proposition/.test(tx)) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    if(ev==='imp-tpl'){ var sp=SPECCUR; dlTable('Modele_'+sp.title.replace(/\W+/g,'_'), sp.cols.map(function(c){ return c[0]; }), [sp.cols.map(function(c){ return c[3]; })]); toast('Modèle téléchargé : Modele_'+sp.title.replace(/\W+/g,'_')+'.xls'); return; }
+    if(ev==='pt-tpl'){ var x=me(), l0=x.lines[0]||{}; dlTable('Modele_Lignes_de_contribution', PTH, [[l0.act||x.acts[0],l0.cat||'Biens et services',l0.lib||'Désignation',l0.u||'unité',l0.q||1,l0.pu||0]]); toast('Modèle téléchargé : Modele_Lignes_de_contribution.xls'); return; }
+    if(ev==='pt-pick'){ pickFile('.xls,.csv,.txt', function(rows){ var x=me(), O=rowObjs(rows), n=0, bad=0; O.forEach(function(o){ var act=o[normH('Activité')], lib=o[normH('Libellé')]; if(!lib||!act||x.acts.indexOf(act)<0||ptLock(x,act)){ bad++; return; } x.lines.push({act:act,cat:o[normH('Catégorie')]||'Biens et services',lib:lib,u:o[normH('Unité')]||'unité',q:+String(o[normH('Quantité')]||1).replace(/\s/g,'').replace(',','.')||1,pu:+String(o[normH('Prix unitaire')]||0).replace(/\s/g,'').replace(',','.')||0,rep:'Linéaire',sites:x.sites.slice(),pj:0,just:''}); n++; }); closeAll(); toast(n+' ligne(s) importée(s)'+(bad?' ; '+bad+' rejetée(s) (activité inconnue, verrouillée ou libellé vide)':'')+'.'); renderPortal(); }); return; }
+    if(/Import depuis le modèle/.test(tx)){ showModal('<div class="md-h"><h3>Importer des lignes depuis Excel</h3><button class="x" data-act="close-md">'+ico('x')+'</button></div><div class="md-b">Colonnes attendues : '+PTH.join(', ')+'. Le modèle reprend une de vos lignes comme exemple.</div><div class="md-f"><button class="btn" data-act="close-md">Annuler</button><button class="btn" data-ev="pt-tpl">'+ico('dl')+'Télécharger le modèle</button><button class="btn pri" data-ev="pt-pick">Choisir un fichier…</button></div>'); return; }
+    if(/Import Excel des cours/.test(tx)){ pickFile('.xls,.csv,.txt', function(rows){ fxCoursInit(); var O=rowObjs(rows), n=0, bad=0; O.forEach(function(o){ var d=String(o.devise||'').toUpperCase(), iso=fxIso(String(o.date||'')), c=+String(o.cours||'').replace(/\s/g,'').replace(',','.'); if(!FX.cours[d]||!/^\d{4}-\d\d-\d\d$/.test(iso)||!c){ bad++; return; } var L=FX.cours[d], i=L.findIndex(function(z){ return z[0]===iso; }); if(i>-1) L[i]=[iso,c,'SB']; else L.push([iso,c,'SB']); L.sort(function(p,q){ return p[0].localeCompare(q[0]); }); n++; }); toast(n+' cours importé(s)'+(bad?' ; '+bad+' ligne(s) rejetée(s) (devise, date ou cours invalide)':'')+'. Colonnes : Date, Devise, Cours.'); render(); }); return; }
+    if(/Ouverture de la proposition/.test(tx)){ go('propositions'); return; }
+    if(/Envoi programmé/.test(tx)){ var k=(b.closest('.card,.link-card')||document).querySelector('h3,h2'); k=k?k.textContent:'rapport'; SCHED[k]=!SCHED[k]; b.classList.toggle('pri',SCHED[k]); b.textContent=SCHED[k]?'Envoi mensuel activé':'Programmer l’envoi'; toast(SCHED[k]?'Envoi programmé chaque mois : '+k.trim()+'.':'Envoi mensuel désactivé : '+k.trim()+'.'); return; }
+    var d=null;
+    if(/Génération/.test(tx)){ var cc=b.closest('.card,.link-card')||b.parentElement, gl=cc&&cc.querySelector('[data-go]'), tmp=document.createElement('div'); if(gl&&V[gl.dataset.go]){ try{ tmp.innerHTML=V[gl.dataset.go](); d=domData(null,tmp); }catch(err){} } }
+    if(!d) d=domData(b); if(!d){ toast('Aucun tableau à exporter sur cet écran.'); return; }
+    if(/Aperçu/.test(tx)){ var nm=(tx.match(/Aperçu(?: du RFI)? ?:? ?(.*?)(?: \(|$)/)||[])[1]||d.title; XP=d; showModal('<div class="md-h"><h3>Aperçu — '+xpEsc(nm||d.title)+'</h3><button class="x" data-act="close-md">'+ico('x')+'</button></div><div class="md-b scroll"><div class="muted" style="font-size:12.5px;margin-bottom:8px">Exercice 2026 · situation au 20/12/2026</div><div class="tw"><table><thead><tr>'+d.H.map(function(h){ return '<th>'+xpEsc(h)+'</th>'; }).join('')+'</tr></thead><tbody>'+d.R.slice(0,40).map(function(r){ return '<tr>'+r.map(function(c){ return '<td>'+xpEsc(c)+'</td>'; }).join('')+'</tr>'; }).join('')+'</tbody></table></div></div><div class="md-f"><button class="btn" data-act="close-md">Fermer</button><button class="btn" data-ev="xp-xls">Excel</button><button class="btn pri" data-ev="xp-pdf">Imprimer / PDF</button></div>', true); return; }
+    if(/Impression/.test(tx)){ xpPrint(d); return; }
+    if(/Génération/.test(tx)){ var g=(tx.match(/Génération : (.*?) \(/)||[])[1]||d.title; d.title=g; xpExcel(d); toast('Rapport « '+g+' » généré (Excel).'); return; }
+    xpExcel(d); toast('Fichier Excel généré : '+d.file+'.xls');
   }, true);
   /* Confirmation avant suppression d'un poste de plan */
   var PSDEL=false;

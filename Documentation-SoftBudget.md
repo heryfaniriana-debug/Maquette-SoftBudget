@@ -516,3 +516,10 @@ En mode Simple, un exercice sans donnée affiche : « Pas de collecte. Ajoutez d
 **Saisie en site consolidé (EP V2).** La vue « 00 Consolidation » n'est plus en lecture seule : on peut y saisir (engagements, liquidations, etc.). Chaque opération est rattachée au premier site de saisie du regroupement sur lequel l'utilisateur a le droit de saisir ; un utilisateur en consultation seule ne peut toujours pas saisir. Le site de rattachement est rappelé quand on change de site dans l'en-tête.
 
 **Répartir ne modifie pas le montant.** Dans Financement › Conventions et dotations, la fenêtre « Répartir » affiche le montant de la convention en lecture seule : seule la répartition entre les postes se modifie. Le montant ne se change que par « Réviser » (avenant, avec historique). Le montant se saisit librement uniquement la première fois, avec « Saisir le montant ».
+
+**Exports, impressions et imports réels (EP V2).** Les boutons qui affichaient « simulé » fonctionnent maintenant :
+- **Exporter / Export Excel** (suivi, répartition, atterrissage, compte administratif…) : télécharge un fichier Excel (.xls) du tableau affiché. **Imprimer / Impression** : ouvre l'impression du tableau.
+- **Aperçu** (RFI, rapports) : fenêtre d'aperçu du document avec boutons Excel et Imprimer/PDF. **Générer** (rapports) : télécharge le rapport en Excel. **Envoi programmé** : bascule l'envoi mensuel (le bouton indique l'état).
+- **Imports (Importer…)** : « Télécharger le modèle » fournit un vrai fichier Excel (.xls) avec les colonnes attendues ; « Choisir un fichier… » lit le fichier (modèle .xls ou CSV), contrôle les colonnes et les valeurs obligatoires, affiche les lignes valides et rejetées avec leur motif, puis intègre uniquement les lignes valides. Le format .xlsx binaire n'est pas lu dans la maquette.
+- **Cours de change** : « Import Excel » lit un fichier aux colonnes Date, Devise, Cours. **Portail partenaire** : « Importer depuis Excel » propose le modèle puis ajoute les lignes du fichier (activité inconnue ou verrouillée rejetée).
+- **Ouvrir une proposition** (suivi de la collecte) ouvre l'écran des propositions.
