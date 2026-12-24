@@ -1791,6 +1791,29 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
   body.ep2-on #crumbs { padding-left: 32px; }
   #ep2-nav .sub .cnt { position: absolute; right: 12px; top: 6px; background: #E11D48; color: #fff; font-size: 10.5px; border-radius: 9px; padding: 1px 6px; font-weight: 700; line-height: 1.5; }
   #ep2-nav .item svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  /* ----- Charte SoftAccounting : cadre repris à l'identique (barre latérale, barre du haut, pied de page) ----- */
+  .brand2 { display: none; }
+  body.ep2-on .brand { display: none; }
+  body.ep2-on .brand2 { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid rgba(255,255,255,.1); flex: none; }
+  .brand2 .bx { width: 42px; height: 42px; border-radius: 8px; background: #fff; border: 1px solid rgba(255,255,255,.88); box-shadow: 0 10px 18px rgba(11,19,50,.18); display: grid; place-items: center; flex: none; padding: 4px; }
+  .brand2 .bx i { width: 32px; height: 32px; border-radius: 7px; background: #18244F; color: #E1C340; font: 700 18px 'Outfit','Inter',sans-serif; font-style: normal; display: grid; place-items: center; }
+  .brand2 .bt { min-width: 0; }
+  .brand2 .bn { font-size: 12px; font-weight: 900; letter-spacing: -.3px; color: #fff; line-height: 1.2; }
+  .brand2 .bs { font-size: 12px; color: rgba(255,255,255,.72); line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .brand2 .bp { font-size: 12px; color: rgba(255,255,255,.55); font-style: italic; line-height: 1.3; }
+  body.ep2-on .nav .item, body.ep2-on #ep2-nav .item { font-size: 13.5px; border-radius: 8px; margin: 2px 8px; width: calc(100% - 16px); }
+  body.ep2-on #ep2-nav > .item.active { border-radius: 0; background: rgba(255,255,255,.08); box-shadow: inset 3px 0 0 #E1C340; }
+  body.ep2-on .main { background: #F5F7F9; }
+  body.ep2-on .topbar { background: #F5F7F9; border-bottom: 0; height: 72px; }
+  body.ep2-on .topbar .icon-btn, body.ep2-on .topbar #notif-btn, body.ep2-on .topbar .lang, body.ep2-on .topbar .app-switch { border-radius: 16px; border: 1px solid #D6D9E0; background: #fff; }
+  body.ep2-on .topbar .app-switch { box-shadow: 0 14px 34px rgba(11,19,50,.08); background-image: linear-gradient(135deg, rgba(255,255,255,.94), rgba(248,250,255,.78)); border-color: rgba(24,36,79,.07); }
+  body.ep2-on .footer { display: block; padding: 12px 32px; height: auto; white-space: normal; background: #F5F7F9; border-top: 1px solid #E9EBF0; color: #5B606D; font-size: 12.5px; }
+  body.ep2-on .footer .fl { display: flex; flex-wrap: wrap; gap: 4px 28px; }
+  body.ep2-on .footer .fl b { color: #0B1332; font-weight: 700; margin-left: 4px; }
+  body.ep2-on .footer .fc { margin-top: 2px; color: #747A88; }
+  body.ep2-on .footer > span:first-child, body.ep2-on .footer > a { display: none; }
+  .footer .fl, .footer .fc { display: none; }
+  body.ep2-on .footer .fl { display: flex; } body.ep2-on .footer .fc { display: block; }
   </style>
 
   <div class="ps-shell">
@@ -2120,6 +2143,7 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
       <div class="brand-sub" id="brand-sub">Console de gestion · Administrateur</div>
     </div>
 
+    <div class="brand2"><div class="bx"><i>S</i></div><div class="bt"><div class="bn">SoftBudget</div><div class="bs">Élaboration et suivi budgétaire</div><div class="bp">Par SoftWell</div></div></div>
     <nav class="nav" id="ep2-nav" hidden aria-label="SoftBudget EP V2"></nav>
     <nav class="nav" id="nav">
       <button class="item" data-go="dashboard" id="nav-dashboard">
@@ -7055,6 +7079,7 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
     <footer class="footer">
       <span>© Softwell · <b>SoftBudget</b> 2.0 · <span class="env">Recette</span> · SoftWell Madagascar</span>
       <a href="#" id="support-link">Contacter le support</a>
+      <div class="fl"><span>Applications<b>4 actives</b></span><span>Environnement<b>Recette</b></span><span>Éditeur<b>SoftWell Madagascar</b></span></div><div class="fc">© 2026 SoftWell — SoftAppli Suite</div>
     </footer>
   </div>
 </div>
@@ -28028,6 +28053,19 @@ body[data-scr="plansconf"] .ph,body[data-scr^="pl_"] .ph{min-height:0;padding:10
 body[data-scr="plansconf"] .ph .acts,body[data-scr^="pl_"] .ph .acts{flex-wrap:wrap;justify-content:flex-end;gap:8px}
 body[data-scr="plansconf"] .ph .acts .btn:disabled,body[data-scr^="pl_"] .ph .acts .btn:disabled{display:inline-flex;opacity:.45}
 .ph .acts .btn.sm .ico,.ph .acts .btn.sm svg{width:14px;height:14px;margin-right:6px}
+/* --- charte SoftAccounting : bandeau marine de titre de page, fond de page, cartes --- */
+body{background:#F5F7F9}
+.ph{background:#18244F!important;border:0!important;border-radius:12px;margin:8px 0 14px!important;padding:12px 20px!important;top:8px;box-shadow:0 1px 2px rgba(11,19,50,.05)}
+.ph .eyebrow{color:#E1C340}.ph .eyebrow::before{background:#E1C340}
+.ph h1{color:#fff!important;font-size:24px!important}
+.ph .acts .btn{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.24)}
+.ph .acts .btn:hover{background:rgba(255,255,255,.2)}
+.ph .acts .btn.pri{background:#fff;color:#18244F;border-color:#fff}
+.ph .acts .btn.dup{background:#FFF1E6;color:#9A3412;border-color:#F5C9A8}
+.ph .acts .btn:disabled{opacity:.5}
+.ph .acts select,.ph .acts input{background:#fff;color:#353944}
+.card{border-radius:16px;border-color:#E9EBF0;box-shadow:0 1px 2px rgba(11,19,50,.05)}
+
 .sa-card{background:#fff;border:1px solid #D6D9E0;border-radius:16px;padding:0 18px 18px;margin:14px 0}
 .sa-tabs{display:flex;gap:6px;border-bottom:1px solid #E9EBF0;margin:0 0 16px}
 .sa-tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:14px 16px;font:600 13.5px var(--fb);color:#5B606D;cursor:pointer;margin-bottom:-1px}
