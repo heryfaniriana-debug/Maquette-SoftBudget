@@ -703,3 +703,5 @@ Les écrans qui présentent un tableau ont un bouton **Exporter** en haut à dro
 ### Paramètres : Numérotation automatique et Unités de mesure
 
 L'écran **Numérotation automatique** (groupe Organisation) définit, par type de document (engagement, liquidation, mandat, paiement, révision, DRF), le préfixe, la présence de l'année, le séparateur, le nombre de chiffres, le prochain numéro et la remise à zéro, avec un exemple en direct. C'est ce réglage qui s'applique quand on laisse vide le numéro d'une saisie manuelle ou d'un import. L'écran **Unités de mesure** gère la liste des unités proposées dans les lignes. Les renvois « Paramètres › … » des textes d'aide ont été alignés sur les noms réels des menus.
+
+Le repère « Budget V2.x » est un simple indicateur (non cliquable) qui n'apparaît que dans le menu Budget approuvé. Le **tableau de bord** propose, en plus de l'exercice, un choix de **structure budgétaire** (Entité publique) : chaque structure ayant son propre budget, les indicateurs, alertes et lignes les plus consommées sont ceux de la structure choisie.

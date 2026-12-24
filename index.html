@@ -27900,7 +27900,7 @@ textarea.fld-c{width:100%;border:1px solid var(--border);border-radius:8px;paddi
 .ent-b.dup{border-color:#F5C9A8;color:#9A3412;background:#FFF7ED}
 tr.dupr td{background:#FFF7ED}
 #mode-seg{display:none!important}.sitebox{display:flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:9px;padding:3px 4px 3px 10px;background:#fff}
-.vpill{font-size:12px;font-weight:700;color:#2E427B;background:#E3EBFE;border-radius:999px;padding:3px 11px;margin-left:6px;text-decoration:none;cursor:pointer;white-space:nowrap}.vpill:hover{background:#D3E0FD}
+.vpill{font-size:12px;font-weight:700;color:#2E427B;background:#E3EBFE;border-radius:999px;padding:3px 11px;margin-left:6px;white-space:nowrap}
 .exm{position:relative;display:inline-block}.exm-menu{display:none;position:absolute;right:0;top:100%;margin-top:4px;background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(15,23,42,.14);z-index:40;min-width:210px;padding:4px}.exm.open .exm-menu{display:block}.exm-menu button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border:0;background:none;text-align:left;cursor:pointer;font:inherit;font-size:13.5px;border-radius:7px;color:#1F2433}.exm-menu button:hover{background:#F2F5FB}.exm-menu small{color:var(--muted);margin-left:auto;font-size:11.5px}
 .sitebox span{font-size:11.5px;font-weight:600;color:var(--muted)}
 .sitebox select{border:0;background:transparent;font-size:12.5px;font-weight:600;color:var(--primary);font-family:inherit;padding:4px 2px;max-width:230px;cursor:pointer}
@@ -28876,9 +28876,10 @@ function tasksHTML(list){
 /* ============ Écrans ============ */
 const V = {};
 V.accueil = () => {
-  const z = TOT(), pub=isPub(), xo=DB.lines.reduce((a,l)=>{const x=exLine(l.code); return {ord:a.ord+x.ord,pay:a.pay+x.pay};},{ord:0,pay:0});
-  const alerts = DB.lines.map(l=>T(l.code)).filter(t=>t.taux>=DB.seuilA).sort((a,b)=>b.taux-a.taux);
-  const top = DB.lines.map(l=>T(l.code)).sort((a,b)=>b.taux-a.taux).slice(0,6);
+  if(isPub()){ stInit(); if(!S.bStruct) S.bStruct=DB.structs[0].id; }
+  const z = TOT(lnKeep), pub=isPub(), LK=DB.lines.filter(lnKeep), xo=LK.reduce((a,l)=>{const x=exLine(l.code); return {ord:a.ord+x.ord,pay:a.pay+x.pay};},{ord:0,pay:0});
+  const alerts = LK.map(l=>T(l.code)).filter(t=>t.taux>=DB.seuilA).sort((a,b)=>b.taux-a.taux);
+  const top = LK.map(l=>T(l.code)).sort((a,b)=>b.taux-a.taux).slice(0,6);
   return page('accueil','Tableau de bord',`${ORG[DB.profil]} — vue d’ensemble de l’exécution ${pub?'du PTBA 2026':'du budget 2026'} et de la préparation 2027. Les montants se mettent à jour automatiquement à partir de Soft e-procurement, Soft Accounting et SoftDocs.`,
     `<button class="btn" data-go="suivi">Situation budgétaire</button><button class="btn" data-go="rapports">${ico('dl')}Rapports</button>`)+
   `<div class="kpis">
@@ -29676,7 +29677,7 @@ function echeances(){
 const VC = {a:'V1', b:'V2.1'};
 const verLog = () => (DB.verLog=DB.verLog||[]);
 const verCur = () => { const L=verLog(); return L.length?L[L.length-1].v:'V2.1'; };
-function verPill(){ const sb=$('#sitebox'); if(!sb) return; let p=$('#ver-pill'); if(!p){ p=document.createElement('a'); p.id='ver-pill'; p.href='#'; p.className='vpill'; p.dataset.act='ver-go'; sb.appendChild(p); } p.textContent='Budget '+verCur(); p.title='Version du budget en vigueur — cliquer pour voir l’historique des versions'; }
+function verPill(){ const sb=$('#sitebox'); if(!sb) return; let p=$('#ver-pill'); if(!p){ p=document.createElement('b'); p.id='ver-pill'; p.className='vpill'; sb.appendChild(p); } p.textContent='Budget '+verCur(); p.title='Version du budget en vigueur'; p.style.display=/^(versions|virements)$/.test(S.screen)?'':'none'; }
 function verList(){ const pub=isPub(), L=verLog(), cur=verCur(), lab=pub?'Réaménagements approuvés':'Réallocations approuvées'; return [['V1',pub?'PTBA initial 2026 (ANO)':'Budget initial 2026'],['V2',pub?'PTBA révisé à mi-parcours':'Révision de mi-année'],['V2.1',lab+(cur==='V2.1'?' (en vigueur)':'')],...L.map(e=>[e.v,e.lib+(e.v===cur?' (en vigueur)':'')]),['P27',pub?'PTBA 2027 en préparation':'Budget 2027 en préparation']]; }
 function verVal(id,l){ if(id==='V2') return l.vote; { const L=verLog(), e=L.find(x=>x.v===id); if(e) return e.snap[l.code]??(l.vote+l.vir); if(id==='V2.1') return L.length?((DB.verSeed||{})[l.code]??(l.vote+l.vir)):l.vote+l.vir; } if(id==='P27') return camp()?arbOf(l):saisieVal(l);
   const tgt=TOT().vote-(isPub()?160e6:120e6), raw=DB.lines.map(x=>x.vote*(0.93+0.12*hash(x.code+'v1'))), k=tgt/raw.reduce((a,b)=>a+b,0); return Math.round(l.vote*(0.93+0.12*hash(l.code+'v1'))*k/1e5)*1e5; }
@@ -31474,7 +31475,7 @@ function runSim(){
 }
 
 /* ============ Rendu & évènements ============ */
-function render(){ XC=null; $('#content').innerHTML = (V[S.screen]||V.accueil)(); }
+function render(){ XC=null; $('#content').innerHTML = (V[S.screen]||V.accueil)(); verPill(); }
 function syncChrome(){ document.querySelectorAll('#mode-seg button').forEach(b=>{ b.classList.toggle('on', b.dataset.mode===MODE[DB.profil]); b.disabled = b.dataset.mode==='Avancé' && LIC[DB.profil]!=='Avancée'; }); }
 function setProfil(p){
   build(p); installSiteView(); S.site='00'; buildPlans(); buildVals();
@@ -32389,8 +32390,9 @@ function simplePrune(root){ if(!root) return; const ids=new Set(menu().flatMap(g
     });
   }
   function eyebrow(c){ var ph=c.querySelector('.ph'); if(!ph||ph.querySelector('.eyebrow')) return; var on=document.querySelector('#nav .nav-it.on'), g=on&&on.closest('.grp'), h=g&&g.querySelector('.grp-h'), lab=h&&h.childNodes[1]?h.childNodes[1].textContent.trim():''; if(!lab) return; var d=ph.firstElementChild; if(!d) return; var e=document.createElement('div'); e.className='eyebrow'; e.textContent=lab.replace(/^\d+\.\s*/,''); d.insertBefore(e,d.firstChild); }
-  function exSel(c){ var acts=c.querySelector('.ph .acts'); if(S.screen!=='accueil'||!acts||acts.querySelector('#ac-ex')) return; var s=document.createElement('select'); s.id='ac-ex'; s.innerHTML=GEX.map(function(x){ return '<option value="'+x[0]+'"'+(x[0]===G.ex?' selected':'')+'>'+x[1]+'</option>'; }).join(''); acts.insertBefore(s, acts.firstChild); }
-  document.addEventListener('change', function(e){ if(e.target.id==='ac-ex'){ G.ex=e.target.value; render(); } });
+  function exSel(c){ var acts=c.querySelector('.ph .acts'); if(S.screen!=='accueil'||!acts||acts.querySelector('#ac-ex')) return; var s=document.createElement('select'); s.id='ac-ex'; s.innerHTML=GEX.map(function(x){ return '<option value="'+x[0]+'"'+(x[0]===G.ex?' selected':'')+'>'+x[1]+'</option>'; }).join(''); acts.insertBefore(s, acts.firstChild);
+    if(isPub()&&DB.structs&&DB.structs.length){ var t=document.createElement('select'); t.id='ac-st'; t.title='Structure budgétaire'; t.innerHTML=DB.structs.map(function(x){ return '<option value="'+x.id+'"'+(x.id===S.bStruct?' selected':'')+'>'+x.name+'</option>'; }).join(''); acts.insertBefore(t, s); } }
+  document.addEventListener('change', function(e){ if(e.target.id==='ac-ex'){ G.ex=e.target.value; render(); } else if(e.target.id==='ac-st'){ S.bStruct=e.target.value; render(); toast('Tableau de bord de la structure « '+(DB.structs.find(function(s){return s.id===S.bStruct})||{}).name+' ».'); } });
   function gateUi(){
     var c=document.getElementById('content'); if(!c) return; eyebrow(c); exSel(c); if(G.ok){ var gp=c.querySelector('.gate-ph'); if(gp) gp.remove(); } document.body.dataset.gate = (GATED()&&!G.ok)?'wait':'';
     if(!GATED()) return; var acts=c.querySelector('.ph .acts');
