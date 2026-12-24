@@ -31776,14 +31776,20 @@ function simplePrune(root){ if(!root) return; const ids=new Set(menu().flatMap(g
   /* ----- Financement du projet › Conventions de financement : montant de chaque convention et sa répartition par composante ou par un autre plan ----- */
   FIN_LIB.AUT='Dotation de l’entité (État, ressources propres)';
   var CONV = [
-    {id:'05', lib:'Crédit 7012-MG', fin:'IDA', mt:21000000000, sig:'15/03/2022', clo:'30/06/2029', v:{}},
-    {id:'06', lib:'Don D901-MG', fin:'IDAD', mt:5000000000, sig:'15/03/2022', clo:'30/06/2029', v:{}},
-    {id:'07', lib:'Prêt FAD 2100150', fin:'BAD', mt:11100000000, sig:'20/09/2022', clo:'30/06/2029', v:{}},
+    {id:'05', lib:'Crédit 7012-MG', fin:'IDA', dev:'USD', mt:21000000000, sig:'15/03/2022', clo:'30/06/2029', v:{}},
+    {id:'06', lib:'Don D901-MG', fin:'IDAD', dev:'USD', mt:5000000000, sig:'15/03/2022', clo:'30/06/2029', v:{}},
+    {id:'07', lib:'Prêt FAD 2100150', fin:'BAD', dev:'EUR', mt:11100000000, sig:'20/09/2022', clo:'30/06/2029', v:{}},
     {id:'03', lib:'Contrepartie de l’État', fin:'RPI', mt:4500000000, sig:'—', clo:'31/12/2029', v:{}}
   ], CVSEL='05', CVPL='fincat', CVN=4;
-  function cvPlans(){ return [{id:'fincat', lib:'Catégories de la convention'}].concat(DB.plans.filter(function(p){ return p.used && p.id!=='cpt' && p.id!=='fin' && p.id!=='cat'; })); }
-  function cvPlanLib(p){ return p.id==='bud'?'Composantes':p.id==='fincat'?p.lib:p.lib.replace(/ \(.*\)$/,''); }
-  function cvPostes(pid,cid){ if(pid==='fincat'){ var f=DB.plans.find(function(x){ return x.id==='fin'; }); return f?f.postes.filter(function(x){ return x.parent===cid&&x.actif!==false; }):[]; } var p=DB.plans.find(function(x){ return x.id===pid; }); return p?p.postes.filter(function(x){ return !x.parent && x.actif!==false; }):[]; }
+  function cvPlans(){ return [{id:'fincat', lib:'Plan financier — catégories de la convention'}].concat(DB.plans.filter(function(p){ return p.id!=='fin' && p.id!=='rci'; })); }
+  function cvKey(pid,n){ return n>0?pid+'#'+n:pid; }
+  function cvSplit(k){ var a=String(k).split('#'); return {pid:a[0], n:+a[1]||0}; }
+  function cvNivs(pid){ if(pid==='fincat') return ['Catégorie']; var p=DB.plans.find(function(x){ return x.id===pid; }); return p?p.niv:[]; }
+  function cvDev(c){ return c.dev||'MGA'; }
+  function cvTx(c){ var d=cvDev(c); return d==='MGA'?1:(c.tx||txb(2027,d)); }
+  function cvMtDev(c){ return cvDev(c)==='MGA'?c.mt:(c.mtDev!=null?c.mtDev:Math.round(c.mt/cvTx(c))); }
+  function cvPlanLib(p){ return p.id==='fincat'?p.lib:p.lib.replace(/ \(.*\)$/,''); }
+  function cvPostes(key,cid){ var ks=cvSplit(key), pid=ks.pid; if(pid==='fincat'){ var f=DB.plans.find(function(x){ return x.id==='fin'; }); return f?f.postes.filter(function(x){ return x.parent===cid&&x.actif!==false; }):[]; } var p=DB.plans.find(function(x){ return x.id===pid; }); return p?p.postes.filter(function(x){ return (ks.n>0?x.niv===p.niv[ks.n]:!x.parent) && x.actif!==false; }):[]; }
   function cvSeed(){ var W=[.4,.3,.2,.1]; CONV.forEach(function(c){ if(c.fin==='RPI') return; var ks=cvPostes('fincat',c.id), k=c.fin==='BAD'?.9:1, o={}, acc=0; ks.forEach(function(x,j){ var a=j<ks.length-1?Math.round(c.mt*k*(W[j]||0)/1e6)*1e6:Math.round(c.mt*k/1e6)*1e6-acc; if(j<ks.length-1) acc+=a; o[x.code]=Math.max(0,a); }); c.v.fincat=o; }); var ps=cvPostes('bud'), r=[.5,.3,.2,0,0,0,0,0]; CONV.forEach(function(c,i){ if(c.fin==='RPI') return; var k=c.fin==='BAD'?.9:1, o={}, acc=0; ps.forEach(function(x,j){ var a=j<ps.length-1?Math.round(c.mt*k*(r[j]||0)/1e6)*1e6:Math.round(c.mt*k/1e6)*1e6-acc; if(j<ps.length-1) acc+=a; o[x.code]=Math.max(0,a); }); c.v.bud=o; }); }
   function cvSum(c,pid){ var o=(c.v[pid]||{}); return Object.keys(o).reduce(function(a,k){ return a+(o[k]||0); },0); }
   var CVD = null;
@@ -31804,7 +31810,7 @@ function simplePrune(root){ if(!root) return; const ids=new Set(menu().flatMap(g
   document.addEventListener('input', function(e){ if(e.target.dataset&&e.target.dataset.ev==='st-name'&&S.stEdit) S.stEdit.name=e.target.value; });
   document.addEventListener('change', function(e){ var t=e.target; if(t.dataset&&t.dataset.ev==='st-niv'&&S.stEdit){ S.stEdit.cfg[t.dataset.id].niv=+t.value; } });
 
-  function cvRep(c){ return cvPlans().reduce(function(a,p){ return Math.max(a,cvSum(c,p.id)); },0); }
+  function cvRep(c){ return Object.keys(c.v||{}).reduce(function(a,k){ return Math.max(a,cvSum(c,k)); },0); }
   var go0=window.go; window.go=function(id){ if(id==='plans') id='pl_'+(S.planOpen||'bud'); return go0.apply(this,arguments.length?[id].concat([].slice.call(arguments,1)):arguments); };
   document.addEventListener('change', function(e){ var t=e.target;
     if(t.dataset&&t.dataset.psfilt!==undefined){ S.psFilt=S.psFilt||{}; S.psFilt[t.dataset.psfilt]=t.value; S.psPage=0; render(); enhance&&0; }
@@ -31879,16 +31885,16 @@ function simplePrune(root){ if(!root) return; const ids=new Set(menu().flatMap(g
   V.conventions = function(){
     var list=cvList(), totM=list.reduce(function(a,x){ return a+x.mt; },0), totR=list.reduce(function(a,x){ return a+cvRep(x); },0);
     var rows=list.map(function(x){ var r=cvRep(x), rest=x.mt-r, al=x.off?'Inactive dans le plan de financement':(x.mt?cvAlert(x):''), has=x.mt>0;
-      return '<tr><td><b>'+x.lib+'</b>'+(x.revs.length>1?' <span class="muted" style="font-size:12px">V'+x.revs.length+' · '+x.revs[x.revs.length-1].motif.toLowerCase()+'</span>':'')+(al?'<div style="font-size:12px;color:var(--ko)">'+al+'</div>':'')+'</td><td>'+x.sig+'</td><td>'+x.clo+'</td><td class="n">'+(has?mga(x.mt):'—')+'</td><td class="n">'+(has?mga(r):'—')+'</td><td class="n" style="color:'+(rest===0?'var(--ok)':'var(--ko)')+'">'+(has?mga(rest):'—')+'</td><td style="text-align:right;white-space:nowrap">'+(has?'<button class="btn sm" data-ev="cv-rev" data-id="'+x.id+'">Réviser</button> <button class="btn sm" data-ev="cv-open" data-id="'+x.id+'">Répartir</button>':'<button class="btn sm pri" data-ev="cv-open" data-id="'+x.id+'">Saisir le montant</button>')+'</td></tr>'; }).join('');
+      return '<tr><td><b>'+x.lib+'</b>'+(x.revs.length>1?' <span class="muted" style="font-size:12px">V'+x.revs.length+' · '+x.revs[x.revs.length-1].motif.toLowerCase()+'</span>':'')+(al?'<div style="font-size:12px;color:var(--ko)">'+al+'</div>':'')+'</td><td>'+x.sig+'</td><td>'+x.clo+'</td><td>'+cvDev(x)+'</td><td class="n">'+(has?mga(cvMtDev(x)):'—')+'</td><td class="n">'+(has?mga(x.mt):'—')+'</td><td class="n">'+(has?mga(r):'—')+'</td><td class="n" style="color:'+(rest===0?'var(--ok)':'var(--ko)')+'">'+(has?mga(rest):'—')+'</td><td style="text-align:right;white-space:nowrap">'+(has?'<button class="btn sm" data-ev="cv-rev" data-id="'+x.id+'">Réviser</button> <button class="btn sm" data-ev="cv-open" data-id="'+x.id+'">Répartir</button>':'<button class="btn sm pri" data-ev="cv-open" data-id="'+x.id+'">Saisir le montant</button>')+'</td></tr>'; }).join('');
     return page('conventions','Conventions','','<button class="btn" data-ev="cv-plan-add">Plans et référentiels</button>')
-      +'<div class="card"><div class="tw"><table><thead><tr><th>Convention</th><th>Signature</th><th>Clôture</th><th class="n">Montant (MGA)</th><th class="n">Réparti</th><th class="n">Reste à répartir</th><th></th></tr></thead><tbody>'+rows+'<tr class="tot"><td colspan="3">Total</td><td class="n">'+mga(totM)+'</td><td class="n">'+mga(totR)+'</td><td class="n">'+mga(totM-totR)+'</td><td></td></tr></tbody></table></div></div>';
+      +'<div class="card"><div class="tw"><table><thead><tr><th>Convention</th><th>Signature</th><th>Clôture</th><th>Devise</th><th class="n">Montant (devise)</th><th class="n">Équivalent (MGA)</th><th class="n">Réparti</th><th class="n">Reste à répartir</th><th></th></tr></thead><tbody>'+rows+'<tr class="tot"><td colspan="5">Total</td><td class="n">'+mga(totM)+'</td><td class="n">'+mga(totR)+'</td><td class="n">'+mga(totM-totR)+'</td><td></td></tr></tbody></table></div></div>';
   };
-  function cvOpen(id){ var c=cvList().find(function(x){ return x.id===id; }); if(!c) return; CVD={id:id, plan:CVPL, mt:c.mt, sig:c.sig, clo:c.clo, v:JSON.parse(JSON.stringify(c.v))}; cvModal(); }
+  function cvOpen(id){ var c=cvList().find(function(x){ return x.id===id; }); if(!c) return; CVD={id:id, plan:CVPL, mt:c.mt, dev:cvDev(c), tx:cvTx(c), mtDev:cvMtDev(c), sig:c.sig, clo:c.clo, v:JSON.parse(JSON.stringify(c.v))}; cvModal(); }
   function cvModal(){
     var c=CONV.find(function(x){ return x.id===CVD.id; }), plans=cvPlans(), ps=cvPostes(CVD.plan,CVD.id), vals=CVD.v[CVD.plan]||{}, sum=Object.keys(vals).reduce(function(a,k){ return a+(vals[k]||0); },0), rest=CVD.mt-sum;
-    var plSel='<select data-ev="cvm-plan">'+plans.map(function(p){ return '<option value="'+p.id+'"'+(p.id===CVD.plan?' selected':'')+'>'+cvPlanLib(p)+'</option>'; }).join('')+'</select>';
+    var ks=cvSplit(CVD.plan), plSel='<select data-ev="cvm-plan">'+plans.map(function(p){ return '<option value="'+p.id+'"'+(p.id===ks.pid?' selected':'')+'>'+cvPlanLib(p)+'</option>'; }).join('')+'</select>', nvSel='<select data-ev="cvm-niv">'+cvNivs(ks.pid).map(function(n,i){ return '<option value="'+i+'"'+(i===ks.n?' selected':'')+'>'+n+'</option>'; }).join('')+'</select>', dvSel='<select data-ev="cvm-dev"'+(c.mt?' disabled':'')+'>'+['MGA'].concat(fxDevs()).map(function(d){ return '<option value="'+d+'"'+(d===CVD.dev?' selected':'')+'>'+(d==='MGA'?'MGA — Ariary':d+' — '+FX.dev[d][0])+'</option>'; }).join('')+'</select>';
     var lines=ps.map(function(x){ var a=vals[x.code]||0; return '<tr><td><span class="code">'+x.code+'</span> '+x.lib+'</td><td class="n"><input class="f-in" data-ev="cvm-val" data-code="'+x.code+'" value="'+(a?fmt(a):'')+'" placeholder="0" style="text-align:right;width:170px"></td><td class="n">'+(CVD.mt?(a/CVD.mt*100).toFixed(1).replace('.',','):'0')+' %</td></tr>'; }).join('');
-    showModal('<div class="md-h"><h3>'+(c.mt?'Répartition':'Montant et répartition')+' — '+c.lib+'</h3><button class="x" data-act="close-md">'+ico('x')+'</button></div><div class="md-b scroll"><div class="gate-g2" style="margin-bottom:12px"><div class="fld"><label>Montant (MGA)</label><input data-ev="cvm-mt" value="'+(CVD.mt?fmt(CVD.mt):'')+'" placeholder="0" style="text-align:right"'+(c.mt?' disabled':'')+'></div><div class="fld"><label>Répartir par</label>'+plSel+'</div>'
+    showModal('<div class="md-h"><h3>'+(c.mt?'Répartition':'Montant et répartition')+' — '+c.lib+'</h3><button class="x" data-act="close-md">'+ico('x')+'</button></div><div class="md-b scroll"><div class="gate-g2" style="margin-bottom:12px"><div class="fld"><label>Devise de la convention</label>'+dvSel+'</div><div class="fld"><label>Montant ('+CVD.dev+')</label><input data-ev="cvm-mt" value="'+(CVD.mtDev?fmt(CVD.mtDev):'')+'" placeholder="0" style="text-align:right"'+(c.mt?' disabled':'')+'></div>'+(CVD.dev!=='MGA'?'<div class="fld"><label>Taux (1 '+CVD.dev+' en MGA)</label><input data-ev="cvm-tx" value="'+String(CVD.tx).replace('.',',')+'" style="text-align:right"'+(c.mt?' disabled':'')+'></div><div class="fld"><label>Équivalent (MGA)</label><input value="'+fmt(CVD.mt)+'" disabled style="text-align:right"></div>':'')+'<div class="fld"><label>Répartir par</label>'+plSel+'</div><div class="fld"><label>Niveau</label>'+nvSel+'</div>'
       +(c.revs.length?'':'<div class="fld"><label>Date de signature</label><input data-ev="cvm-sig" value="'+(CVD.sig==='—'?'':CVD.sig)+'" placeholder="jj/mm/aaaa"></div><div class="fld"><label>Date de clôture</label><input data-ev="cvm-clo" value="'+(CVD.clo==='—'?'':CVD.clo)+'" placeholder="jj/mm/aaaa"></div>')+'</div>'
       +'<div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button class="btn sm" data-ev="cvm-eq">Répartir également</button></div>'
       +'<div class="tw"><table><thead><tr><th>Poste du plan</th><th class="n">Montant (MGA)</th><th class="n">%</th></tr></thead><tbody>'+(lines||'<tr><td colspan="3" class="muted">Aucun poste dans ce plan pour cette convention.</td></tr>')+'<tr class="tot"><td>Total réparti</td><td class="n">'+mga(sum)+'</td><td class="n">'+(CVD.mt?(sum/CVD.mt*100).toFixed(1).replace('.',','):'0')+' %</td></tr><tr class="sub"><td>Reste à répartir</td><td class="n" style="color:'+(rest===0?'var(--ok)':'var(--ko)')+'">'+mga(rest)+'</td><td></td></tr></tbody></table></div></div>'
@@ -31928,14 +31934,17 @@ function simplePrune(root){ if(!root) return; const ids=new Set(menu().flatMap(g
     else if(ev==='cv-new'){ cvNew(); }
     else if(ev==='cv-add'){ var lib=document.getElementById('cn-lib').value.trim(), mt=cvDig(document.getElementById('cn-mt').value); if(!lib||!mt){ document.getElementById('cn-err').textContent='Renseignez l’intitulé et le montant.'; return; } CVN++; var sg=document.getElementById('cn-sig').value||'20/12/2026'; CONV.push({id:'CV'+CVN, lib:lib, fin:document.getElementById('cn-fin').value, mt:mt, sig:sg, clo:document.getElementById('cn-clo').value||'—', v:{}, revs:[{n:0,date:sg,motif:'Convention initiale',ref:'',avant:null,mt:mt}]}); closeAll(); render(); cvOpen('CV'+CVN); }
     else if(ev==='cvm-eq'){ var ps=cvPostes(CVD.plan,CVD.id); if(!ps.length) return; var o={}, part=Math.floor(CVD.mt/ps.length/1e6)*1e6, acc=0; ps.forEach(function(x,j){ o[x.code]=j<ps.length-1?part:CVD.mt-acc; acc+=part; }); CVD.v[CVD.plan]=o; cvModal(); }
-    else if(ev==='cvm-save'){ var c=CONV.find(function(x){ return x.id===CVD.id; }); if(!c.revs.length&&CVD.mt>0){ c.sig=CVD.sig||'—'; c.clo=CVD.clo||'—'; c.revs=[{n:0,date:c.sig==='—'?'20/12/2026':c.sig,motif:'Convention initiale',ref:'',avant:null,mt:CVD.mt}]; } c.mt=CVD.mt; c.v=CVD.v; if(c.revs.length) c.revs[c.revs.length-1].v=JSON.parse(JSON.stringify(c.v)); CVPL=CVD.plan; CVD=null; closeAll(); render(); }
+    else if(ev==='cvm-save'){ var c=CONV.find(function(x){ return x.id===CVD.id; }); if(!c.revs.length&&CVD.mt>0){ c.sig=CVD.sig||'—'; c.clo=CVD.clo||'—'; c.revs=[{n:0,date:c.sig==='—'?'20/12/2026':c.sig,motif:'Convention initiale',ref:'',avant:null,mt:CVD.mt}]; } c.mt=CVD.mt; c.dev=CVD.dev; c.tx=CVD.tx; c.mtDev=CVD.mtDev; c.v=CVD.v; if(c.revs.length) c.revs[c.revs.length-1].v=JSON.parse(JSON.stringify(c.v)); CVPL=CVD.plan; CVD=null; closeAll(); render(); }
     else if(ev==='cv-plan-add'){ S.planOpen='fin'; S.psSel=null; S.psDraft=null; go('plans'); }
     else if(ev==='cvm-del'){ CONV=CONV.filter(function(x){ return x.id!==CVD.id; }); CVD=null; closeAll(); render(); }
   });
   document.addEventListener('change', function(e){
     var t=e.target, ev=t.dataset&&t.dataset.ev; if(!ev||!CVD) return;
     if(ev==='cvm-plan'){ CVD.plan=t.value; cvModal(); }
-    else if(ev==='cvm-mt'){ CVD.mt=cvDig(t.value); cvModal(); }
+    else if(ev==='cvm-niv'){ CVD.plan=cvKey(cvSplit(CVD.plan).pid,+t.value); cvModal(); }
+    else if(ev==='cvm-dev'){ CVD.dev=t.value; CVD.tx=cvDev(CVD)==='MGA'?1:txb(2027,CVD.dev); CVD.mt=Math.round(CVD.mtDev*CVD.tx); cvModal(); }
+    else if(ev==='cvm-tx'){ var x=parseFloat(String(t.value).replace(/\s/g,'').replace(',','.')); if(x>0){ CVD.tx=x; CVD.mt=Math.round(CVD.mtDev*x); } cvModal(); }
+    else if(ev==='cvm-mt'){ CVD.mtDev=cvDig(t.value); CVD.mt=Math.round(CVD.mtDev*(CVD.tx||1)); cvModal(); }
     else if(ev==='cvm-sig'){ CVD.sig=t.value.trim()||'—'; }
     else if(ev==='cvm-clo'){ CVD.clo=t.value.trim()||'—'; }
     else if(ev==='cvm-val'){ (CVD.v[CVD.plan]=CVD.v[CVD.plan]||{})[t.dataset.code]=cvDig(t.value); cvModal(); }
