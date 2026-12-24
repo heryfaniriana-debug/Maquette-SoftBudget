@@ -675,3 +675,7 @@ Dans Propositions et Arbitrage, la campagne en cours est présentée dans un **b
 ### Circuits de visa : valideur par groupe ou par utilisateur
 
 Dans le détail d'un circuit, chaque étape peut avoir pour **valideur** un **groupe** créé dans la Gestion des accès (Administrateur, Gestionnaire budgétaire, Responsable, Consultation), un **utilisateur** précis, ou le responsable de l'activité ou de la composante concernée. Avec un groupe, tout membre du groupe peut donner le visa. L'interrupteur d'activation des circuits est ramené à une taille normale (le même que dans les permissions).
+
+### Comptes du portail : contributeur ou responsable
+
+Chaque compte du portail a un **rôle** : **Contributeur** (il saisit ses propositions) ou **Responsable** (il valide aussi les propositions). Le rôle se règle dans la fiche du compte (« Rôle dans le portail » et « Valide en tant que », qui désigne le responsable dont il valide le périmètre) et s'affiche dans la colonne **Rôle** de la liste. Dans le portail, l'onglet **Validation** n'apparaît que pour un compte responsable, et affiche uniquement les propositions de son périmètre.

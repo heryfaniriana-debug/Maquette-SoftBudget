@@ -26857,9 +26857,10 @@ function pcApi(){ try{ var w=document.getElementById('ep2-frame').contentWindow;
 function pcRenderVal(){
   var A=pcApi(), sel=document.getElementById('pcv-who'), box=document.getElementById('pcv-list'), nEl=document.getElementById('pc-n-val');
   if(!A){ box.innerHTML='<div class="pc-card"><div class="pc-empty">Les données de validation ne sont pas encore chargées.</div></div>'; return; }
-  var people=A.people();
-  if(!PC.val||people.indexOf(PC.val)<0){ PC.val=people.filter(function(p){ return A.count(p)>0; })[0]||people[0]; }
-  sel.innerHTML=people.map(function(p){ var n=A.count(p); return '<option value="'+pcEsc(p)+'"'+(p===PC.val?' selected':'')+'>'+pcEsc(p)+(n?' ('+n+' à valider)':'')+'</option>'; }).join('');
+  var role=A.role(), tb=document.querySelector('#pc-tabs .pc-tab[data-pc="val"]');
+  if(tb) tb.style.display=role?'':'none';
+  if(!role){ PC.val=''; nEl.textContent='0'; box.innerHTML=''; if(PC.tab==='val'){ pcTab('home'); } return; }
+  PC.val=role; sel.parentNode.style.display='none';
   var items=A.items(PC.val), todo=items.filter(function(i){ return i.st==='Soumis'; }), done=items.filter(function(i){ return i.st!=='Soumis'; });
   nEl.textContent=todo.length; nEl.classList.toggle('z',!todo.length);
   var h='<div class="pc-kpis"><div class="pc-kpi"><b>'+todo.length+'</b><span>Propositions à valider</span></div><div class="pc-kpi"><b>'+done.filter(function(i){return i.st==='Validé';}).length+'</b><span>Validées</span></div><div class="pc-kpi"><b>'+done.filter(function(i){return i.st==='Retourné';}).length+'</b><span>Retournées</span></div></div>';
@@ -29121,6 +29122,7 @@ const ptCamp = () => DB.camps.find(c=>c.ex===2027&&c.st!=='Abandonnée') || DB.c
 const ptPhase = c => c.st==='Collecte ouverte'?'open':c.st==='Planifiée'?'planned':c.st==='En attente d’ANO'?'ano':c.st==='Approuvée'?'approved':'closed';
 const me = () => DB.partners.find(p=>p.id==='PT1');
 window.respApi = {
+  role: () => (me().acc==='Actif' && me().respAs) || '',
   people: () => valList(),
   items: who => { const o=[]; ptAll().forEach(x=>x.acts.forEach(a=>{ const s=x.ast[a]||'Brouillon'; if(!actTot(x,a)) return; if(who&&valOf(x,a)!==who) return; if(['Soumis','Validé','Retourné'].includes(s)) o.push({id:x.id,org:x.org,contact:x.contact,ac:a,lib:actLbl(a),st:s,tot:actTot(x,a),com:x.acom[a]||'',camp:ptCamp().lib,lines:x.lines.filter(l=>l.act===a).map(l=>({lib:l.lib,cat:l.cat,q:l.q,pu:l.pu,sites:l.sites.join(', '),just:l.just||''}))}); })); return o; },
   count: who => window.respApi.items(who).filter(i=>i.st==='Soumis').length,
@@ -29515,10 +29517,10 @@ V.ptacc = () => {
   const X=ptAll(), pub=isPub();
   return page('ptacc','Comptes du portail et affectations',`Créez les comptes des partenaires techniques et affectez-leur des ${pub?'activités':'lignes'}, des sites et une enveloppe. Le partenaire ne voit dans le portail que son périmètre ; chaque ${pub?'activité':'ligne'} est examinée par son responsable (défini dans Saisie des plans).`,`<button class="btn pri" data-act="pa-new">${ico('plus')}Ajouter un partenaire</button>`)+
   `<div class="kpis"><div class="kpi"><div class="l">Comptes actifs</div><div class="v">${X.filter(x=>x.acc==='Actif').length}</div><div class="s">sur ${X.length}</div></div><div class="kpi"><div class="l">${pub?'Activités':'Lignes'} affectées</div><div class="v">${new Set(X.flatMap(x=>x.acts)).size}</div></div><div class="kpi"><div class="l">Responsables sollicités</div><div class="v">${new Set(X.flatMap(x=>x.acts.map(respOfAct))).size}</div></div><div class="kpi"><div class="l">Enveloppes indicatives</div><div class="v">${mio(X.reduce((a,x)=>a+x.env,0))}</div><div class="s">MGA</div></div></div>
-  <div class="card"><div class="tw"><table><thead><tr><th>Partenaire</th><th>Contact et identifiant</th><th>${pub?'Activités affectées':'Lignes affectées'} et responsables</th><th>Sites</th><th class="n">Enveloppe</th><th>Proposition</th><th>Compte</th><th></th></tr></thead><tbody>
+  <div class="card"><div class="tw"><table><thead><tr><th>Partenaire</th><th>Contact et identifiant</th><th>${pub?'Activités affectées':'Lignes affectées'} et responsables</th><th>Sites</th><th class="n">Enveloppe</th><th>Rôle</th><th>Proposition</th><th>Compte</th><th></th></tr></thead><tbody>
   ${X.map(x=>`<tr><td><b>${x.org}</b><div class="muted" style="font-size:11.5px">${x.id}</div></td><td>${x.contact}<div class="muted" style="font-size:12px">${x.mail}</div></td>
     <td style="font-size:12.5px">${x.acts.map(a=>`<div style="margin-bottom:4px"><span class="code">${a}</span> ${lineLib(actLine(a))}<div class="muted" style="font-size:11.5px">→ <b>${respOfAct(a)}</b> (${respSrc(a)})</div></div>`).join('')}</td>
-    <td style="font-size:12.5px">${x.sites.map(s=>SITE_LIB[DB.profil][s]).join('<br>')}</td><td class="n">${mga(x.env)}</td><td>${ptB(x.st)}</td>
+    <td style="font-size:12.5px">${x.sites.map(s=>SITE_LIB[DB.profil][s]).join('<br>')}</td><td class="n">${mga(x.env)}</td><td>${x.respAs?`<span class="b b-ok">Responsable</span><div class="muted" style="font-size:11.5px;margin-top:3px">valide pour ${x.respAs}</div>`:'<span class="b b-neu">Contributeur</span>'}</td><td>${ptB(x.st)}</td>
     <td><span class="b ${x.acc==='Actif'?'b-ok':'b-neu'}">${x.acc}</span></td>
     <td><div style="display:flex;flex-direction:column;gap:5px;align-items:stretch"><button class="btn sm" data-act="pa-edit" data-id="${x.id}">${ico('edit')}Modifier</button><button class="btn sm" data-act="pa-susp" data-id="${x.id}">${x.acc==='Actif'?'Suspendre':'Réactiver'}</button><button class="btn sm" data-act="pa-inv" data-id="${x.id}">Renvoyer l’accès</button></div></td></tr>`).join('')}
   </tbody></table></div>
@@ -29533,7 +29535,9 @@ function paForm(id){
     <div class="fld"><label>Organisation <span class="req-s">*</span></label><input id="pa-org" value="${x.org.replace(/"/g,'&quot;')}"></div>
     <div class="fld"><label>Personne de contact <span class="req-s">*</span></label><input id="pa-ct" value="${x.contact.replace(/"/g,'&quot;')}" placeholder="NOM Prénom"></div>
     <div class="fld"><label>E-mail (identifiant de connexion) <span class="req-s">*</span></label><input id="pa-mail" value="${x.mail}" placeholder="prenom@organisation.mg"></div>
-    <div class="fld"><label>Enveloppe indicative (MGA)</label><input id="pa-env" value="${x.env?fmt(x.env):''}" placeholder="ex. 250 000 000"></div></div>
+    <div class="fld"><label>Enveloppe indicative (MGA)</label><input id="pa-env" value="${x.env?fmt(x.env):''}" placeholder="ex. 250 000 000"></div>
+    <div class="fld"><label>Rôle dans le portail</label><select id="pa-role" onchange="document.getElementById('pa-vas').disabled=this.value!=='r'"><option value="c">Contributeur — saisit ses propositions</option><option value="r" ${x.respAs?'selected':''}>Responsable — valide aussi les propositions</option></select></div>
+    <div class="fld"><label>Valide en tant que</label><select id="pa-vas" ${x.respAs?'':'disabled'}>${valList().map(n=>`<option ${n===x.respAs?'selected':''}>${n}</option>`).join('')}</select></div></div>
     <div class="fld"><label>${pub?'Activités affectées':'Lignes affectées'} <span class="req-s">*</span></label><div style="border:1px solid var(--border);border-radius:10px;padding:8px 12px;max-height:260px;overflow:auto">
     ${groups.map(g=>`<div class="muted" style="font-size:11.5px;font-weight:600;margin:8px 0 2px">${(pl.postes.find(y=>y.code===g)||{lib:g}).lib||g}</div>${A.filter(y=>y.code.split('-')[0]===g).map(y=>{ const sent=id&&actTot(x,y.code)>0&&ptLock(x,y.code); return `<label style="display:flex;gap:8px;align-items:center;font-size:13px;margin:4px 0"><input type="checkbox" class="pa-act" value="${y.code}" ${x.acts.includes(y.code)?'checked':''} ${sent?'disabled':''} style="width:auto"><span class="code">${y.code}</span> ${y.lib}<span class="muted" style="font-size:11.5px;margin-left:auto;white-space:nowrap">→ ${respOfAct(y.code)}${sent?' · déjà transmise':''}</span></label>`; }).join('')}`).join('')}</div></div>
     <div class="fld"><label>Sites <span class="req-s">*</span></label><div style="display:flex;gap:16px;flex-wrap:wrap">${Object.entries(SITE_LIB[DB.profil]).filter(([k])=>!['00','10'].includes(k)).map(([k,l])=>`<label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" class="pa-site" value="${k}" ${x.sites.includes(k)?'checked':''} style="width:auto">${l}</label>`).join('')}</div></div>
@@ -29547,16 +29551,16 @@ function paSave(id){
   if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(g('mail').trim())) return err('L’adresse e-mail n’est pas valide.');
   if(!acts.length) return err(`Affectez au moins une ${isPub()?'activité':'ligne'}.`); if(!sites.length) return err('Affectez au moins un site.');
   if(DB.partners.some(p=>p.id!==id&&p.mail===g('mail').trim())) return err('Cette adresse e-mail est déjà utilisée par un autre compte.');
-  const env=+g('env').replace(/[^\d]/g,'')||0;
+  const env=+g('env').replace(/[^\d]/g,'')||0, respAs=g('role')==='r'?g('vas'):'';
   if(id){ const x=ptInit(DB.partners.find(p=>p.id===id)), locked=x.acts.filter(a=>ptLock(x,a)&&actTot(x,a)>0);
     acts.push(...locked.filter(a=>!acts.includes(a)));
     const gone=x.acts.filter(a=>!acts.includes(a)), dropped=x.lines.filter(l=>gone.includes(l.act)).length;
     x.lines=x.lines.filter(l=>!gone.includes(l.act)); gone.forEach(a=>{ delete x.ast[a]; delete x.acom[a]; }); acts.filter(a=>!x.acts.includes(a)).forEach(a=>{ x.ast[a]='Brouillon'; });
-    Object.assign(x,{org:g('org').trim(),contact:g('ct').trim(),mail:g('mail').trim(),acts,sites,env}); x.lines.forEach(l=>{ l.sites=l.sites.filter(s=>sites.includes(s)); if(!l.sites.length) l.sites=sites.slice(); });
+    Object.assign(x,{org:g('org').trim(),contact:g('ct').trim(),mail:g('mail').trim(),acts,sites,env,respAs}); x.lines.forEach(l=>{ l.sites=l.sites.filter(s=>sites.includes(s)); if(!l.sites.length) l.sites=sites.slice(); });
     x.hist.push({d:'20/12/2026',obj:'Périmètre mis à jour : '+acts.join(', ')+' · sites '+sites.join(', '),st:x.st}); ptSync(x);
     closeAll(); toast(`Compte ${x.org} mis à jour${dropped?` — ${dropped} ligne(s) en brouillon retirée(s) avec l’activité`:''}.`); }
   else { const n=DB.partners.length+1; let nid='PT'+n; while(DB.partners.some(p=>p.id===nid)) nid='PT'+(+nid.slice(2)+1);
-    const x=ptInit({id:nid,org:g('org').trim(),contact:g('ct').trim(),mail:g('mail').trim(),acts,sites,env,st:'Brouillon',date:'',comment:'',hist:[{d:'20/12/2026',obj:'Compte créé par '+DB.me,st:'Brouillon'}],lines:[],acc:'Actif'});
+    const x=ptInit({id:nid,org:g('org').trim(),contact:g('ct').trim(),mail:g('mail').trim(),acts,sites,env,respAs,st:'Brouillon',date:'',comment:'',hist:[{d:'20/12/2026',obj:'Compte créé par '+DB.me,st:'Brouillon'}],lines:[],acc:'Actif'});
     DB.partners.push(x); closeAll(); toast(`Compte ${x.org} créé${$('#pa-send')&&$('#pa-send').checked!==false?` — invitation envoyée à ${x.mail}`:''}. Responsables : ${[...new Set(acts.map(respOfAct))].join(', ')}.`); }
   renderNav(); render();
 }
