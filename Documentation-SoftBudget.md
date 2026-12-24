@@ -665,3 +665,7 @@ Le détail d'une campagne s'ouvre sur **Paramètres de la campagne** : exactemen
 ### Propositions : carte de campagne et saisie directe
 
 Propositions s'ouvre sur une **carte de campagne** (libellé, code, statut, dates de collecte, contributions soumises avec barre d'avancement, montant demandé). Le bouton **Alimenter › Saisie manuelle** ajoute une **ligne vide en tête du tableau** : on choisit l'activité dans la liste déroulante, le contributeur et le budget 2026 s'affichent automatiquement, on saisit le montant demandé (espacé automatiquement, variation calculée en direct) et une justification. Dans la dernière colonne, toujours visible : **Enregistrer**, **Saisir un autre** (enregistre et rouvre une ligne vide) et **Supprimer**.
+
+### Arbitrage : montant retenu modifiable au clic
+
+Dans Arbitrage et ANO du bailleur, le montant retenu s'affiche comme une valeur : on clique dessus (icône crayon) pour la modifier, Entrée valide, Échap annule. Une ligne dont le montant diffère de la proposition retenue par défaut est surlignée en jaune avec la mention « Modifié ». Alimenter de Propositions ne propose plus la synchronisation avec le portail, qui est automatique. Les petits boutons Excel et PDF en pied de tableau sont supprimés.
