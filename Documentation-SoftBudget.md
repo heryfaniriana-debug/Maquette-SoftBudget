@@ -683,3 +683,11 @@ Chaque compte du portail a un **rôle** : **Contributeur** (il saisit ses propos
 ### Propositions : bloc campagne repliable, saisie par ligne complète
 
 Le bloc de la campagne en cours est réduit à l'essentiel (libellé, statut, contributions soumises) ; une flèche affiche les dates, l'avancement et le montant demandé. La colonne **Marché** est un interrupteur Oui/Non. La ligne de saisie vide en tête du tableau ne comporte plus de justification : on choisit l'activité, puis on renseigne le montant, la catégorie, le plan comptable, le financement et la zone (listes déroulantes préremplies d'après l'activité), la **répartition** en pourcentage et l'interrupteur Marché. Le petit compteur rouge du menu latéral est recentré verticalement.
+
+### Clôture des dépenses : report d'un point sur l'exercice suivant
+
+Un point de la liste de contrôle encore « À traiter » (engagements non visés, propositions e-procurement, mandats non transmis, écarts de concordance, virements en attente) peut être **reporté sur 2027** avec un motif obligatoire. Il ne bloque alors plus la clôture et sera repris sur l'exercice suivant ; le report peut être annulé tant que l'exercice n'est pas clôturé. La transmission du compte administratif ne peut pas être reportée.
+
+### Paramètres : Pays
+
+À côté de « Devises et cours » (groupe Organisation), un écran **Pays** liste les pays (code ISO, indicatif, devise), permet d'en ajouter, de les activer ou désactiver et de les supprimer. Madagascar, pays de tenue, est verrouillé.
