@@ -26831,7 +26831,18 @@ function pcStChip(p){
   if(p.st==='Soumis pour validation') return '<span class="pc-chip info">Soumis pour validation</span>';
   return '<span class="pc-chip warn">Brouillon</span>'+(p.retourne?' <span class="pc-chip ko">Retourné</span>':'');
 }
-function pcEditable(p){ if(p.st!=='Brouillon') return false; var v=p.inv; if(PC.actor==='guest') return !!v&&(v.st==='saisie'||v.st==='retourne'); return !v||v.st==='validee'; }
+function pcSyncV3(){
+  var A=pcApi(); if(!A||!A.camp) return; var c; try{ c=A.camp(); var pp=A.perims(); }catch(e){ return; }
+  PC.camp.lib=c.lib; PC.camp.cloture=c.clo; PC.camp.pj=c.pj; PC.camp.open=c.open; PC.camp.stc=c.st; if(c.sites&&c.sites.length) PC.camp.sites=c.sites; if(c.instr) PC.camp.instr=c.instr;
+  var old={}; PC.perims.forEach(function(p){ old[p.id]=p; }); PC.plan=PC.plan||{};
+  PC.perims=pp.map(function(n){
+    var st=n.st==='Soumis'?'Soumis pour validation':(n.st==='Validé'?'Clôturé':'Brouillon'), o=old[n.id];
+    PC.plan[n.id]=[];
+    if(o&&o.v3===n.st){ o.nom=n.nom; o.min=n.min; o.max=n.max; return o; }
+    return { id:n.id, nom:n.nom, obj:'', inds:[], st:st, retourne:n.st==='Retourné', retour:n.st==='Retourné'?{par:'le responsable',le:'20/12/2026',txt:n.com}:null, pj:0, saved:'', min:n.min, max:n.max, v3:n.st, lignes:n.lignes };
+  });
+}
+function pcEditable(p){ if(PC.camp.open===false) return false; if(p.st!=='Brouillon') return false; var v=p.inv; if(PC.actor==='guest') return !!v&&(v.st==='saisie'||v.st==='retourne'); return !v||v.st==='validee'; }
 function pcNow(){ var d=new Date(); return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); }
 function pcToday(){ return '12/11/2026'; }
 
@@ -26875,7 +26886,7 @@ function pcRenderVal(){
 }
 function pcValAct(id,ac,kind){ var A=pcApi(); if(!A) return; var c=document.getElementById('pcv-c-'+id+'|'+ac), msg=A.act(id,ac,kind,c?c.value:''); if(msg){ sbPortalNotice(msg); return; } pcRenderVal(); sbPortalNotice(kind==='val'?'Proposition validée : elle est reprise dans l’arbitrage et le partenaire en est informé.':'Proposition retournée : le partenaire peut la corriger dans son portail.'); }
 function pcOpenValid(){ pcRenderAll(); pcTab('val'); switchScreen('screen-pc-choix','screen-portail-collecte'); }
-function pcRenderAll(){ pcRenderVal(); pcRenderHome(); pcRenderPerims(); pcRenderAvt(); pcRenderEnv(); if(PC.cur) pcRenderSaisie(); }
+function pcRenderAll(){ pcSyncV3(); pcRenderVal(); pcRenderHome(); pcRenderPerims(); pcRenderAvt(); pcRenderEnv(); if(PC.cur) pcRenderSaisie(); }
 
 // ---------- À faire ----------
 var PC_IC = {
@@ -26914,7 +26925,7 @@ function pcRenderPerims(){
   document.getElementById('pc-perims').innerHTML=PC.perims.map(function(p){
     var tot=pcTot(p);
     return '<div class="pc-per"><div class="pc-per-h"><strong>'+pcEsc(p.nom)+'</strong><span>'+pcStChip(p)+pcInvChip(p)+'</span></div>'+
-      '<dl><dt>Montant saisi</dt><dd>'+pcFmt(tot)+' MGA</dd><dt>Enveloppe attendue</dt><dd>'+pcFmt(PC.camp.min)+' – '+pcFmt(PC.camp.max)+' MGA</dd><dt>Lignes</dt><dd>'+p.lignes.length+'</dd></dl>'+
+      '<dl><dt>Montant saisi</dt><dd>'+pcFmt(tot)+' MGA</dd><dt>Enveloppe attendue</dt><dd>'+pcFmt(p.min!=null?p.min:PC.camp.min)+' – '+pcFmt(p.max!=null?p.max:PC.camp.max)+' MGA</dd><dt>Lignes</dt><dd>'+p.lignes.length+'</dd></dl>'+
       '<div><button type="button" class="pc-btn sm '+(pcEditable(p)?'primary':'')+'" onclick="pcOpenPerim(\''+p.id+'\')">'+(pcEditable(p)?(p.retourne?'Corriger':'Saisir'):'Consulter')+'</button></div></div>';
   }).join('');
 }
@@ -27031,24 +27042,25 @@ function pcRecalcBud(){
     var k=document.getElementById('pc-lc-'+i); if(k) k.innerHTML=!pcLigneOk(l)?'<span class="pc-chip warn">Incomplète</span>':(!pcRepOk(l)?'<span class="pc-chip warn" title="Le montant réparti ne correspond plus au total de la ligne">Répartition à revoir</span>':'<span class="pc-chip ok">✓ Complète</span>');
   });
   var tot=pcTot(p); document.getElementById('pc-s-tot').textContent=pcFmt(tot);
-  var min=PC.camp.min,max=PC.camp.max,top=Math.max(max*1.15,tot*1.05);
+  var min=p.min!=null?p.min:PC.camp.min,max=p.max!=null?p.max:PC.camp.max,top=Math.max(max*1.15,tot*1.05);
   var cls=tot>max?'ko':(tot<min?'warn':'ok');
   var msg = tot>max ? '<span class="pc-err">Au-dessus du maximum de '+pcFmt(tot-max)+' MGA — l’envoi est bloqué</span>' : (tot<min ? '<span style="color:#B45309;font-weight:600">Sous le minimum de '+pcFmt(min-tot)+' MGA — alerte au responsable, l’envoi reste possible</span>' : '<span style="color:#047857;font-weight:600">Dans l’enveloppe attendue</span>');
   document.getElementById('pc-s-env').innerHTML='<div class="pc-env-top"><span>Montant saisi : <strong>'+pcFmt(tot)+' MGA</strong></span>'+msg+'</div>'+
     '<div class="pc-gauge"><i class="'+cls+'" style="width:'+Math.min(100,tot/top*100)+'%"></i><u style="left:'+(min/top*100)+'%" title="Minimum"></u><u style="left:'+(max/top*100)+'%" title="Maximum"></u></div>'+
     '<div class="pc-gauge-l"><span>Minimum '+pcFmt(min)+' MGA (alerte)</span><span>Maximum '+pcFmt(max)+' MGA (bloquant)</span></div>';
 }
-function pcSaveBud(){ var p=pcCur(); p.saved=pcNow(); document.getElementById('pc-s-saved').textContent='Brouillon enregistré à '+p.saved; sbPortalNotice('Brouillon enregistré.'); }
+function pcSaveBud(){ var p=pcCur(); var A=pcApi(); if(A&&A.save) A.save(p.id,p.lignes); p.saved=pcNow(); document.getElementById('pc-s-saved').textContent='Brouillon enregistré à '+p.saved; sbPortalNotice('Brouillon enregistré.'); }
 function pcPjBud(){ var p=pcCur(); p.pj++; document.getElementById('pc-s-pjn').textContent=p.pj; sbPortalNotice('Pièce jointe ajoutée (simulation).'); }
 function pcSubmitBud(){
   var p=pcCur(); if(!p) return;
   if(PC.actor==='guest'){ pcGuestDone(p); return; }
   var m=pcCheckBud(p); if(m){ sbPortalNotice(m); return; }
   var tot=pcTot(p);
+  var A=pcApi(); if(A&&A.save){ A.save(p.id,p.lignes); var em=A.submit(p.id); if(em){ sbPortalNotice(em); return; } p.v3='Soumis'; }
   p.st='Soumis pour validation'; p.retourne=false;
   PC.envois.unshift({ date:pcToday(), type:'Budget', obj:p.nom, ref:PC.camp.lib, st:'Soumis' });
   pcRenderAll();
-  sbPortalNotice(tot<PC.camp.min?'Contribution soumise — sous le minimum, le responsable est alerté.':'Contribution soumise pour validation.');
+  sbPortalNotice(tot<(p.min!=null?p.min:PC.camp.min)?'Contribution soumise — sous le minimum, le responsable est alerté.':'Contribution soumise pour validation.');
 }
 // ---------- Invitation d'un collaborateur : saisie par l'invité, validation par l'invitant avant soumission ----------
 PC.actor='owner';
@@ -27152,7 +27164,7 @@ function pcCheckBud(p){
   var rv=p.lignes.filter(function(l){ return !pcRepOk(l); }).length; if(rv) return rv+' ligne'+(rv>1?'s ont':' a')+' une répartition dans l’année qui ne correspond plus au montant : ouvrez « Répartition dans l’année » pour la corriger.';
   if(PC.camp.pj==='Obligatoire' && !(p.pj||p.lignes.some(function(l){ return l.pjs&&l.pjs.length; }))) return 'Envoi bloqué : une pièce justificative est obligatoire pour cette campagne. Ajoutez une pièce jointe.';
   var nos=p.lignes.filter(function(l){ return PC.camp.sites.length>1 && !l.sites; }).length; if(nos) return nos+' ligne'+(nos>1?'s ne sont pas réparties':' n’est pas répartie')+' entre les sites : indiquez la part de chaque site.';
-  var tot=pcTot(p); if(tot>PC.camp.max) return 'Envoi bloqué : le maximum du périmètre est dépassé de '+pcFmt(tot-PC.camp.max)+' MGA.';
+  var tot=pcTot(p), mx=p.max!=null?p.max:PC.camp.max; if(tot>mx) return 'Envoi bloqué : le maximum du périmètre est dépassé de '+pcFmt(tot-mx)+' MGA.';
   return '';
 }
 
@@ -28842,7 +28854,7 @@ function applyEffect(v, ok, com){
   const pub=isPub(), find=r=>DB.ops.find(o=>o.ref===r);
   if(v.kind==='eng'){ if(ok) find(v.ref).st='Visé CF'; else { const k=DB.ops.findIndex(o=>o.ref===v.ref); if(k>-1) DB.ops.splice(k,1); } }
   if(v.kind==='prop'){ const i=DB.props.findIndex(p=>p.ctr===v.ref); if(i>-1){ const p=DB.props[i]; if(ok){ if(p.dao){ const k=DB.ops.findIndex(o=>o.ref===p.dao); if(k>-1) DB.ops.splice(k,1);} DB.ops.push({t:'ENG',ref:'ENG-2026-'+String(300+i).padStart(4,'0'),orig:p.ctr,line:p.line,tiers:p.tiers,amt:p.amt,date:'20/12/2026',src:'EP',st:pub?'Visé CF':'Validé',obj:p.obj,fin:lineOf(p.line).cells[0].fin,site:'01'}); } DB.props.splice(i,1); } }
-  if(v.kind==='vir'){ const x=DB.vir.find(z=>z.ref===v.ref); if(ok){ x.st='Approuvé'; virApply(x); } else x.st='Rejeté'; }
+  if(v.kind==='vir'){ const x=DB.vir.find(z=>z.ref===v.ref); if(ok){ x.st='Approuvé'; virApprove(x); } else x.st='Rejeté'; }
   if(v.kind==='pt'){ const x=ptInit(DB.partners.find(z=>z.id===v.ref)), a=v.act||x.acts[0]; x.ast[a]=ok?'Validé':'Retourné'; x.acom[a]=ok?'':com; x.hist.push({d:'20/12/2026',obj:ok?`Activité ${a} validée par ${respOfAct(a)} — intégrée à l’arbitrage`:`Activité ${a} retournée par ${respOfAct(a)} : ${com}`,st:ok?'Validé':'Retourné'}); ptSync(x); }
   if(v.kind==='drf'){ const d=DB.drf.find(z=>z.ref===v.ref); if(ok){ d.st='Transmise — en attente'; d.date='20/12/2026'; } else d.st='Rejetée'; }
   if(v.kind==='man'){ const o=find(v.ref); if(ok) o.st='Pris en charge'; else { const k=DB.ops.indexOf(o); if(k>-1) DB.ops.splice(k,1); } }
@@ -28954,7 +28966,9 @@ function campPerims0(c){
       .concat(isPub()?[]:DB.partners.map(x=>({code:x.id, lib:x.org, kind:'Partenaire (portail)', contrib:x.contact, st:PT2C[x.st], dem:x.st==='Brouillon'?0:ptTot(x), min:0, max:x.env})));
   }
   if(c.st==='Approuvée') return campPerimsSeedLike(c);
-  return c.perims || [];
+  return (c.perims||[]).map(p=>{ if(!isPub()||p.kind!=='Activité'||!DB.partners) return p; const pp=DB.partners.filter(x=>x.acts.includes(p.code)).map(x=>ptInit(x).ast[p.code]||'Brouillon');
+    if(!pp.length) return p; const dem=DB.partners.reduce((s,x)=>s+(['Soumis','Validé'].includes(ptInit(x).ast[p.code])?actTot(x,p.code):0),0), base=p.st, done=pp.every(s=>['Soumis','Validé'].includes(s));
+    const st=done?'Soumis':(pp.some(s=>s!=='Brouillon')||base!=='Non commencé')?'En cours de saisie':base; return {...p, st, dem:Math.max(p.dem||0,dem)}; });
 }
 function campPerimsSeedLike(c){ if(isPub()) return actPerims().map(a=>({code:a.code, lib:a.lib, kind:'Activité', contrib:a.contrib, pts:a.pts, st:'Validé', dem:Math.round(a.b*.97/1e6)*1e6, min:0, max:0})); return dirTotals().map(x=>({code:x.d[0], lib:x.d[1]||x.d[0], kind:isPub()?'Responsable':'Direction', contrib:x.d[2], st:'Validé', dem:Math.round(x.b26*.97/1e6)*1e6, min:0, max:0})); }
 const doneSt = st => ['Soumis','Validé'].includes(st);
@@ -29106,7 +29120,7 @@ function openMail(id, ac){
 }
 function openPartner(id){
   const x = ptInit(DB.partners.find(p=>p.id===id)), t=ptTot(x);
-  if(x.st==='Brouillon'){ toast(`${x.org} n’a pas encore soumis sa proposition. Relance envoyée à ${x.contact} via le portail.`); return; }
+  if(!x.acts.some(a=>['Soumis','Validé','Retourné'].includes(x.ast[a]||'Brouillon')&&actTot(x,a))){ toast(`${x.org} n’a pas encore soumis sa proposition. Relance envoyée à ${x.contact} via le portail.`); return; }
   $('#dr-h').innerHTML = `<div><div class="crumb">Proposition reçue via le portail de services</div><h3>${x.org}</h3><div class="muted" style="font-size:12.5px;margin-top:3px">${x.contact} · ${x.acts.map(a=>actLbl(a)).join(', ')} · sites ${x.sites.map(s=>SITE_LIB[DB.profil][s]).join(', ')}</div></div><button class="x" data-act="close-dr">${ico('x')}</button>`;
   $('#dr-b').innerHTML = `<div class="kpis"><div class="kpi"><div class="l">Enveloppe indicative</div><div class="v">${mio(x.env)}</div></div><div class="kpi"><div class="l">Montant proposé</div><div class="v" style="color:${t>x.env?'var(--ko)':'#1F2433'}">${mio(t)}</div><div class="s">${t>x.env?'au-dessus de '+mio(t-x.env):'dans l’enveloppe'}</div></div><div class="kpi"><div class="l">Statut</div><div style="margin-top:8px">${ptB(x.st)}</div></div><div class="kpi"><div class="l">Activités</div><div class="v" style="font-size:14px">${x.acts.length}</div><div class="s">${x.acts.filter(a=>x.ast[a]==='Validé').length} validée(s) · ${x.acts.filter(a=>x.ast[a]==='Soumis').length} à examiner</div></div></div>
   ${x.acts.map(ac=>{ const L=x.lines.filter(l=>l.act===ac), st=x.ast[ac]||'Brouillon', ta=actTot(x,ac);
@@ -29122,7 +29136,7 @@ function openPartner(id){
 
 /* ============ Portail de services (côté partenaire) ============ */
 const PS = {v:'home', tab:'todo'};
-const ptCamp = () => DB.camps.find(c=>c.ex===2027&&c.st!=='Abandonnée') || DB.camps[0];
+const ptCamp = () => DB.camps.find(c=>c.st==='Collecte ouverte') || DB.camps.find(c=>c.ex===2027&&c.st!=='Abandonnée') || DB.camps[0];
 const ptPhase = c => c.st==='Collecte ouverte'?'open':c.st==='Planifiée'?'planned':c.st==='En attente d’ANO'?'ano':c.st==='Approuvée'?'approved':'closed';
 const me = () => DB.partners.find(p=>p.id==='PT1');
 window.respApi = {
@@ -29130,6 +29144,11 @@ window.respApi = {
   people: () => valList(),
   items: who => { const o=[]; ptAll().forEach(x=>x.acts.forEach(a=>{ const s=x.ast[a]||'Brouillon'; if(!actTot(x,a)) return; if(who&&valOf(x,a)!==who) return; if(who&&x.id===me().id) return; if(['Soumis','Validé','Retourné'].includes(s)) o.push({id:x.id,org:x.org,contact:x.contact,ac:a,lib:actLbl(a),st:s,tot:actTot(x,a),com:x.acom[a]||'',camp:ptCamp().lib,lines:x.lines.filter(l=>l.act===a).map(l=>({lib:l.lib,cat:l.cat,q:l.q,pu:l.pu,sites:l.sites.join(', '),just:l.just||''}))}); })); return o; },
   count: who => window.respApi.items(who).filter(i=>i.st==='Soumis').length,
+  camp: () => { const c=ptCamp(), x=me(); return {id:c.id, lib:c.lib, clo:c.clo, pj:c.pj||'Facultative', instr:c.instr||'', st:c.st, open:c.st==='Collecte ouverte', ex:c.ex, sites:(x.sites||[]).map(s=>(SITE_LIB[DB.profil]||{})[s]||s)}; },
+  perims: () => { const x=ptInit(me()), P=campPerims0(ptCamp()), sl=SITE_LIB[DB.profil]||{}; return x.acts.map(a=>{ const lp=P.find(p=>p.code===a)||{}; return {id:a, nom:actLbl(a), st:x.ast[a]||'Brouillon', com:x.acom[a]||'', min:lp.min||0, max:lp.max||x.env, lignes:x.lines.filter(l=>l.act===a).map(l=>{ const m={}, n=l.sites.length||1; l.sites.forEach(s=>{ m[sl[s]||s]=Math.round(100/n); }); return {lib:l.lib, act:'autre', cat:l.cat, unite:l.u, qte:l.q, pu:l.pu, rep:l.rep, just:l.just||'', pjs:[], pjn:l.pj||0, sites:m}; })}; }); },
+  save: (a,lignes) => { const x=ptInit(me()), sl=SITE_LIB[DB.profil]||{}, rev={}; Object.keys(sl).forEach(k=>{ rev[sl[k]]=k; }); const first=x.lines.findIndex(l=>l.act===a); const nl=(lignes||[]).map(l=>({act:a, cat:l.cat||'Biens et services', lib:String(l.lib||''), u:l.unite||'', q:+l.qte||0, pu:+l.pu||0, rep:l.rep||'Linéaire', sites:Object.keys(l.sites||{}).filter(k=>l.sites[k]).map(k=>rev[k]||k), pj:(l.pjs||[]).length+(l.pjn||0), just:l.just||''})); const rest=x.lines.filter(l=>l.act!==a); rest.splice(first<0?rest.length:Math.min(first,rest.length),0,...nl); x.lines=rest; return ''; },
+  submit: a => { const x=ptInit(me()), c=ptCamp(); if(c.st!=='Collecte ouverte') return 'La collecte n’est pas ouverte : envoi impossible.'; if(ptLock(x,a)) return 'Cette activité est déjà transmise.'; if(!actTot(x,a)) return 'Ajoutez au moins une ligne chiffrée.'; if(x.lines.filter(l=>l.act===a).some(l=>!String(l.lib).trim()||!l.pu)) return 'Chaque ligne doit avoir un libellé et un coût unitaire.'; if(valOf(x,a)==='—') return 'Aucun responsable n’est défini pour l’activité '+a+' : elle ne peut pas être soumise.';
+    x.date='20/12/2026'; x.ast[a]='Soumis'; x.acom[a]=''; DB.vals.push({done:false,hist:[],kind:'pt',c:'prop',ref:x.id,act:a,line:actLine(a),amt:actTot(x,a),obj:`Proposition de ${x.org} — ${a}`,sub:`${lineLib(actLine(a))} · reçue via le portail de services le 20/12/2026`,step:0,go:'propositions'}); x.hist.push({d:'20/12/2026',obj:`Proposition soumise : ${a} (${mga(actTot(x,a))} MGA) → ${respOfAct(a)}`,st:'Soumis'}); ptSync(x); try{ renderNav(); render(); }catch(e){} return ''; },
   act: (id,ac,kind,com) => { const x=ptInit(DB.partners.find(p=>p.id===id)); if(kind==='ret'&&!String(com||'').trim()) return 'Indiquez un commentaire pour le partenaire avant de retourner cette activité.'; markDone(x.id,ac); x.ast[ac]=kind==='val'?'Validé':'Retourné'; x.acom[ac]=kind==='ret'?com:''; x.hist.push({d:'20/12/2026',obj:kind==='val'?`Activité ${ac} validée — intégrée à l’arbitrage`:`Activité ${ac} retournée : ${com}`,st:x.ast[ac]}); ptSync(x); renderNav(); render(); return ''; }
 };
 function respBody(){
@@ -29250,7 +29269,7 @@ V.realisations = () => page('realisations','Réalisations et paiements','Une fac
 function propsCard(){
   if(!DB.props.length) return '';
   return `<div class="card" style="border-color:#C9B6F5"><h2>${isPub()?'Engagements proposés par e-procurement':'Bons de commande validés à intégrer'} <small>contrats signés — le crédit réservé est converti en engagement</small></h2><table><thead><tr><th>Contrat</th><th>Ligne</th><th>Tiers et objet</th><th class="n">Montant (MGA)</th><th class="n">Disponible après</th><th></th></tr></thead><tbody>
-  ${DB.props.map((p,i)=>{const t=T(p.line); const res=p.dao?DB.ops.find(o=>o.ref===p.dao):null; const after=t.dispo+(res?res.amt:0)-p.amt; return `<tr${S.hl===p.ctr?' class="hl"':''}><td><span class="code">${p.ctr}</span><br>${srcB('EP',p.ctr)}${isPub()&&ppmNo(p.ctr)?`<br><span class="b b-neu">${ppmNo(p.ctr)}</span>`:''}</td><td><span class="code">${p.line}</span><br>${lineLib(p.line)}</td><td><b>${p.tiers}</b><br><span class="muted" style="font-size:12px">${p.obj}${p.dao?' · issu du dossier '+p.dao:''}</span></td><td class="n">${mga(p.amt)}</td><td class="n" style="color:${after<0?'var(--ko)':'inherit'}">${mga(after)}</td><td><button class="btn sm pri" data-act="prop-ok" data-i="${i}" ${canWrite()?'':'disabled title="Choisissez un site de saisie dans l’en-tête"'}>${isPub()?'Créer l’engagement':'Intégrer'}</button></td></tr>`}).join('')}</tbody></table></div>`;
+  ${DB.props.map((p,i)=>{const t=T(p.line); const res=p.dao?DB.ops.find(o=>o.ref===p.dao):null; const after=t.dispo+(res?res.amt:0)-p.amt; return `<tr${S.hl===p.ctr?' class="hl"':''}><td><span class="code">${p.ctr}</span><br>${srcB('EP',p.ctr)}${isPub()&&ppmNo(p.ctr)?`<br><span class="b b-neu">${ppmNo(p.ctr)}</span>`:''}</td><td><span class="code">${p.line}</span><br>${lineLib(p.line)}</td><td><b>${p.tiers}</b><br><span class="muted" style="font-size:12px">${p.obj}${p.dao?' · issu du dossier '+p.dao:''}</span></td><td class="n">${mga(p.amt)}</td><td class="n" style="color:${after<0?'var(--ko)':'inherit'}">${mga(after)}</td><td><button class="btn sm pri" data-act="prop-ok" data-i="${i}" ${canWrite()?'':'disabled title="Choisissez un site de saisie dans l’en-tête"'}>${after<0?'Crédit insuffisant':isPub()?'Créer l’engagement':'Intégrer'}</button></td></tr>`}).join('')}</tbody></table></div>`;
 }
 V.engagements = () => page('engagements','Engagements','Réservez le crédit et faites viser l’engagement par le contrôle financier. Les engagements sont proposés automatiquement à partir des contrats signés dans Soft e-procurement.','',feedBy('EP','Contrats reçus de Soft e-procurement — '+DB.sync.EP))+propsCard()+
   `<div class="card"><h2>Engagements 2026 <small>n° PPM : marché suivi dans <a href="#" data-go="ppm">Exécution du PPM</a></small></h2>${opsTable(DB.ops.filter(o=>o.t==='ENG'),{line:true,ppm:true,act:o=>o.st==='En attente visa CF'?`<button class="btn sm pri" data-act="viser" data-ref="${o.ref}">Viser</button>`:''})}</div>
@@ -29361,13 +29380,13 @@ const concordanceV = () => {
   <div class="card"><h2>Écarts détectés</h2>${ok?'<div class="callout ok">'+ico('check')+'<div>Le compte administratif et le compte de gestion concordent.</div></div>':`<table><thead><tr><th>Type</th><th>Paiement</th><th>Mandat / origine</th><th>Ligne</th><th class="n">Écart (MGA)</th><th>Explication</th><th></th></tr></thead><tbody>${DB.conc.map((x,i)=>`<tr><td><span class="b b-ko">${x.type}</span></td><td class="code">${x.ref}<br>${srcB('SA',x.ref)}</td><td class="code">${x.orig}</td><td>${lineLib(x.line)}</td><td class="n">${mga(x.ecart)}</td><td>${x.note}</td><td><button class="btn sm" data-act="conc-ok" data-i="${i}">${x.type==='Paiement sans mandat'?'Émettre le mandat de régularisation':'Justifier'}</button></td></tr>`).join('')}</tbody></table>`}</div>`;
 };
 V.edition = () => {
-  const ok = DB.conc.length===0;
+  const ok = DB.conc.length===0, allOk = ok && !DB.ops.some(o=>o.t==='MAN'&&o.st==='Prêt à transmettre') && !DB.ops.some(o=>o.st==='En attente visa CF');
   return page('edition','Édition et transmission','Générez le compte administratif officiel et transmettez-le à l’autorité de tutelle et à la juridiction des comptes, accompagné du compte de gestion.')+
   `<div class="card checklist"><h2>Conditions préalables</h2>
   ${[['Tous les mandats sont transmis à Soft Accounting',!DB.ops.some(o=>o.t==='MAN'&&o.st==='Prêt à transmettre'),'mandats'],['Concordance avec le compte de gestion sans écart',ok,'concordance'],['Engagements tous visés par le contrôle financier',!DB.ops.some(o=>o.st==='En attente visa CF'),'engagements']].map(c=>`<div class="ck"><span class="st" style="background:${c[1]?'var(--ok-bg)':'var(--warn-bg)'};color:${c[1]?'var(--ok)':'var(--warn)'}">${c[1]?'✓':'!'}</span><div style="flex:1">${c[0]}</div>${c[1]?'':'<span class="b b-warn">À régler avant la transmission</span>'}</div>`).join('')}</div>
   <div class="card"><h2>Documents</h2><div class="grid g3">
-   ${['Compte administratif 2026 (PDF signé)','Annexe : état des restes à payer','Annexe : état de concordance avec le compte de gestion','Annexe : ressources reçues des bailleurs','Annexe : réaménagements budgétaires','Rapport d’exécution du PTBA par composante'].map(x=>`<div class="link-card"><h3>${ico('file')}${x}</h3><div style="margin-top:10px"><button class="btn sm" data-toast="Aperçu : ${x} (simulé)">Aperçu</button></div></div>`).join('')}</div></div>
-  <div class="card" style="display:flex;align-items:center;gap:12px"><div style="flex:1">${DB.caSent?'<span class="b b-ok">Transmis le 20/12/2026</span> Le compte administratif a été transmis avec ses annexes. Le dossier est archivé dans SoftDocs.':'Une fois les conditions remplies, le compte administratif est signé électroniquement (SoftSign) et archivé dans SoftDocs.'}</div><button class="btn pri" data-act="ca-send" ${(!ok||DB.caSent)?'disabled':''}>Signer et transmettre</button></div>`;
+   ${['Compte administratif 2026 (PDF signé)','Annexe : état des restes à payer','Annexe : état de concordance avec le compte de gestion','Annexe : ressources reçues des bailleurs','Annexe : réaménagements budgétaires','Rapport d’exécution du PTBA par composante'].map(x=>`<div class="link-card"><h3>${ico('file')}${x}</h3><div style="margin-top:10px"><button class="btn sm" data-prev="${x}">Aperçu</button></div></div>`).join('')}</div></div>
+  <div class="card" style="display:flex;align-items:center;gap:12px"><div style="flex:1">${DB.caSent?'<span class="b b-ok">Transmis le 20/12/2026</span> Le compte administratif a été transmis avec ses annexes. Le dossier est archivé dans SoftDocs.':'Une fois les conditions remplies, le compte administratif est signé électroniquement (SoftSign) et archivé dans SoftDocs.'}</div><button class="btn pri" data-act="ca-send" ${(!allOk||DB.caSent)?'disabled':''} ${allOk?'':'title="Réglez d’abord les conditions préalables"'}>Signer et transmettre</button></div>`;
 };
 
 /* --- Analyser --- */
@@ -29398,7 +29417,7 @@ V.rapports = () => {
    ? [['Exécution du PTBA par composante et activité','Mensuel · PDF, Excel'],['État des dépenses par catégorie','Accords de financement · Excel'],['Tableau de restitution (compte administratif)','Annuel · PDF signé'],['Situation des marchés du plan de passation','Croisé avec Soft e-procurement']]
    : [['Compte de résultat budgétaire mensuel','Mensuel · PDF, Excel'],['Budget / réalisé par direction','Mensuel · PDF, Excel'],['Suivi des investissements (CAPEX)','Trimestriel · PDF'],['Écarts commentés pour le comité de direction','Mensuel · PDF'],['Prévision glissante sur 12 mois','Trimestriel · Excel'],['Export analytique vers Soft Accounting','Fichier d’échange']];
   return page('rapports','Rapports et exports','Les états à éditer, regroupés en un seul endroit. « Ouvrir l’écran » mène à l’écran qui produit le rapport ; « Générer » en tire le document. Chaque rapport peut être programmé et envoyé automatiquement.')+
-  `<div class="grid g3">${L.map(x=>{ const sc=RAP_SC[x[0]]; return `<div class="link-card"><h3>${ico('file')}${x[0]}</h3><div class="muted" style="font-size:12.5px;margin:6px 0 12px">${x[1]}</div>${sc?`<button class="btn sm pri" data-go="${sc}">Ouvrir l’écran</button> `:''}<button class="btn sm" data-toast="Génération : ${x[0]} (simulé)">${ico('dl')}Générer</button> <button class="btn sm" data-toast="Envoi programmé chaque mois (simulé)">Programmer</button></div>`; }).join('')}</div>`;
+  `<div class="grid g3">${L.map(x=>{ const sc=RAP_SC[x[0]]; return `<div class="link-card"><h3>${ico('file')}${x[0]}</h3><div class="muted" style="font-size:12.5px;margin:6px 0 12px">${x[1]}</div>${sc?`<button class="btn sm pri" data-go="${sc}">Ouvrir l’écran</button> `:''}<button class="btn sm" data-gen="${x[0]}">${ico('dl')}Générer</button> <button class="btn sm" data-toast="Envoi programmé chaque mois (simulé)">Programmer</button></div>`; }).join('')}</div>`;
 };
 
 /* --- Clôturer --- */
@@ -29678,7 +29697,7 @@ const VC = {a:'V1', b:'V2.1'};
 const verLog = () => (DB.verLog=DB.verLog||[]);
 const verCur = () => { const L=verLog(); return L.length?L[L.length-1].v:'V2.1'; };
 function verPill(){ const sb=$('#sitebox'); if(!sb) return; let p=$('#ver-pill'); if(!p){ p=document.createElement('b'); p.id='ver-pill'; p.className='vpill'; sb.appendChild(p); } p.textContent='Budget '+verCur(); p.title='Version du budget en vigueur'; p.style.display=/^(versions|virements)$/.test(S.screen)?'':'none'; }
-function verList(){ const pub=isPub(), L=verLog(), cur=verCur(), lab=pub?'Réaménagements approuvés':'Réallocations approuvées'; return [['V1',pub?'PTBA initial 2026 (ANO)':'Budget initial 2026'],['V2',pub?'PTBA révisé à mi-parcours':'Révision de mi-année'],['V2.1',lab+(cur==='V2.1'?' (en vigueur)':'')],...L.map(e=>[e.v,e.lib+(e.v===cur?' (en vigueur)':'')]),['P27',pub?'PTBA 2027 en préparation':'Budget 2027 en préparation']]; }
+function verList(){ const pub=isPub(), L=verLog(), cur=verCur(), lab=pub?'Réaménagements approuvés':'Réallocations approuvées'; return [['V1',pub?'PTBA initial 2026 (ANO)':'Budget initial 2026'],['V2',pub?'PTBA révisé à mi-parcours':'Révision de mi-année'],['V2.1',lab+(cur==='V2.1'?' (en vigueur)':'')],...L.map(e=>[e.v,e.lib+(e.v===cur?' (en vigueur)':'')]),['P27',DB.p27?(pub?'PTBA 2027 approuvé — V1 (2027)':'Budget 2027 approuvé — V1 (2027)'):(pub?'PTBA 2027 en préparation':'Budget 2027 en préparation')]]; }
 function verVal(id,l){ if(id==='V2') return l.vote; { const L=verLog(), e=L.find(x=>x.v===id); if(e) return e.snap[l.code]??(l.vote+l.vir); if(id==='V2.1') return L.length?((DB.verSeed||{})[l.code]??(l.vote+l.vir)):l.vote+l.vir; } if(id==='P27') return camp()?arbOf(l):saisieVal(l);
   const tgt=TOT().vote-(isPub()?160e6:120e6), raw=DB.lines.map(x=>x.vote*(0.93+0.12*hash(x.code+'v1'))), k=tgt/raw.reduce((a,b)=>a+b,0); return Math.round(l.vote*(0.93+0.12*hash(l.code+'v1'))*k/1e5)*1e5; }
 function verMotif(a,b,l){ const v=DB.vir.filter(x=>x.st==='Approuvé'&&(x.de===l.code||x.vers===l.code)); const m=[];
@@ -29741,6 +29760,7 @@ function virForm(){ const pub=isPub(), L=DB.lines;
   <div class="md-f"><button class="btn" data-act="close-md">Annuler</button><button class="btn pri" data-a2="vf-save">${ico('check')}Soumettre au circuit de visa</button></div>`, false); vfType(); }
 function vfType(){ const nat=$('#vf-nat').value; $('#vf-w-key').style.display=nat==='rep'?'':'none'; $('#vf-w-amt').style.display=nat==='rep'?'none':''; if(nat==='rep'){ $('#vf-w-de').style.display='none'; $('#vf-w-vers').style.display=''; $('#vf-w-vers').querySelector('label').textContent='Ligne concernée *'; $('#vf-type').innerHTML=`${ico('flow')}<div>Type : <b>RR — Révision de la répartition</b><br><span class="muted">Validation : circuit de visa · le montant annuel ne change pas</span></div>`; return; } $('#vf-w-de').style.display=nat==='aug'?'none':''; $('#vf-w-vers').style.display=nat==='tr'?'':'none'; $('#vf-l-de').textContent=nat==='dim'?'Ligne concernée *':'Ligne de départ *'; if(nat==='aug'){ $('#vf-w-vers').style.display=''; $('#vf-w-vers').querySelector('label').textContent='Ligne concernée *'; } else $('#vf-w-vers').querySelector('label').textContent='Ligne d’arrivée *';
   const de=nat==='aug'?'—':$('#vf-de').value, vers=nat==='dim'?'—':$('#vf-vers').value, t=nat==='tr'?revType({de,vers}):TREV[DB.profil].find(x=>x.code==='BR'); $('#vf-type').innerHTML=`${ico('flow')}<div>Type : <b>${t.code} — ${t.lib}</b><br><span class="muted">Validation : circuit de visa${t.ano?' · ANO du bailleur requise':''}</span></div>`; }
+function virApprove(v){ const LG=verLog(); if(!LG.length) DB.verSeed=Object.fromEntries(DB.lines.map(l=>[l.code,l.vote+l.vir])); virApply(v); const nv='V2.'+(LG.length+2); LG.push({v:nv,lib:(isPub()?'Réaménagement ':'Réallocation ')+v.ref+' — '+v.motif,date:today,ref:v.ref,orig:'Révision '+v.ref,amt:v.amt,by:DB.me,snap:Object.fromEntries(DB.lines.map(l=>[l.code,l.vote+l.vir]))}); try{ verPill(); }catch(e){} return nv; }
 function vfSave(){ const nat=$('#vf-nat').value, de=nat==='aug'?'—':$('#vf-de').value, vers=nat==='dim'?'—':$('#vf-vers').value, amt=+($('#vf-amt').value||'').replace(/[^\d]/g,''), mot=$('#vf-mot').value.trim(), err=t=>$('#vf-err').textContent=t;
   if(nat==='rep'){ if(!mot) return err('Indiquez le motif.'); const ln=$('#vf-vers').value, key=$('#vf-key').value; if(key==='ppm'&&!isMarche(lineOf(ln))) return err('Cette ligne n’est pas rattachée à un marché : le plan de passation ne peut pas servir de répartition.'); const n0=0, n=DB.vir.length+1, ref='REA-2026-'+String(n).padStart(3,'0'); DB.vir.push({ref,de:'—',vers:ln,amt:0,motif:mot,st:'À approuver',date:'20/12/2026',type:'RR',nat:'rep',key}); DB.vals.push({done:false,hist:[],kind:'vir',c:'rea',ref,line:ln,amt:0,obj:'Révision '+ref,sub:'Répartition de '+ln+' : '+PH_SHORT[key]+' · '+mot,step:0,go:'virements'}); closeAll(); toast(ref+' soumis (Révision de la répartition) : Responsable budgétaire.'); renderNav(); render(); return; }
   if(nat==='tr'&&de===vers) return err('Choisissez deux lignes différentes.'); if(!amt) return err('Indiquez le montant.'); if(!mot) return err('Indiquez le motif.');
@@ -30431,6 +30451,13 @@ function paginate(root, key){
 }
 function uxDl(name, mime, content){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([content],{type:mime})); a.download=name.replace(/[^\p{L}\d \-_.]/gu,'').replace(/\s+/g,' ').trim().slice(0,90); document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},500); }
 let UXEXP = {t:null, root:null};
+const DOC_SC = {'Compte administratif 2026 (PDF signé)':'ca','Annexe : état des restes à payer':'mandats','Annexe : état de concordance avec le compte de gestion':'concordance','Annexe : ressources reçues des bailleurs':'recettes','Annexe : réaménagements budgétaires':'virements','Rapport d’exécution du PTBA par composante':'suivi'};
+function uxBigTable(sc){ if(!sc||!V[sc]) return null; const tmp=document.createElement('div'); try{ tmp.innerHTML=V[sc](); }catch(err){ return null; } const ts=[...tmp.querySelectorAll('table')].filter(t=>t.tHead&&t.tBodies[0]&&t.tBodies[0].rows.length).sort((a,b)=>b.tBodies[0].rows.length-a.tBodies[0].rows.length); if(!ts.length) return null; return {t:ts[0], d:uxTableData(ts[0])}; }
+document.addEventListener('click', e=>{
+  const g=e.target.closest('[data-gen]'); if(g){ const nm=g.dataset.gen, r=uxBigTable(RAP_SC[nm]); if(!r){ toast('Rapport « '+nm+' » : aucun tableau à produire pour ce modèle.'); return; } xlsDownload(nm,nm,uxSub(true),r.d.cols,r.d.rows,null); toast('Rapport généré : '+nm+'.xls'); return; }
+  const p=e.target.closest('[data-prev]'); if(p){ const nm=p.dataset.prev, r=uxBigTable(DOC_SC[nm]); if(!r){ toast('Aperçu indisponible : aucune donnée pour « '+nm+' ».'); return; } const rows=r.d.rows.length; showModal(`<div class="md-h"><h3>${nm}</h3><button class="x" data-act="close-md">${ico('x')}</button></div><div class="md-b scroll"><div class="muted" style="font-size:12.5px;margin-bottom:8px">Aperçu · ${rows} ligne(s) · généré le ${today}</div><div class="tw">${r.t.outerHTML}</div></div><div class="md-f"><button class="btn" data-act="close-md">Fermer</button><button class="btn pri" data-prevdl="${nm}">${ico('dl')}Télécharger (Excel)</button></div>`, true); return; }
+  const d=e.target.closest('[data-prevdl]'); if(d){ const nm=d.dataset.prevdl, r=uxBigTable(DOC_SC[nm]); if(r){ xlsDownload(nm,nm,uxSub(true),r.d.cols,r.d.rows,null); toast('Fichier Excel téléchargé : '+nm+'.xls'); } }
+});
 function uxExportMenu(root){
   const acts=root.querySelector('.ph .acts'); if(!acts||acts.querySelector('.exm')) return;
   const ts=[...root.querySelectorAll('table')].filter(t=>!t.closest('.ep-sheet,.ep-canvas,.ep-mini,.ux-nopg,.ai-msgs')&&t.tBodies[0]&&t.tHead&&t.tBodies[0].rows.length&&!t.closest('[style*="display: none"]'));
@@ -30657,12 +30684,15 @@ function suiviData(){
   const a1=axis(SV.c1), a2=SV.c2?axis(SV.c2):null, rate=txb(2026,SV.cur), G={};
   const key=ctx=>a1[2](ctx)+'|'+(a2?a2[2](ctx):'');
   const get=k=>G[k]||(G[k]={k1:k.split('|')[0],k2:k.split('|').slice(1).join('|'),bP:0,bA:0});
-  DB.lines.forEach(l=>{const ouv=l.vote+l.vir; l.cells.forEach(c=>{ if(SV.site&&c.site!==SV.site) return; const g=get(key({line:l.code,fin:c.fin,site:c.site})); const ph=phSumP(l.code,SV.m1,SV.m2); g.bA+=ouv*c.share; g.bP+=ouv*c.share*ph; });});
+  const yx=window.__GEX?window.__GEX():'2026';
+  DB.lines.forEach(l=>{const ouv=yx==='2027'?annualOf(2027,l):yx==='2025'?Math.round(l.vote*.93):l.vote+l.vir; l.cells.forEach(c=>{ if(SV.site&&c.site!==SV.site) return; const g=get(key({line:l.code,fin:c.fin,site:c.site})); const ph=phSumP(l.code,SV.m1,SV.m2); g.bA+=ouv*c.share; g.bP+=ouv*c.share*ph; });});
   const B=execBase(), P=execAgg(key,{m1:SV.m1,m2:SV.m2,site:SV.site,B,cur:SV.cur}), A=execAgg(key,{site:SV.site,B,cur:SV.cur});
   Object.keys(P.G).forEach(get); Object.keys(A.G).forEach(get);
   const rows=Object.entries(G).map(([k,g])=>{ const p=P.G[k]||{ord:0,pay:0,man:0,mar:0}, y=A.G[k]||{ord:0,pay:0,man:0,mar:0};
     const o={k1:g.k1,k2:g.k2,ord:p.ord,pay:p.pay,man:p.man,mar:p.mar,bP:g.bP/rate,bA:g.bA/rate,payA:y.pay};
+    if(yx!=='2026'){ const r=yx==='2025'?{ord:.92,pay:.88}:{ord:0,pay:0}; o.ord=o.bP*r.ord; o.pay=o.bP*r.pay; o.man=0; o.mar=0; o.payA=o.bA*r.pay; const yy={ord:o.bA*r.ord,pay:o.bA*r.pay,man:0,mar:0}; o.tot=exTot(o); o.totA=exTot(yy); return o; }
     o.tot=exTot(o); o.totA=exTot(y); return o; });
+  if(yx!=='2026'&&P.ctl){ Object.keys(P.ctl).forEach(k=>{ if(typeof P.ctl[k]==='number') P.ctl[k]=0; else if(Array.isArray(P.ctl[k])&&k==='det') P.ctl[k]=[]; }); }
   return {a1,a2,rows,ctl:P.ctl};
 }
 const sumRows = R => R.reduce((z,r)=>{['ord','pay','man','mar','tot','bP','bA','totA','payA'].forEach(k=>z[k]+=r[k]); return z;},{ord:0,pay:0,man:0,mar:0,tot:0,bP:0,bA:0,totA:0,payA:0});
@@ -31685,7 +31715,9 @@ document.addEventListener('click', e=>{
     case 'go-vir': closeAll(); go('virements'); break;
     case 'viser': markDone(el.dataset.ref); find(el.dataset.ref).st='Visé CF'; toast('Engagement visé par le contrôle financier.'); renderNav(); render(); break;
     case 'prop-ok': {
-      const p = DB.props[i]; const pub=isPub(); markDone(p.ctr);
+      const p = DB.props[i]; const pub=isPub();
+      { const t0=T(p.line), r0=p.dao?DB.ops.find(o=>o.ref===p.dao):null, aft=t0.dispo+(r0?r0.amt:0)-p.amt; if(aft<0){ toast(`Crédit insuffisant sur ${p.line} : l’engagement dépasse le disponible de ${mga(-aft)} MGA. Faites d’abord un réaménagement (Révision budgétaire).`); break; } }
+      markDone(p.ctr);
       if(p.dao){ const k=DB.ops.findIndex(o=>o.ref===p.dao); if(k>-1) DB.ops.splice(k,1); }
       DB.ops.push({t:'ENG',ref:'ENG-2026-'+String(200+i).padStart(4,'0'),orig:p.ctr,line:p.line,tiers:p.tiers,amt:p.amt,date:'20/12/2026',src:'EP',st:pub?'En attente visa CF':'Validé',obj:p.obj});
       DB.props.splice(i,1);
@@ -31697,7 +31729,7 @@ document.addEventListener('click', e=>{
       toast('Mandat créé. Il est prêt à être transmis à Soft Accounting.'); renderNav(); render(); break; }
     case 'transmettre': markDone(el.dataset.ref); find(el.dataset.ref).st='Pris en charge'; toast('Mandat transmis à Soft Accounting et pris en charge par l’agent comptable.'); renderNav(); render(); break;
     case 'man-all': { const L=DB.ops.filter(o=>o.t==='MAN'&&o.st==='Prêt à transmettre'); L.forEach(o=>{o.st='Pris en charge'; markDone(o.ref);}); toast(L.length?`${L.length} mandat(s) transmis à Soft Accounting.`:'Aucun mandat à transmettre.'); renderNav(); render(); break; }
-    case 'vir-ok': { const v=DB.vir[i]; markDone(v.ref); v.st='Approuvé'; const LG=verLog(); if(!LG.length) DB.verSeed=Object.fromEntries(DB.lines.map(l=>[l.code,l.vote+l.vir])); virApply(v); const nv='V2.'+(LG.length+2); LG.push({v:nv,lib:(isPub()?'Réaménagement ':'Réallocation ')+v.ref+' — '+v.motif,date:today,ref:v.ref,orig:'Révision '+v.ref,amt:v.amt,by:DB.me,snap:Object.fromEntries(DB.lines.map(l=>[l.code,l.vote+l.vir]))}); toast('Révision approuvée : le budget passe en '+nv+'.'); renderNav(); verPill(); render(); break; }
+    case 'vir-ok': { const v=DB.vir[i]; markDone(v.ref); v.st='Approuvé'; const nv=virApprove(v); toast('Révision approuvée : le budget passe en '+nv+'.'); renderNav(); verPill(); render(); break; }
     case 'ver-go': go('versions'); break;
     case 'vir-new': virForm(); break;
     case 'vc-go': VC.a=el.dataset.v; VC.b=verCur(); go('versions#cmp'); break;
@@ -32344,8 +32376,8 @@ function simplePrune(root){ if(!root) return; const ids=new Set(menu().flatMap(g
 
   document.addEventListener('click',function(e){ var b=e.target.closest('[data-ev="sa-fx"],[data-ev="sa-tools"]'); if(b){ var fx=b.dataset.ev==='sa-fx'; showModal('<div class="md-h"><h3>'+(fx?'Devise et taux de change':'Outils de saisie')+'</h3><button class="x" data-act="close-md">'+ico('x')+'</button></div><div class="md-b scroll"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">'+(fx?window.__saFx:window.__saTools)+'</div></div><div class="md-f"><button class="btn" data-act="close-md">Fermer</button></div>'); return; } var a=e.target.closest('#modal [data-act="sa-copy"],#modal [data-act="sa-pct"]'); if(a) setTimeout(closeAll,0); });
   /* ----- Tableau de bord : situation de l'exercice choisi (2025 clôturé, 2026 en exécution, 2027 en préparation) ----- */
-  var _acc = V.accueil;
-  V.accueil = function(){
+  window.__GEX = function(){ return G.ex; };
+  var exW = function(_acc){ return function(){
     if(G.ex==='2026') return _acc();
     var oT=T, oTOT=TOT, oEx=exLine, y25=G.ex==='2025', html;
     var sc=function(code){ var t=oT(code), l=t.l, o=y25?Math.round(l.vote*.93):annualOf(2027,l), r=y25?{res:0,eng:.96,liq:.93,man:.92,pay:.88}:{res:0,eng:0,liq:0,man:0,pay:0};
@@ -32354,8 +32386,9 @@ function simplePrune(root){ if(!root) return; const ids=new Set(menu().flatMap(g
     TOT=function(filter){ var z={vote:0,ouv:0,res:0,eng:0,liq:0,man:0,pay:0,dispo:0}; DB.lines.filter(filter||function(){return true}).forEach(function(l){ var t=sc(l.code); z.vote+=t.ouv; ['ouv','res','eng','liq','man','pay','dispo'].forEach(function(k){ z[k]+=t[k]; }); }); return z; };
     exLine=function(code){ var t=sc(code); return {ord:t.man, pay:t.pay, man:0, mar:0, list:[]}; };
     try{ html=_acc(); } finally { T=oT; TOT=oTOT; exLine=oEx; }
-    return html.replace(/(Chaîne de la dépense|ouverts|révisé) 2026/g,'$1 '+G.ex);
-  };
+    return html.replace(/(Chaîne de la dépense|ouverts|révisé|[Bb]udget annuel|[Bb]udget voté|[Bb]udget approuvé|Total consommé|Réalisé payé) 2026/g,'$1 '+G.ex);
+  }; };
+  V.accueil = exW(V.accueil); ['suivi','dispo'].forEach(function(n){ if(V[n]) V[n]=exW(V[n]); });
   function dropVal(){ if(S.screen!=='accueil') return; document.querySelectorAll('#content .card h2').forEach(function(h){ if(/^Mes validations/.test(h.textContent.trim())){ var c=h.closest('.card'); if(c) c.remove(); } }); }
   function GATED(){ return GATE_SCR.test(S.screen); }
   var _go = go;

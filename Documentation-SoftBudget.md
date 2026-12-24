@@ -709,3 +709,14 @@ Le repère « Budget V2.x » est un simple indicateur (non cliquable) qui n'appa
 Dans la maquette, le compte du portail connecté (RAKOTO Hanta, ONG Rano Soa) est réglé comme **responsable** de Tiana ANDRIANINA : l'onglet Validation s'affiche donc dans le portail. Un responsable ne valide jamais ses propres propositions. Les cartes de chiffres des onglets du portail occupent toute la largeur du bloc, quel que soit leur nombre.
 
 Annuler (ou fermer par la croix) la fenêtre « Choisir les données à afficher » ne change pas d'écran : on reste sur l'écran où l'on se trouve, qui s'affiche avec les choix en cours. Le bouton « Filtrer » permet de rouvrir la fenêtre.
+
+## Parcours de bout en bout (simulation testée)
+
+- **Campagne et portail** : la campagne ouverte (la plus récente) alimente le portail du partenaire technique : libellé, clôture, pièce justificative, périmètres (activités du compte) et enveloppes min/max. Les lignes saisies dans le portail sont celles de SoftBudget ; « Soumettre » envoie l'activité au responsable (circuit de visa) et elle apparaît dans Propositions.
+- **Retour et correction** : le retour pour modification (avec commentaire) rouvre l'activité dans le portail avec le motif ; une fois corrigée et renvoyée, elle repasse au visa. Le back-office peut ouvrir la proposition dès qu'une des activités du partenaire est soumise.
+- **Clôture → arbitrage → ANO** : le statut des périmètres suit les envois des partenaires ; clôturer ouvre l'arbitrage ; le montant retenu validé par l'ANO devient le budget approuvé de l'exercice (V1) et la version « PTBA 2027 approuvé — V1 (2027) ».
+- **Révision budgétaire** : un montant supérieur au disponible est refusé ; chaque révision approuvée (par le bouton ou par le circuit de visa) crée une nouvelle version (V2.2, V2.3…).
+- **Exécution** : un engagement supérieur au crédit disponible est refusé (« Crédit insuffisant » : faire d'abord un réaménagement) ; une liquidation ou un paiement supérieur au reste à traiter est refusé.
+- **Situation budgétaire** : le budget affiché suit l'exercice choisi (2026 = budget en vigueur ; 2027 = budget approuvé par l'ANO, sans exécution ; 2025 = exercice clôturé) et les types de dépense (ordonnancé, payé, mandats non engagés, marchés en cours) s'additionnent correctement.
+- **Financement** : le tableau des catégories des accords de financement (montant alloué, décaissé antérieur, décaissé de l'exercice, solde, taux) suit les paiements.
+- **États** : « Générer » (Rapports) et « Aperçu » (Édition et transmission) produisent de vrais fichiers/aperçus à partir des tableaux ; « Signer et transmettre » reste bloqué tant qu'un mandat n'est pas transmis, qu'un engagement n'est pas visé ou qu'un écart de concordance subsiste.
