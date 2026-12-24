@@ -720,3 +720,137 @@ Annuler (ou fermer par la croix) la fenêtre « Choisir les données à afficher
 - **Situation budgétaire** : le budget affiché suit l'exercice choisi (2026 = budget en vigueur ; 2027 = budget approuvé par l'ANO, sans exécution ; 2025 = exercice clôturé) et les types de dépense (ordonnancé, payé, mandats non engagés, marchés en cours) s'additionnent correctement.
 - **Financement** : le tableau des catégories des accords de financement (montant alloué, décaissé antérieur, décaissé de l'exercice, solde, taux) suit les paiements.
 - **États** : « Générer » (Rapports) et « Aperçu » (Édition et transmission) produisent de vrais fichiers/aperçus à partir des tableaux ; « Signer et transmettre » reste bloqué tant qu'un mandat n'est pas transmis, qu'un engagement n'est pas visé ou qu'un écart de concordance subsiste.
+
+## 15. Base de données (à l'attention du développeur)
+
+### 15.1 Principe : la même base SQL que Soft Accounting
+
+SoftBudget et Soft Accounting partagent **une seule base de données SQL** (même instance, même schéma de sécurité, mêmes utilisateurs). SoftBudget n'a pas de copie des données de Soft Accounting : il lit et écrit dans les mêmes tables de référence.
+
+| Tables communes (propriété de Soft Accounting, lues par SoftBudget) | Rôle |
+|---|---|
+| `exercice` | Exercices (2025 clôturé, 2026 en exécution, 2027 en préparation), dates, statut |
+| `site` | Sites de saisie et consolidations |
+| `plan_comptable` | Comptes (ex. 231300) ; la catégorie budgétaire pointe vers un compte |
+| `tiers` | Fournisseurs, bénéficiaires, partenaires techniques |
+| `devise`, `taux_change` | Devises et cours (par convention, par date) |
+| `utilisateur`, `groupe`, `droit` | Gestion des accès (groupes de rôles, accès par site) |
+| `source_financement`, `convention` | Bailleurs, accords de financement, catégories du plan de financement (PAD) |
+| `piece` (SoftDocs) | Pièces justificatives (facture, PV de réception, devis) |
+
+Les tables propres à SoftBudget sont préfixées `bud_`. Une facture comptabilisée dans Soft Accounting devient une réalisation de SoftBudget **sans ressaisie**, parce que les deux modules écrivent dans la même table de mouvements (voir 15.2).
+
+### 15.2 Données : une table unique de mouvements, en double entrée
+
+Toute opération budgétaire est un **mouvement** enregistré dans **une seule table**, `bud_mouvement`. Chaque mouvement est à **double entrée** : il a un côté **débit** (la ligne budgétaire ou le compte qui reçoit / consomme) et un côté **crédit** (la ligne ou la source qui donne / alimente), pour le **même montant**. Le total des débits est donc toujours égal au total des crédits, et une opération ne peut pas être « à moitié » enregistrée.
+
+| Type de mouvement | Côté crédit (donne) | Côté débit (reçoit) |
+|---|---|---|
+| `BUDGET_INITIAL` (ANO) | Source de financement / enveloppe | Ligne budgétaire |
+| `REVISION_TRANSFERT` | Ligne de départ | Ligne d'arrivée |
+| `REVISION_AUGMENTATION` | Crédits complémentaires | Ligne budgétaire |
+| `REVISION_DIMINUTION` | Ligne budgétaire | Crédits libérés |
+| `RESERVATION` | Disponible de la ligne | Crédit réservé (dossier de passation) |
+| `ENGAGEMENT` | Disponible (ou réservation) | Engagé |
+| `LIQUIDATION` | Engagé | Liquidé |
+| `MANDAT` | Liquidé | Mandaté |
+| `PAIEMENT` | Mandaté | Payé |
+| `REPORT` | Engagé / restes à payer 2026 | Crédits ouverts 2027 |
+
+La situation d'une ligne (budget, réservé, engagé, liquidé, mandaté, payé, disponible) est **toujours calculée** par somme des mouvements, jamais stockée : le disponible est le budget moins le réservé moins l'engagé.
+
+```sql
+-- Table unique des mouvements (double entrée) — schéma commun avec Soft Accounting
+CREATE TABLE bud_mouvement (
+  id               BIGINT        PRIMARY KEY,
+  piece_groupe     BIGINT        NOT NULL,   -- regroupe les deux côtés d'une même opération
+  exercice_id      INT           NOT NULL REFERENCES exercice(id),
+  site_id          INT           NOT NULL REFERENCES site(id),
+  version_id       VARCHAR(12)   NOT NULL,   -- V1, V2, V2.1, V2.2 ... (budget en vigueur à la date du mouvement)
+  type_mvt         VARCHAR(30)   NOT NULL,   -- BUDGET_INITIAL, REVISION_*, ENGAGEMENT, LIQUIDATION, MANDAT, PAIEMENT, REPORT
+  sens             CHAR(1)       NOT NULL CHECK (sens IN ('D','C')),   -- D = débit, C = crédit
+  ligne_code       VARCHAR(30)   NOT NULL,   -- ligne budgétaire / activité (ex. C1-1.1.1) ou compte technique
+  financement_id   INT           REFERENCES source_financement(id),
+  convention_id    INT           REFERENCES convention(id),
+  categorie_conv   VARCHAR(20),              -- catégorie du plan de financement (PAD)
+  compte_id        INT           REFERENCES plan_comptable(id),
+  tiers_id         INT           REFERENCES tiers(id),
+  reference        VARCHAR(40),              -- N° engagement, liquidation, mandat, paiement, révision
+  origine_ref      VARCHAR(40),              -- pièce d'origine (ENG -> LIQ -> MDT -> PAY)
+  montant          NUMERIC(18,2) NOT NULL CHECK (montant > 0),   -- toujours positif ; le sens porte le signe
+  devise_id        INT           NOT NULL REFERENCES devise(id),
+  montant_devise   NUMERIC(18,2),
+  taux             NUMERIC(18,6),
+  date_op          DATE          NOT NULL,
+  statut           VARCHAR(20)   NOT NULL,   -- BROUILLON, A_VISER, VISE, VALIDE, ANNULE
+  source_app       VARCHAR(10)   NOT NULL,   -- SB, SA, EP, DOCS, PORTAIL (qui a produit la ligne)
+  piece_id         INT           REFERENCES piece(id),
+  cree_par         INT           NOT NULL REFERENCES utilisateur(id),
+  cree_le          TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX ix_mvt_ligne  ON bud_mouvement (exercice_id, ligne_code, type_mvt);
+CREATE INDEX ix_mvt_groupe ON bud_mouvement (piece_groupe);
+
+-- Contrôle de la double entrée : chaque groupe doit être équilibré
+CREATE VIEW bud_v_desequilibre AS
+SELECT piece_groupe,
+       SUM(CASE WHEN sens='D' THEN montant ELSE 0 END) AS debit,
+       SUM(CASE WHEN sens='C' THEN montant ELSE 0 END) AS credit
+FROM bud_mouvement WHERE statut <> 'ANNULE'
+GROUP BY piece_groupe
+HAVING SUM(CASE WHEN sens='D' THEN montant ELSE -montant END) <> 0;
+
+-- Situation d'une ligne (jamais stockée)
+CREATE VIEW bud_v_situation AS
+SELECT exercice_id, ligne_code,
+  SUM(CASE WHEN type_mvt IN ('BUDGET_INITIAL','REVISION_TRANSFERT','REVISION_AUGMENTATION','REVISION_DIMINUTION','REPORT') AND sens='D' THEN montant
+           WHEN type_mvt IN ('REVISION_TRANSFERT','REVISION_DIMINUTION') AND sens='C' THEN -montant ELSE 0 END) AS budget_vigueur,
+  SUM(CASE WHEN type_mvt='RESERVATION' AND sens='D' THEN montant ELSE 0 END) AS reserve,
+  SUM(CASE WHEN type_mvt='ENGAGEMENT'  AND sens='D' THEN montant ELSE 0 END) AS engage,
+  SUM(CASE WHEN type_mvt='LIQUIDATION' AND sens='D' THEN montant ELSE 0 END) AS liquide,
+  SUM(CASE WHEN type_mvt='MANDAT'      AND sens='D' THEN montant ELSE 0 END) AS mandate,
+  SUM(CASE WHEN type_mvt='PAIEMENT'    AND sens='D' THEN montant ELSE 0 END) AS paye
+FROM bud_mouvement WHERE statut IN ('VISE','VALIDE') GROUP BY exercice_id, ligne_code;
+```
+
+**Règles à respecter dans le code**
+1. Un mouvement n'est jamais modifié ni supprimé après validation : on l'annule (`statut = 'ANNULE'`) et on passe un mouvement inverse. L'historique reste complet (piste d'audit).
+2. Un engagement, une liquidation, un mandat ou un paiement est refusé si le montant dépasse le disponible de la ligne, ou le reste à traiter de la pièce d'origine (`origine_ref`).
+3. Les deux côtés d'une opération sont écrits dans **la même transaction SQL** ; la vue `bud_v_desequilibre` doit toujours être vide (contrôle de nuit et alerte).
+4. Le budget approuvé est la somme des mouvements `BUDGET_INITIAL` du dernier exercice approuvé ; chaque révision approuvée crée une nouvelle `version_id` (V2.2, V2.3…) sans toucher aux anciens mouvements, ce qui permet de comparer les versions.
+5. L'exercice et le site portent chaque mouvement : le tableau de bord, la situation budgétaire et la consolidation se font par simple regroupement.
+
+### 15.3 Tables propres à SoftBudget (non comptables)
+
+Ces tables décrivent le processus, pas les montants : les montants approuvés et exécutés restent uniquement dans `bud_mouvement`.
+
+| Table | Contenu |
+|---|---|
+| `bud_campagne` | Campagne (libellé, type, exercice préparé, ouverture, clôture, structure budgétaire, pièce justificative demandée, statut) |
+| `bud_perimetre` | Périmètre de la campagne (activité ou direction), contributeur, enveloppes min et max, statut de collecte |
+| `bud_contribution` | Contribution d'un partenaire ou d'un agent sur un périmètre (statut brouillon, soumis, retourné, validé ; commentaire de retour) |
+| `bud_contribution_ligne` | Lignes proposées (libellé, catégorie, unité, quantité, coût unitaire, clé de répartition, sites, justification, pièces) |
+| `bud_arbitrage` | Montant demandé, montant retenu, auteur et date par ligne et par campagne |
+| `bud_version` | Versions du budget (V1, V2, V2.1…) : date, motif, révision d'origine |
+| `bud_revision` | Demande de révision (transfert, augmentation, diminution, clé de répartition), motif, statut |
+| `bud_circuit`, `bud_circuit_etape`, `bud_visa` | Circuits de visa, étapes (utilisateur ou groupe), visas donnés ou refusés |
+| `bud_compte_portail` | Comptes du portail (partenaire, rôle contributeur ou responsable, « valide pour ») |
+| `bud_numerotation` | Préfixe, séparateur, largeur, prochain numéro par type de pièce |
+| `bud_phasage` | Clé de répartition dans le temps (T1 à T4, mois) par ligne et par exercice |
+| `bud_report` | Points reportés à l'exercice suivant lors de la clôture des dépenses, avec motif |
+
+### 15.4 Échanges avec les autres applications
+
+| Application | Sens | Ce qui passe par la base |
+|---|---|---|
+| Soft Accounting | Écriture et lecture communes | Réalisations (factures) et paiements écrits en `LIQUIDATION` / `PAIEMENT` avec `source_app = 'SA'` ; mandats pris en charge ; plan comptable, tiers, conventions partagés |
+| Soft e-procurement | Entrée | Contrats signés proposés en engagements (`source_app = 'EP'`), dossiers en cours en `RESERVATION` |
+| SoftDocs | Lecture | Pièces justificatives liées par `piece_id` |
+| Portail de services | Entrée | Contributions des partenaires (tables `bud_contribution*`) ; aucune écriture directe dans `bud_mouvement` |
+
+### 15.5 Points de vigilance
+
+- **Un seul référentiel** : ne jamais dupliquer tiers, comptes, devises ou conventions dans SoftBudget ; toute modification se fait côté Soft Accounting.
+- **Montants** : `NUMERIC(18,2)` en devise de base (MGA), la devise d'origine et le taux sont conservés pour recalculer les écarts de change.
+- **Sécurité** : les droits d'accès par site de la base commune s'appliquent aux mouvements SoftBudget ; la séparation ordonnateur / comptable est contrôlée par groupe de rôles.
+- **Performances** : indexer par exercice, ligne et type de mouvement ; si le volume l'exige, matérialiser `bud_v_situation` (rafraîchie à chaque validation) sans jamais la considérer comme source de vérité.
