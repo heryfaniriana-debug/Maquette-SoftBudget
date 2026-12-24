@@ -657,3 +657,7 @@ La connexion, le portail de services, les espaces (fournisseurs, soumissionnaire
 ### Onglet « Validation » du portail pour les responsables
 
 Le portail de collecte comporte un onglet **Validation** (avec compteur) et une carte « Validation » au choix de l'espace. Le responsable budgétaire y voit les propositions soumises par les partenaires techniques sur les activités qu'il suit : lignes détaillées, montant, justification. Il saisit un commentaire (obligatoire pour retourner), puis **valide** (l'activité est reprise dans l'arbitrage) ou **retourne pour modification** (le partenaire corrige dans son portail). Les décisions déjà prises sont listées dessous. Dans la maquette, le sélecteur « Vous agissez en tant que » simule l'identification du responsable.
+
+### Détail d'une campagne
+
+Le détail d'une campagne s'ouvre sur **Paramètres de la campagne** : exactement les données saisies à la création (libellé, code, type, structure budgétaire, exercice, dates de collecte, sites, pièce justificative, reports, instructions). **Périmètres et contributeurs** reprend les périmètres choisis avec leurs enveloppes. **Avancement par contributeur** montre, pour chacun, le nombre de périmètres non commencés, en cours, soumis et validés, avec une barre d'avancement et la possibilité de relancer, puis le détail par périmètre. Cet écran est en lecture seule : les contributions s'examinent dans Propositions et les propositions des partenaires se valident dans le portail.
