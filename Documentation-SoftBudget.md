@@ -671,3 +671,7 @@ Propositions s'ouvre sur une **carte de campagne** (libellé, code, statut, date
 Dans Arbitrage et ANO du bailleur, le montant retenu s'affiche comme une valeur : on clique dessus (icône crayon) pour la modifier, Entrée valide, Échap annule. Une ligne dont le montant diffère de la proposition retenue par défaut est surlignée en jaune avec la mention « Modifié ». Alimenter de Propositions ne propose plus la synchronisation avec le portail, qui est automatique. Les petits boutons Excel et PDF en pied de tableau sont supprimés.
 
 Dans Propositions et Arbitrage, la campagne en cours est présentée dans un **bloc distinct** (libellé, code, statut, dates, avancement, montant) avec, à droite, le bouton **Changer de campagne**.
+
+### Circuits de visa : valideur par groupe ou par utilisateur
+
+Dans le détail d'un circuit, chaque étape peut avoir pour **valideur** un **groupe** créé dans la Gestion des accès (Administrateur, Gestionnaire budgétaire, Responsable, Consultation), un **utilisateur** précis, ou le responsable de l'activité ou de la composante concernée. Avec un groupe, tout membre du groupe peut donner le visa. L'interrupteur d'activation des circuits est ramené à une taille normale (le même que dans les permissions).
