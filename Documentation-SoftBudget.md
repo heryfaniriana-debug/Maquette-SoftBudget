@@ -648,3 +648,8 @@ La fenêtre **Filtrer** de ces écrans propose aussi la **Structure budgétaire*
 ### Connexion et portail de services (charte PIC)
 
 La connexion, le portail de services, les espaces (fournisseurs, soumissionnaires, candidats, partenaires techniques, salariés) et le portail de collecte partagent la même charte : en-tête blanc avec logo et nom de l'organisation, bandeau bleu nuit avec titre, cartes à bordure colorée, boutons bleu nuit, pied « Propulsé par SoftAppli | Une solution Softwell ». La connexion présente le formulaire à gauche et le message de bienvenue sur panneau bleu nuit à droite.
+
+### Circuit Propositions → Arbitrage → Budget approuvé
+
+- **Propositions** : plus d'onglets de filtre ; l'écran liste toutes les activités avec leurs contributeurs (direction ou partenaire). Le sélecteur de campagne ne propose que les campagnes en collecte (planifiées ou ouvertes) ; une campagne clôturée en disparaît.
+- **Arbitrage et ANO du bailleur** : le sélecteur ne propose que les campagnes à arbitrer ; la colonne « Direction » et le lien « Gérer les taux » sont retirés. Le bouton **Valider l'ANO** approuve le PTBA, passe la campagne à « Approuvée », crée la version V1 de l'exercice dans **Budget approuvé** et y renvoie l'utilisateur. La campagne quitte alors l'arbitrage.
