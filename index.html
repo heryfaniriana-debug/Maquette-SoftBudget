@@ -28006,6 +28006,19 @@ body[data-campwait="1"] #content{visibility:hidden!important}body[data-campwait=
 .card>.muted[style*="font-size:12px"],.card>.muted[style*="font-size:12.5px"],.ux-c,.ux-info,.kpi .s,.card h2 small,.src,.chain .src,.step .src,.svf-note{display:none!important}
 .ux-tabs{overflow-x:auto;overflow-y:hidden;scrollbar-width:none}.ux-tabs::-webkit-scrollbar{display:none}
 .kpi{padding:12px 16px}
+/* Fenêtres : fond flouté, en-tête et sections plus lisibles */
+#ov{background:rgba(11,19,50,.5)!important;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.modal{border-radius:20px!important;box-shadow:0 30px 80px rgba(11,19,50,.35)!important;overflow:hidden;animation:mdIn .16s ease}
+@keyframes mdIn{from{opacity:0}to{opacity:1}}
+.md-h{padding:18px 24px!important;background:#fff}.md-h h3{font:600 18px 'Outfit','Inter',sans-serif!important}
+.md-b{padding:20px 24px!important;background:#F8FAFD}.md-f{padding:14px 24px!important;background:#fff;align-items:center}
+.md-h .x{margin-left:auto;width:34px;height:34px;border-radius:10px;border:1px solid #E1E4EC;background:#fff;display:grid;place-items:center;cursor:pointer}.md-h .x:hover{background:#F4F7FE}
+.gate-h .gate-ic{width:42px;height:42px;border-radius:12px;background:#E3EBFE;color:#2E427B;display:grid;place-items:center;flex:none}.gate-h .gate-ic svg{width:20px;height:20px}
+#modal .gate-blk{background:#fff!important;border:1px solid #E9EBF0!important;border-radius:14px!important;padding:16px 18px!important;margin-bottom:14px!important;box-shadow:0 1px 2px rgba(11,19,50,.04)}
+#modal .gate-blk h4{display:flex!important;align-items:center;gap:8px;margin:0 0 12px;font-size:12.5px!important}#modal .gate-blk h4 svg{width:16px;height:16px}
+#modal .gate-g2{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
+#modal.lg:has(.svf){width:min(1120px,96vw)!important}#modal .svf{gap:14px!important}#modal .svf-g{background:#F8FAFD;border-radius:12px;padding:12px 14px 14px}
+.modal .svf-foot{border-top:1px dashed #D6D9E0}
 .svf-card.enh-off{display:none}
 body[data-gate="wait"] .gate-ph{display:none!important}
 .gate-ph{display:flex;flex-direction:column;align-items:center;gap:14px;padding:70px 0;color:var(--muted)}
@@ -28639,7 +28652,7 @@ function barHTML(t){
   return `<div style="display:flex;align-items:center"><div class="bar" style="flex:1"><i style="width:${Math.min(100,e)}%;background:${col}"></i><i class="r" style="left:${Math.min(100,e)}%;width:${Math.min(100-Math.min(100,e),r)}%"></i></div><span class="pct">${tot} %</span></div>`;
 }
 const stB = s => {
-  const m = {'Visé CF':'ok','Validé':'ok','Payé':'ok','Pris en charge':'info','Service fait constaté':'ok','Facture comptabilisée':'ok','Crédit réservé':'neu','En attente visa CF':'warn','Prêt à transmettre':'warn','Reçue — à comptabiliser':'warn','Contrat signé — non engagé':'neu','Transmis à Soft Accounting':'info','Approuvé':'ok','À approuver':'warn','Payé sans mandat':'ko','Soumis':'ok','En cours de saisie':'warn','Non commencé':'neu'};
+  const m = {'Retourné':'ko','Visé CF':'ok','Validé':'ok','Payé':'ok','Pris en charge':'info','Service fait constaté':'ok','Facture comptabilisée':'ok','Crédit réservé':'neu','En attente visa CF':'warn','Prêt à transmettre':'warn','Reçue — à comptabiliser':'warn','Contrat signé — non engagé':'neu','Transmis à Soft Accounting':'info','Approuvé':'ok','À approuver':'warn','Payé sans mandat':'ko','Soumis':'ok','En cours de saisie':'warn','Non commencé':'neu'};
   return `<span class="b b-${m[s]||'neu'}">${s}</span>`;
 };
 const TYPES = {RES:'Réservation',ENG:'Engagement',LIQ:'Liquidation',MAN:'Mandat',PAY:'Paiement'};
@@ -28797,9 +28810,10 @@ V.avalider = () => {
 
 
 /* --- Préparer --- */
-const DIRS = () => isPub()
+const DIRS_B = () => isPub()
   ? [['RC1','Responsable de la composante 1 — Infrastructures','Lalao RASOA','Soumis'],['RC2','Responsable de la composante 2 — Capacités locales','Tiana ANDRIANINA','En cours de saisie'],['RAF','Responsable administratif et financier','Fanja RAKOTOBE','Soumis'],['RSE','Responsable du suivi-évaluation','Hasina RAZAFY','Soumis'],['RPM','Responsable de la passation des marchés','Nirina RABE','Non commencé']]
   : [['Direction générale','','Andry RAKOTO','Soumis'],['Direction commerciale et marketing','','Voahangy RASOAMANANA','Soumis'],['Direction de la production','','Haja RAKOTONIRINA','En cours de saisie'],['Logistique et supply chain','','Zo RANDRIAMAMPIONONA','Soumis'],['Systèmes d’information','','Toky RANAIVO','Soumis'],['Ressources humaines','','Mialy RAHARISON','Non commencé']];
+const DIRS = () => DIRS_B().map(d=>(DB.dirSt&&DB.dirSt[d[0]])?[d[0],d[1],d[2],DB.dirSt[d[0]]]:d);
 const CAMP_ST = ['Planifiée','Collecte ouverte','Collecte clôturée','En arbitrage','Approuvée'];
 const curCamp = () => DB.camps.find(c=>c.id===S.campSel) || DB.camps.find(c=>c.st!=='Approuvée'&&c.st!=='Planifiée') || DB.camps[0];
 function campSteps(c){
@@ -28933,8 +28947,8 @@ function openDirContrib(code){ const vp=v=>(v>=0?'+':'')+v+' %', pc=(n,d)=>d?Mat
   const bloc=(ti,body)=>`<div class="card" style="margin:0"><h2 style="font-size:14px">${ti}</h2><table style="font-size:12.5px"><thead><tr><th></th><th class="n">Montant</th><th class="n">Part</th></tr></thead><tbody>${body}</tbody></table></div>`;
   showModal(`<div class="md-h"><div><h3>Contribution de ${d[2]}</h3><div class="muted" style="font-size:12.5px">${d[0]} · ${d[1]||d[0]} · ${cc.lib}</div></div><button class="x" data-act="close-md">${ico('x')}</button></div><div class="md-b scroll">
   <div class="dir-c" style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:10px"><div class="kpi"><div class="l">Statut</div><div class="v" style="font-size:16px">${stB(d[3])}</div></div><div class="kpi"><div class="l">Voté 2026</div><div class="v">${mio(tv)}</div></div><div class="kpi"><div class="l">Demandé ${cc.ex}</div><div class="v">${nc?'—':mio(td)}</div></div><div class="kpi"><div class="l">Variation</div><div class="v">${nc||!tv?'—':vp(Math.round((td-tv)/tv*1000)/10)}</div></div><div class="kpi"><div class="l">Activités</div><div class="v">${L.length}</div></div></div>
-  <h2 style="font-size:14px;margin:6px 0">Détail par activité et phasage de la demande</h2><div class="tw"><table style="font-size:12.5px"><thead><tr><th>Activité</th>${stTH()}<th class="n">Voté 2026</th><th class="n">Demandé ${cc.ex}</th><th class="n">Var.</th>${MONTHS.map(m=>`<th class="n">${m}</th>`).join('')}</tr></thead><tbody>${xr.map(r=>`<tr><td>${perHtml(r.l.code,r.l.lib)}</td>${stCols().map(k=>`<td style="font-size:12.5px">${dcell(k,r)}</td>`).join('')}<td class="n">${mio(r.v)}</td><td class="n">${nc?'—':mio(r.dm)}</td><td class="n">${nc||!r.v?'—':vp(Math.round((r.dm-r.v)/r.v*1000)/10)}</td>${r.q.map(x=>`<td class="n">${nc?'—':mio(x)}</td>`).join('')}</tr>`).join('')||'<tr><td colspan="20" class="muted">Aucune activité chiffrée dans ce périmètre.</td></tr>'}</tbody><tfoot><tr><td colspan="${1+stCols().length}"><b>Total</b></td><td class="n"><b>${mio(tv)}</b></td><td class="n"><b>${nc?'—':mio(td)}</b></td><td class="n">${nc||!tv?'—':vp(Math.round((td-tv)/tv*1000)/10)}</td>${tq.map(x=>`<td class="n"><b>${nc?'—':mio(x)}</b></td>`).join('')}</tr></tfoot></table></div>
-  </div><div class="md-f"><button class="btn" data-act="close-md">Fermer</button><button class="btn pri" data-go="arbitrage">Aller à l’arbitrage</button></div>`, true); }
+  ${DB.dirCom&&DB.dirCom[code]&&d[3]==='Retourné'?`<div class="callout warn" style="margin:0 0 10px">${ico('alert')}<div><b>Retourné pour correction</b> — ${DB.dirCom[code]}</div></div>`:''}<h2 style="font-size:14px;margin:6px 0">Détail par activité et phasage de la demande</h2><div class="tw"><table style="font-size:12.5px"><thead><tr><th>Activité</th>${stTH()}<th class="n">Voté 2026</th><th class="n">Demandé ${cc.ex}</th><th class="n">Var.</th>${MONTHS.map(m=>`<th class="n">${m}</th>`).join('')}</tr></thead><tbody>${xr.map(r=>`<tr><td>${perHtml(r.l.code,r.l.lib)}</td>${stCols().map(k=>`<td style="font-size:12.5px">${dcell(k,r)}</td>`).join('')}<td class="n">${mio(r.v)}</td><td class="n">${nc?'—':mio(r.dm)}</td><td class="n">${nc||!r.v?'—':vp(Math.round((r.dm-r.v)/r.v*1000)/10)}</td>${r.q.map(x=>`<td class="n">${nc?'—':mio(x)}</td>`).join('')}</tr>`).join('')||'<tr><td colspan="20" class="muted">Aucune activité chiffrée dans ce périmètre.</td></tr>'}</tbody><tfoot><tr><td colspan="${1+stCols().length}"><b>Total</b></td><td class="n"><b>${mio(tv)}</b></td><td class="n"><b>${nc?'—':mio(td)}</b></td><td class="n">${nc||!tv?'—':vp(Math.round((td-tv)/tv*1000)/10)}</td>${tq.map(x=>`<td class="n"><b>${nc?'—':mio(x)}</b></td>`).join('')}</tr></tfoot></table></div>
+  </div><div class="md-f"><button class="btn" data-act="close-md">Fermer</button><button class="btn" data-act="dir-edit" data-d="${code}" ${nc?'disabled':''}>${ico('edit')}Modifier</button><button class="btn pri" data-act="dir-ret" data-d="${code}" ${nc?'disabled':''}>Retourner pour correction</button></div>`, true); }
 function openPropCamp(tg){ tg=tg||'propositions'; const cur=tg==='arbitrage'?S.arbCamp:S.propCamp; showModal(`<div class="md-h"><h3>Choisir la campagne</h3><button class="x" data-act="close-md">${ico('x')}</button></div><div class="md-b scroll"><div class="tw"><table><thead><tr><th>Campagne</th><th>Libellé</th><th>Type</th><th>Collecte</th><th>Statut</th><th>Contributions</th></tr></thead><tbody>${DB.camps.map(c=>{ const P=campPerims(c), n=P.filter(p=>doneSt(p.st)).length; return `<tr class="click ${c.id===cur?'selr':''}" data-act="prop-pick" data-id="${c.id}"><td class="code">${c.id}</td><td><b>${c.lib}</b></td><td>${c.type}</td><td>${c.ouv} → ${c.clo}</td><td>${CSTB(c.st)}</td><td>${n} / ${P.length} soumises</td></tr>`; }).join('')}</tbody></table></div></div><div class="md-f"><button class="btn" data-act="close-md">Annuler</button><button class="btn pri" id="pc-show" data-act="prop-camp" data-t="${tg}" data-id="${cur||''}">Afficher</button></div>`, true); document.body.dataset.campwait='1'; }
 V.propositions = () => {
   const pub=true, tab = S.propTab||'all';
@@ -29041,7 +29055,7 @@ function renderPortal(){
 }
 function openPortal(){ if(!camp()){ toast('La collecte auprès des partenaires techniques fait partie du mode Avancé (Paramètres › Profil et mode de gestion).'); return; } PS.v='home'; PS.tab='todo'; renderPortal(); $('#portal').classList.add('show'); }
 const ptOn = code => ptAll().reduce((a,x)=>a+x.lines.filter(l=>actLine(l.act)===code&&x.ast[l.act]==='Validé').reduce((b,l)=>b+l.q*l.pu,0),0);
-const demOf = l => Math.round(l.vote*[1.1,1.04,1.2,1.05,1.15,1.12,0.9,1.08,1.18,1][DB.lines.indexOf(l)%10]/1e6)*1e6+ptOn(l.code);
+const demOf = l => (DB.demAdj&&DB.demAdj[l.code]!=null)?DB.demAdj[l.code]:Math.round(l.vote*[1.1,1.04,1.2,1.05,1.15,1.12,0.9,1.08,1.18,1][DB.lines.indexOf(l)%10]/1e6)*1e6+ptOn(l.code);
 const arbOf = l => S['arb_'+siteKey(l.code)] ?? Math.round(demOf(l)*.96/1e6)*1e6;
 V.arbitrage = () => {
   if(!S.arbCamp||!DB.camps.some(c=>c.id===S.arbCamp)){ S.arbCamp=curCamp().id; S.campSel=S.arbCamp; setTimeout(()=>{ if(S.screen==='arbitrage') openPropCamp('arbitrage'); },60); }
@@ -29817,7 +29831,7 @@ document.addEventListener('click', e=>{
   const el=e.target.closest('[data-a2]'); if(!el) return; const a=el.dataset.a2;
   switch(a){
     case 'ppm-go': go('engagements'); S.hl=el.dataset.r; render(); setTimeout(()=>{ const t=document.querySelector('tr.hl'); if(t) t.scrollIntoView({block:'center',behavior:'smooth'}); },60); break;
-    case 'svq': SV.m1=+el.dataset.a; SV.m2=+el.dataset.b; render(); break;
+    case 'svq': SV.m1=+el.dataset.a; SV.m2=+el.dataset.b; SV.d1='2026-'+String(SV.m1+1).padStart(2,'0')+'-01'; SV.d2='2026-'+String(SV.m2+1).padStart(2,'0')+'-'+String(new Date(2026,SV.m2+1,0).getDate()).padStart(2,'0'); render(); break;
     case 'navsub': S.subOpen=S.subOpen||{}; S.subOpen[el.dataset.p]=el.dataset.o!=='1'; renderNav(); break;
     case 'dr-pdf': { const c=S.drCur; if(c){ uxPrint(c.title,{cols:c.cols,num:c.cols.map(k=>k[1]==='n'),raw:c.rows.map(r=>r.map((v,i)=>c.cols[i][1]==='n'?mga(+v||0):v)).concat([c.cols.map((k,i)=>i===0?'Total':k[1]==='n'?mga(c.tot[i]):'')])}); toast('« '+c.title+' » prêt : choisissez « Enregistrer au format PDF ».'); } break; }
     case 'perm-g': S.permG=el.dataset.g; render(); break;
@@ -30369,7 +30383,10 @@ function pmUpdate(){ const md=$('#modal').dataset.mode||'pct', A=+$('#modal').da
 
 
 /* ============ Tableau de suivi budgétaire ============ */
-const SV = {m1:0,m2:11,site:'',c1:'fin',c2:'',eng:true,cur:'MGA'};
+const SV = {m1:0,m2:11,d1:'2026-01-01',d2:'2026-12-31',site:'',c1:'fin',c2:'',eng:true,cur:'MGA'};
+const frD = s => s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4);
+function phFrac(i,m1,m2,ann){ if(ann||m1!==SV.m1||m2!==SV.m2) return 1; const dim=new Date(2026,i+1,0).getDate(); let s=1,e=dim; if(i===m1) s=+SV.d1.slice(8,10); if(i===m2) e=+SV.d2.slice(8,10); return Math.max(0,(e-s+1)/dim); }
+function phSumP(code,m1,m2,ann){ const ph=DB.phase[code]; let s=0; for(let i=m1;i<=m2;i++) s+=ph[i]*phFrac(i,m1,m2,ann); return s; }
 const PV = {c1:'fin'};
 const CUR = new Proxy({}, {get:(t,k)=>fxCurMap()[k], ownKeys:()=>Reflect.ownKeys(fxCurMap()), getOwnPropertyDescriptor:(t,k)=>{ const v=fxCurMap()[k]; return v?{value:v,enumerable:true,configurable:true}:undefined; }});
 const mOf = dt => +dt.slice(3,5)-1;
@@ -30422,9 +30439,10 @@ function execAgg(keyFn, o={}){
   const ok=op=>(!site||ctxOf(op).site===site)&&(!o.flt||o.flt(ctxOf(op)));
   const C=o.cur&&o.cur!=='MGA'?o.cur:null, cv=it=>C?fxConv(it.o,it.amt,C,it.k==='mar'):it.amt; if(C) fxSeed();
   const add=(it)=>{ const k=keyFn(ctxOf(it.o)); const g=G[k]||(G[k]={ord:0,pay:0,man:0,mar:0,list:[]}); g[it.k]+=cv(it); g.list.push(it); };
-  B.items.forEach(it=>{ if(it.m<m1||it.m>m2||!ok(it.o)) return; add(it); });
+  const dr=(o.m1!=null&&!o.ann&&o.m1===SV.m1&&o.m2===SV.m2)?[SV.d1.replace(/-/g,''),SV.d2.replace(/-/g,'')]:null, inD=it=>{ if(!dr) return true; const s=it.o.date, n=s.slice(6,10)+s.slice(3,5)+s.slice(0,2); return n>=dr[0]&&n<=dr[1]; };
+  B.items.forEach(it=>{ if(it.m<m1||it.m>m2||!ok(it.o)||!inD(it)) return; add(it); });
   const M=marItems(B,m2,withMan,ok,o.base); M.items.forEach(add);
-  const ctl=Object.assign(M.ctl,{excl:B.excl}); ['ord','pay','man'].forEach(k=>ctl[k+'T']=B.items.filter(it=>it.k===k&&it.m>=m1&&it.m<=m2&&ok(it.o)).reduce((a,it)=>a+cv(it),0));
+  const ctl=Object.assign(M.ctl,{excl:B.excl}); ['ord','pay','man'].forEach(k=>ctl[k+'T']=B.items.filter(it=>it.k===k&&it.m>=m1&&it.m<=m2&&ok(it.o)&&inD(it)).reduce((a,it)=>a+cv(it),0));
   if(C){ const z=(e,v)=>fxConv(e,v,C,true); ctl.gross=0; ctl.ord=0; ctl.man=0; ctl.over=0; ctl.det.forEach(d=>{ ctl.gross+=z(d.o,d.o.amt); ctl.ord+=z(d.o,d.u); ctl.man+=z(d.o,d.pd); const r=d.o.amt-d.u-d.pd; if(r<0) ctl.over+=z(d.o,-r); }); ctl.net=M.items.reduce((a,it)=>a+cv(it),0); }
   return {G, ctl};
 }
@@ -30478,7 +30496,7 @@ function suiviData(){
   const a1=axis(SV.c1), a2=SV.c2?axis(SV.c2):null, rate=txb(2026,SV.cur), G={};
   const key=ctx=>a1[2](ctx)+'|'+(a2?a2[2](ctx):'');
   const get=k=>G[k]||(G[k]={k1:k.split('|')[0],k2:k.split('|').slice(1).join('|'),bP:0,bA:0});
-  DB.lines.forEach(l=>{const ouv=l.vote+l.vir; l.cells.forEach(c=>{ if(SV.site&&c.site!==SV.site) return; const g=get(key({line:l.code,fin:c.fin,site:c.site})); const ph=DB.phase[l.code].slice(SV.m1,SV.m2+1).reduce((a,b)=>a+b,0); g.bA+=ouv*c.share; g.bP+=ouv*c.share*ph; });});
+  DB.lines.forEach(l=>{const ouv=l.vote+l.vir; l.cells.forEach(c=>{ if(SV.site&&c.site!==SV.site) return; const g=get(key({line:l.code,fin:c.fin,site:c.site})); const ph=phSumP(l.code,SV.m1,SV.m2); g.bA+=ouv*c.share; g.bP+=ouv*c.share*ph; });});
   const B=execBase(), P=execAgg(key,{m1:SV.m1,m2:SV.m2,site:SV.site,B,cur:SV.cur}), A=execAgg(key,{site:SV.site,B,cur:SV.cur});
   Object.keys(P.G).forEach(get); Object.keys(A.G).forEach(get);
   const rows=Object.entries(G).map(([k,g])=>{ const p=P.G[k]||{ord:0,pay:0,man:0,mar:0}, y=A.G[k]||{ord:0,pay:0,man:0,mar:0};
@@ -30491,7 +30509,7 @@ function execCell(v,b){ if(!b) return '<td class="n">—</td>'; const p=Math.rou
 const payCell=(v,b)=>`<td class="n muted">${b?(Math.round(v/b*1000)/10).toLocaleString('fr-FR')+' %':'—'}</td>`;
 function svF(key){ const [k1,k2]=key.split('|'), ax=[]; if(k1!=='*') ax.push([SV.c1,k1]); if(SV.c2&&k2&&k2!=='*') ax.push([SV.c2,k2]); return SV.site?{ax,site:SV.site}:{ax}; }
 function svRow(cls,label,z,key,flag){
-  const f=svF(key), lb=plain(label), P={f,m1:SV.m1,m2:SV.m2,base:EX.base,wm:EX.man}, Y={f,m1:0,m2:11,base:EX.base,wm:EX.man}, L=exLbl(), cs=consKs();
+  const f=svF(key), lb=plain(label), P={f,m1:SV.m1,m2:SV.m2,base:EX.base,wm:EX.man}, Y={f,m1:0,m2:11,ann:1,base:EX.base,wm:EX.man}, L=exLbl(), cs=consKs();
   const D=(v,sp)=>dl(fmt(v),sp);
   return `<tr class="${cls} click" data-sg="${key}"><td>${label}${flag&&!z.bA&&z.totA?' <span class="b b-ko">Sans budget</span>':''}</td>
   <td class="n sep">${D(z[EX.base],{...P,k:'x',ks:[EX.base],t:L.baseL()+' — '+lb})}</td>${EX.both?`<td class="n">${D(z.pay,{...P,k:'x',ks:['pay'],base:'pay',t:'Réalisé payé — '+lb})}</td><td class="n">${fmt(z.ord-z.pay)}</td>`:''}${EX.man?`<td class="n">${D(z.man,{...P,k:'x',ks:['man'],t:'Mandats non engagés — '+lb})}</td>`:''}${EX.mar?`<td class="n">${D(z.mar,{...P,k:'x',ks:['mar'],t:L.mar+' — '+lb})}</td>`:''}<td class="n"><b>${D(z.tot,{...P,k:'x',ks:cs,t:'Total consommé — '+lb})}</b></td><td class="n">${D(z.bP,{...P,k:'bud',p:1,t:'Budget de la période — '+lb})}</td><td class="n" style="color:${z.bP-z.tot<0?'var(--ko)':'inherit'}">${D(z.bP-z.tot,{...P,k:'disp',p:1,ks:cs,t:'Disponible sur la période — '+lb})}</td>${execCell(z.tot,z.bP)}
@@ -30512,14 +30530,14 @@ V.suivi0 = () => {
     if(d.a2) R.sort((a,b)=>String(a.k2).localeCompare(String(b.k2))).forEach(r=>{ body += svRow('l2', d.a2[3](r.k2), r, k1+'|'+r.k2, true); });
   });
   body += svRow('tot','Total',sumRows(d.rows),'*|*',false);
-  const title = `Analyse du budget par ${d.a1[1].toLowerCase()}${d.a2?' et par '+d.a2[1].toLowerCase():''} — du ${mo(SV.m1)} au ${mo(SV.m2,1)} — ${isConso()?(SV.site?siteLbl(SV.site):siteLbl(S.site)):siteLbl(S.site)}`;
+  const title = `Analyse du budget par ${d.a1[1].toLowerCase()}${d.a2?' et par '+d.a2[1].toLowerCase():''} — du ${frD(SV.d1)} au ${frD(SV.d2)} — ${isConso()?(SV.site?siteLbl(SV.site):siteLbl(S.site)):siteLbl(S.site)}`;
   return page('suivi','Tableau de suivi budgétaire','Le tableau de bord du comptable : choisissez un ou deux critères, une période et un site. Comme dans Soft Accounting, choisissez le type de dépense réalisée (ordonnancée ou payée) et cochez les éléments en cours à ajouter au consommé.',
     `<button class="btn" data-toast="Impression du tableau (simulé)">Imprimer</button><button class="btn" data-toast="Export Excel du tableau (simulé)">${ico('dl')}Excel</button>`)+
   (unlinkedAmt()?`<div class="callout warn">${ico('alert')}<div><b>${mga(unlinkedAmt())} MGA</b> de réalisations reçues de Soft Accounting ne sont pas rattachées à une ligne (codes incohérents) et n’apparaissent pas dans ce tableau.</div></div>`:'')+
   `<div class="card svf-card"><div class="svf">
     <div class="svf-g"><div class="svf-h">${ico('cal')}Période</div>
-      <div class="svf-2"><div class="fld"><label>Du</label><select data-sv="m1">${opt(months,SV.m1)}</select></div>
-      <div class="fld"><label>Au</label><select data-sv="m2">${opt(months,SV.m2)}</select></div></div>
+      <div class="svf-2"><div class="fld"><label>Du</label><input type="date" data-sv="d1" value="${SV.d1}" min="2026-01-01" max="2026-12-31"></div>
+      <div class="fld"><label>Au</label><input type="date" data-sv="d2" value="${SV.d2}" min="2026-01-01" max="2026-12-31"></div></div>
       <div class="svf-seg">${[['T1',0,2],['T2',3,5],['T3',6,8],['T4',9,11],['Année',0,11]].map(q=>`<button class="${SV.m1===q[1]&&SV.m2===q[2]?'on':''}" data-a2="svq" data-a="${q[1]}" data-b="${q[2]}">${q[0]}</button>`).join('')}</div></div>
     <div class="svf-g"><div class="svf-h">${ico('pin')}Périmètre</div>
       <div class="fld"><label>Site de saisie</label>${isConso()?`<select data-sv="site"><option value="">Tous (${siteLbl(S.site)})</option>${opt(visibleSites().map(c=>[c,siteLbl(c)]),SV.site)}</select>`:`<div class="svf-ro">${siteLbl(S.site)}</div>`}</div>
@@ -30573,19 +30591,19 @@ function drMatch(c,f){ f=f||{}; const l=lineOf(c.line)||{};
 const KLBL = k => ({ord:exLbl().baseL('ord'),pay:'Réalisé payé',man:'Mandat non engagé',mar:'Marché en cours non engagé'})[k];
 const OPC = [['Nature'],['N°'],['Date'],['Ligne'],['Libellé de la ligne'],['Tiers'],['Objet'],['Origine'],['Site'],['Financier'],['Devise'],['Montant en devise','n','nt'],['Cours','n','nt'],['Montant (MGA)','n']];
 function opR(o,amt,nat){ const c=ctxOf(o); return [nat||(o.t==='LIQ'&&!isPub()?'Réalisation':TYPES[o.t]), o.ref, o.date, o.line, lineLib(o.line), o.tiers, o.obj, APPS[o.src]||o.src, siteLbl(c.site), FIN_LIB[c.fin]||c.fin, (o.dev||fxSet(o,{}).dev), o.dev==='MGA'?amt:r2(amt*o.mtDev/(o.amt||1)), o.crs, amt]; }
-function budRows(f,p,m1,m2){ const R=[]; DB.lines.forEach(l=>l.cells.forEach(c=>{ const cx={line:l.code,fin:c.fin,site:c.site}; if(!drMatch(cx,f)) return; const a=(l.vote+l.vir)*c.share, ph=DB.phase[l.code].slice(m1,m2+1).reduce((x,y)=>x+y,0); R.push({l,c,a,pa:a*ph}); })); return R; }
+function budRows(f,p,m1,m2,ann){ const R=[]; DB.lines.forEach(l=>l.cells.forEach(c=>{ const cx={line:l.code,fin:c.fin,site:c.site}; if(!drMatch(cx,f)) return; const a=(l.vote+l.vir)*c.share, ph=phSumP(l.code,m1,m2,ann); R.push({l,c,a,pa:a*ph}); })); return R; }
 function drData(sp){
   const f=sp.f||{}, m1=sp.m1??0, m2=sp.m2??11, base=sp.base||EX.base, wm=sp.wm??EX.man;
-  const X=()=>execAgg(()=>'x',{m1,m2,base,withMan:wm,flt:c=>drMatch(c,f)});
+  const X=()=>execAgg(()=>'x',{m1,m2,base,withMan:wm,ann:sp.ann,flt:c=>drMatch(c,f)});
   switch(sp.k){
   case 'x': { const A=X(), g=A.G.x||{list:[]}, epE=sp.hm?new Set(DB.ops.filter(o=>o.t==='ENG'&&o.src==='EP').map(o=>o.ref)):null; const it=g.list.filter(i=>sp.ks.includes(i.k)&&(!epE||!(i.eng&&epE.has(i.eng))));
     return {cols:OPC, rows:it.map(i=>{ const r=opR(i.o,i.amt,KLBL(i.k)); if(i.k==='mar') r[6]=`${i.o.obj} — montant du marché ${mga(i.o.amt)} ; reste retenu`; return r; })}; }
   case 'ops': { const L=DB.ops.filter(o=>sp.ts.includes(o.t)&&drMatch(ctxOf(o),f)&&mOf(o.date)>=m1&&mOf(o.date)<=m2
       &&(!sp.mand||DB.ops.some(q=>q.t==='MAN'&&q.ref===o.orig))&&(!sp.unpaid||!DB.ops.some(q=>q.t==='PAY'&&q.orig===o.ref))&&(!sp.paid||DB.ops.some(q=>q.t==='PAY'&&q.orig===o.ref)));
     return {cols:OPC, rows:L.map(o=>opR(o,o.amt))}; }
-  case 'bud': { const R=budRows(f,sp.p,m1,m2);
+  case 'bud': { const R=budRows(f,sp.p,m1,m2,sp.ann);
     return {cols:[['Ligne'],['Libellé'],['Financier'],['Site'],['Budget annuel (MGA)','n']].concat(sp.p?[['Budget de la période (MGA)','n']]:[]), rows:R.map(x=>[x.l.code,x.l.lib,FIN_LIB[x.c.fin]||x.c.fin,siteLbl(x.c.site),x.a].concat(sp.p?[x.pa]:[]))}; }
-  case 'disp': { const R=budRows(f,sp.p,m1,m2), B={}, C={}; R.forEach(x=>B[x.l.code]=(B[x.l.code]||0)+(sp.p?x.pa:x.a));
+  case 'disp': { const R=budRows(f,sp.p,m1,m2,sp.ann), B={}, C={}; R.forEach(x=>B[x.l.code]=(B[x.l.code]||0)+(sp.p?x.pa:x.a));
     const A=X(); (A.G.x?A.G.x.list:[]).filter(i=>sp.ks.includes(i.k)).forEach(i=>C[i.o.line]=(C[i.o.line]||0)+(sp.cur&&sp.cur!=='MGA'?fxConv(i.o,i.amt,sp.cur,i.k==='mar'):i.amt));
     const codes=[...new Set(Object.keys(B).concat(Object.keys(C)))].sort();
     return {cols:[['Ligne'],['Libellé'],['Budget (MGA)','n'],['Total consommé (MGA)','n'],['Disponible (MGA)','n']], rows:codes.map(k=>[k,lineLib(k),B[k]||0,C[k]||0,(B[k]||0)-(C[k]||0)])}; }
@@ -30608,7 +30626,7 @@ function drData(sp){
   }
   return {cols:[],rows:[]};
 }
-function drSub(sp){ const a=[]; if(sp.m1!=null&&(sp.m1>0||(sp.m2??11)<11)) a.push(`du 01/${String(sp.m1+1).padStart(2,'0')} au ${['31','28','31','30','31','30','31','31','30','31','30','31'][sp.m2]}/${String(sp.m2+1).padStart(2,'0')}/2026`); else a.push('exercice 2026');
+function drSub(sp){ const a=[]; if(sp.m1!=null&&!sp.ann&&sp.m1===SV.m1&&sp.m2===SV.m2&&!(SV.d1==='2026-01-01'&&SV.d2==='2026-12-31')) a.push(`du ${frD(SV.d1)} au ${frD(SV.d2)}`); else if(sp.m1!=null&&(sp.m1>0||(sp.m2??11)<11)) a.push(`du 01/${String(sp.m1+1).padStart(2,'0')} au ${['31','28','31','30','31','30','31','31','30','31','30','31'][sp.m2]}/${String(sp.m2+1).padStart(2,'0')}/2026`); else a.push('exercice 2026');
   a.push('site '+((sp.f&&sp.f.site)?siteLbl(sp.f.site):siteLbl(S.site))); if(sp.k==='x'||sp.k==='disp'||sp.k==='lines') a.push(exLbl().baseL(sp.base).toLowerCase()); a.push('montants en '+(sp.cur||'MGA')); return a.join(' · '); }
 function openDrill(sp){
   if(S.screen==='suivi'&&SV.cur!=='MGA'&&!sp.cur) sp={...sp,cur:SV.cur};
@@ -31314,7 +31332,7 @@ document.addEventListener('click', e=>{
   if(el.dataset.sg){ openGroup(el.dataset.sg); return; }
   if(el.dataset.pt){ openPartner(el.dataset.pt); return; }
   if(el.dataset.svb!==undefined){ const v=el.dataset.svb; EX.both=v==='both'; EX.base=v==='both'?'ord':v; render(); return; }
-  if(el.dataset.svreset!==undefined){ Object.assign(SV,{m1:0,m2:11,site:'',c1:isPub()?'fin':'prog',c2:'',cur:'MGA'}); EX.base='ord'; EX.both=false; EX.mar=false; EX.man=false; render(); return; }
+  if(el.dataset.svreset!==undefined){ Object.assign(SV,{m1:0,m2:11,d1:'2026-01-01',d2:'2026-12-31',site:'',c1:isPub()?'fin':'prog',c2:'',cur:'MGA'}); EX.base='ord'; EX.both=false; EX.mar=false; EX.man=false; render(); return; }
   if(el.dataset.svp){ const [a,b]=el.dataset.svp.split('|'); SV.c1=a; SV.c2=b; render(); return; }
   const a = el.dataset.act, i = +el.dataset.i;
   const find = r => DB.ops.find(o=>o.ref===r);
@@ -31432,6 +31450,11 @@ document.addEventListener('click', e=>{
     case 'camp-close-ok': { const c=DB.camps.find(x=>x.id===S.campOpen), j=$('#cc-j').value.trim(); if(!j){ $('#cc-err').textContent='La justification est obligatoire.'; break; } c.st='Collecte clôturée'; c.hist.push({d:'20/12/2026',t:'Collecte clôturée avec dérogation — '+j}); closeAll(); toast('Collecte clôturée avec dérogation (tracée dans l’historique).'); render(); break; }
     case 'prop-camp': if(el.dataset.t==='arbitrage') S.arbCamp=el.dataset.id; else { S.propCamp=el.dataset.id; S.propTab='all'; } S.campSel=el.dataset.id; closeAll(); render(); break;
     case 'prop-pick': { const b=$('#pc-show'); if(b) b.dataset.id=el.dataset.id; document.querySelectorAll('#modal tbody tr').forEach(tr=>tr.classList.toggle('selr',tr===el)); break; }
+    case 'dir-ret': { const d=DIRS().find(x=>x[0]===el.dataset.d); showModal(`<div class="md-h"><div><h3>Retourner la contribution</h3><div class="muted" style="font-size:12.5px">${d[2]} · ${d[0]}</div></div><button class="x" data-act="close-md">${ico('x')}</button></div><div class="md-b"><div class="fld"><label>Motif du retour *</label><textarea class="fld-c" id="dr-com" placeholder="Indiquez ce qui doit être corrigé ou complété"></textarea></div><div id="dr-err" style="color:var(--ko);font-size:13px"></div></div><div class="md-f"><button class="btn" data-act="dir-back" data-d="${d[0]}">Annuler</button><button class="btn pri" data-act="dir-ret-ok" data-d="${d[0]}">Retourner</button></div>`); break; }
+    case 'dir-back': openDirContrib(el.dataset.d); break;
+    case 'dir-ret-ok': { const c=document.getElementById('dr-com').value.trim(); if(!c){ document.getElementById('dr-err').textContent='Le motif est obligatoire.'; break; } const code=el.dataset.d, d=DIRS().find(x=>x[0]===code); DB.dirSt=DB.dirSt||{}; DB.dirCom=DB.dirCom||{}; DB.dirSt[code]='Retourné'; DB.dirCom[code]=c; notify(d[2], `Votre contribution ${code} a été retournée pour correction : ${c}`); closeAll(); toast(`Contribution de ${d[2]} retournée pour correction.`); renderNav(); render(); break; }
+    case 'dir-edit': { const code=el.dataset.d, d=DIRS().find(x=>x[0]===code), L=DB.lines.filter(l=>l.dir===code); showModal(`<div class="md-h"><div><h3>Modifier la contribution</h3><div class="muted" style="font-size:12.5px">${d[2]} · ${d[0]} — ajustez le montant demandé de chaque ligne</div></div><button class="x" data-act="close-md">${ico('x')}</button></div><div class="md-b scroll"><table><thead><tr><th>Ligne budgétaire</th><th class="n">Voté 2026</th><th class="n" style="width:200px">Demandé ${curCamp().ex} (MGA)</th></tr></thead><tbody>${L.map(l=>`<tr><td><span class="code">${l.code}</span><br>${l.lib}</td><td class="n">${fmt(l.vote)}</td><td class="n"><input class="f" data-de="${l.code}" value="${fmt(demOf(l))}" style="text-align:right"></td></tr>`).join('')}</tbody></table></div><div class="md-f"><button class="btn" data-act="dir-back" data-d="${code}">Annuler</button><button class="btn pri" data-act="dir-edit-ok" data-d="${code}">Enregistrer les modifications</button></div>`, true); break; }
+    case 'dir-edit-ok': { const code=el.dataset.d; DB.demAdj=DB.demAdj||{}; document.querySelectorAll('#modal [data-de]').forEach(i=>{ const v=+(i.value.replace(/[^\d]/g,'')||0); if(v!==demOf(DB.lines.find(l=>l.code===i.dataset.de))) DB.demAdj[i.dataset.de]=v; }); toast('Contribution modifiée.'); renderNav(); render(); openDirContrib(code); break; }
     case 'dir-open': openDirContrib(el.dataset.d); break;
     case 'camp-pick': openPropCamp(el.dataset.t); break;
     case 'prop-back': openPropCamp(); break;
@@ -31511,7 +31534,8 @@ document.addEventListener('click', e=>{
 });
 document.addEventListener('change', e=>{
   const sv=e.target.dataset.sv;
-  if(sv){ let v=e.target.value; if(sv==='m1'||sv==='m2') v=+v; SV[sv]=v;
+  if(sv){ let v=e.target.value; if(sv==='m1'||sv==='m2') v=+v; if((sv==='d1'||sv==='d2')&&!v) return; SV[sv]=v;
+    if(sv==='d1'||sv==='d2'){ if(SV.d1>SV.d2){ if(sv==='d1') SV.d2=SV.d1; else SV.d1=SV.d2; } SV.m1=+SV.d1.slice(5,7)-1; SV.m2=+SV.d2.slice(5,7)-1; }
     if(SV.m1>SV.m2){ if(sv==='m1') SV.m2=SV.m1; else SV.m1=SV.m2; }
     if(SV.c2===SV.c1) SV.c2=''; render(); return; }
   if(e.target.dataset.pv){ PV.c1=e.target.value; render(); return; }
@@ -32147,10 +32171,10 @@ function simplePrune(root){ if(!root) return; const ids=new Set(menu().flatMap(g
   }
   function openGate(){
     var opt=function(a,v){ return a.map(function(x){ return '<option value="'+x[0]+'"'+(x[0]===v?' selected':'')+'>'+x[1]+'</option>'; }).join(''); };
-    var list=gateControls(), h='<div class="md-h"><h3>Choisir les données à afficher</h3><button class="x" data-act="close-md">'+ico('x')+'</button></div><div class="md-b scroll">';
-    stInit(); if(isPub()&&!S.bStruct) S.bStruct=DB.structs[0].id; var okS=selectableSites(DB.me); h+='<div class="gate-blk"><h4>Exercice</h4><div class="gate-g2"><div class="fld"><label>Exercice</label><select id="gt-ex">'+opt(GEX,G.ex)+'</select></div><div class="fld"><label>Site</label><select id="gt-site">'+okS.map(function(x){ return '<option value="'+x.code+'"'+(x.code===S.site?' selected':'')+'>'+x.code+' '+x.lib+(x.type==='conso'?' (consolidé)':'')+'</option>'; }).join('')+'</select></div>'+(isPub()&&S.screen==='versions'&&tabOf('versions')==='per'?'<div class="fld"><label>Budget</label><select id="gt-by">'+opt([['2026','Budget 2026 — en vigueur'],['2027','Budget 2027 — '+(DB.p27&&DB.p27.st==='Approuvé'?'approuvé':'en préparation')]],String(DB.phYear))+'</select></div><div class="fld"><label>Périodicité</label><select id="gt-per">'+opt([['q','Par trimestre'],['m','Par mois']],DB.phView==='m'?'m':'q')+'</select></div>':'')+(isPub()&&/^(versions|virements)$/.test(S.screen)&&DB.structs?'<div class="fld" style="grid-column:1/-1"><label>Structure budgétaire</label><select id="gt-struct">'+opt(DB.structs.map(function(s){return [s.id,s.name]}),S.bStruct||DB.structs[0].id)+'</select></div>':'')+(TABS()[S.screen]?'<div class="fld" style="grid-column:1/-1"><label>Vue</label><select id="gt-view">'+opt(TABS()[S.screen].map(function(t){return [t[0],t[1]]}),tabOf(S.screen))+'</select></div>':'')+'</div></div>';
-    if(list.length){ h+='<div class="gate-blk"><h4>Affichage</h4><div class="gate-g2">'; list.forEach(function(o,i){ h+= o.card ? '<div style="grid-column:1/-1" data-gtc="'+i+'"></div>' : '<div class="fld"><label>'+o.l+'</label><div data-gtc="'+i+'"></div></div>'; }); h+='</div></div>'; }
-    h+='</div><div class="md-f"><button class="btn" data-act="close-md">Annuler</button><button class="btn pri" id="gt-ok">Afficher</button></div>';
+    var list=gateControls(), ttl=(document.querySelector('#content .ph h1')||{}).textContent||'', h='<div class="md-h gate-h"><span class="gate-ic">'+FUN+'</span><div style="flex:1"><h3>Choisir les données à afficher</h3><div class="muted" style="font-size:12.5px;margin-top:2px">Définissez l’exercice, le site et le périmètre'+(ttl?' de « '+ttl+' »':'')+'.</div></div><button class="x" data-act="close-md">'+ico('x')+'</button></div><div class="md-b scroll">';
+    stInit(); if(isPub()&&!S.bStruct) S.bStruct=DB.structs[0].id; var okS=selectableSites(DB.me); h+='<div class="gate-blk"><h4>'+ico('cal')+'Exercice et site</h4><div class="gate-g2"><div class="fld"><label>Exercice</label><select id="gt-ex">'+opt(GEX,G.ex)+'</select></div><div class="fld"><label>Site</label><select id="gt-site">'+okS.map(function(x){ return '<option value="'+x.code+'"'+(x.code===S.site?' selected':'')+'>'+x.code+' '+x.lib+(x.type==='conso'?' (consolidé)':'')+'</option>'; }).join('')+'</select></div>'+(isPub()&&S.screen==='versions'&&tabOf('versions')==='per'?'<div class="fld"><label>Budget</label><select id="gt-by">'+opt([['2026','Budget 2026 — en vigueur'],['2027','Budget 2027 — '+(DB.p27&&DB.p27.st==='Approuvé'?'approuvé':'en préparation')]],String(DB.phYear))+'</select></div><div class="fld"><label>Périodicité</label><select id="gt-per">'+opt([['q','Par trimestre'],['m','Par mois']],DB.phView==='m'?'m':'q')+'</select></div>':'')+(isPub()&&/^(versions|virements)$/.test(S.screen)&&DB.structs?'<div class="fld" style="grid-column:1/-1"><label>Structure budgétaire</label><select id="gt-struct">'+opt(DB.structs.map(function(s){return [s.id,s.name]}),S.bStruct||DB.structs[0].id)+'</select></div>':'')+(TABS()[S.screen]?'<div class="fld" style="grid-column:1/-1"><label>Vue</label><select id="gt-view">'+opt(TABS()[S.screen].map(function(t){return [t[0],t[1]]}),tabOf(S.screen))+'</select></div>':'')+'</div></div>';
+    if(list.length){ h+='<div class="gate-blk"><h4>'+ico('layers')+'Affichage et période</h4><div class="gate-g2">'; list.forEach(function(o,i){ h+= o.card ? '<div style="grid-column:1/-1" data-gtc="'+i+'"></div>' : '<div class="fld"><label>'+o.l+'</label><div data-gtc="'+i+'"></div></div>'; }); h+='</div></div>'; }
+    h+='</div><div class="md-f"><span class="muted" style="margin-right:auto;font-size:12.5px">Ces choix s’appliquent à cet écran.</span><button class="btn" data-act="close-md">Annuler</button><button class="btn pri" id="gt-ok">'+ico('check')+'Afficher</button></div>';
     showModal(h, list.some(function(o){return o.card})); G.pending=true; document.body.dataset.campwait='1';
     var fill=function(L,fresh){ L.forEach(function(o,i){ var slot=document.querySelector('#modal [data-gtc="'+i+'"]'); if(!slot) return; if(fresh) slot.innerHTML=''; if(o.card){ var cl=o.card.cloneNode(true); cl.classList.remove('enh-off'); cl.style.cssText='border:0;padding:0;margin:0'; slot.appendChild(cl); } else slot.appendChild(o.c.cloneNode(true)); }); };
     fill(list,false); placeModal();
