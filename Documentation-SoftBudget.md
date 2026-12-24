@@ -661,3 +661,7 @@ Le portail de collecte comporte un onglet **Validation** (avec compteur) et une 
 ### Détail d'une campagne
 
 Le détail d'une campagne s'ouvre sur **Paramètres de la campagne** : exactement les données saisies à la création (libellé, code, type, structure budgétaire, exercice, dates de collecte, sites, pièce justificative, reports, instructions). **Périmètres et contributeurs** reprend les périmètres choisis avec leurs enveloppes. **Avancement par contributeur** montre, pour chacun, le nombre de périmètres non commencés, en cours, soumis et validés, avec une barre d'avancement et la possibilité de relancer, puis le détail par périmètre. Cet écran est en lecture seule : les contributions s'examinent dans Propositions et les propositions des partenaires se valident dans le portail.
+
+### Propositions : carte de campagne et saisie directe
+
+Propositions s'ouvre sur une **carte de campagne** (libellé, code, statut, dates de collecte, contributions soumises avec barre d'avancement, montant demandé). Le bouton **Alimenter › Saisie manuelle** ajoute une **ligne vide en tête du tableau** : on choisit l'activité dans la liste déroulante, le contributeur et le budget 2026 s'affichent automatiquement, on saisit le montant demandé (espacé automatiquement, variation calculée en direct) et une justification. Dans la dernière colonne, toujours visible : **Enregistrer**, **Saisir un autre** (enregistre et rouvre une ligne vide) et **Supprimer**.
