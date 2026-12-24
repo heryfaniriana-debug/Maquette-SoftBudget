@@ -28516,7 +28516,7 @@ function menu(){
     !pub && {label:'Analyser',items: [['synthese','Synthèse du contrôleur de gestion'],['cr','Compte de résultat budgétaire'],['alertes','Écarts et alertes'],['atterrissage','Atterrissage et prévisions'],['etats','États prévisionnels'],['rapports','Rapports et exports']]},
     {label:'Clôturer l’exercice',items:[['reports','Report des crédits'],['cloture','Clôture de l’exercice']]},
     {label:'Budget AI',items:[['ai-bud','Assistance budgétaire AI'],['ai-fin','Assistance financière AI'],['ai-fon','Assistance fonctionnelle AI']]},
-    {label:'Paramètres',items:[['modes','Profil et mode de gestion','Organisation'],['sites','Sites et autorisations','Organisation'],['plansconf','Configuration des plans','Gestion des plans'],...((DB&&DB.plans)||[]).filter(p=>p.used).sort((a,b)=>['cpt','bud','cat','geo','fin'].concat(['prod','inv']).indexOf(a.id)-['cpt','bud','cat','geo','fin'].concat(['prod','inv']).indexOf(b.id)).map(p=>['pl_'+p.id,p.saName,'Gestion des plans › Saisie des plans']),['structure','Structure','Gestion des plans'],['devises','Devises et cours','Organisation'],['liaisons','Liaisons SoftAppli','Intégration SoftAppli'],...(pub?[]:[['coherence','Cohérence avec Soft Accounting','Intégration SoftAppli']]),['circuits','Circuits de visa','Circuits et règles'],['trev','Types de révision','Circuits et règles'],['seuils','Seuils d’alerte et relances','Circuits et règles'],['utilisateurs','Utilisateurs et droits','Utilisateurs et accès'],...(adv()?[['ptacc','Comptes du portail et affectations','Utilisateurs et accès']]:[]),['audit','Historique des actions','Utilisateurs et accès']]}
+    {label:'Paramètres',items:[['acces','Gestion des accès','Administration'],...(adv()?[['ptacc','Comptes du portail','Administration']]:[]),['audit','Journal de traces','Administration'],['modes','Profil et mode de gestion','Organisation'],['devises','Devises et cours','Organisation'],['plansconf','Configuration des plans','Gestion des plans'],...((DB&&DB.plans)||[]).filter(p=>p.used).sort((a,b)=>['cpt','bud','cat','geo','fin'].concat(['prod','inv']).indexOf(a.id)-['cpt','bud','cat','geo','fin'].concat(['prod','inv']).indexOf(b.id)).map(p=>['pl_'+p.id,p.saName,'Gestion des plans › Saisie des plans']),['structure','Structure','Gestion des plans'],['liaisons','Liaisons SoftAppli','Intégration SoftAppli'],...(pub?[]:[['coherence','Cohérence avec Soft Accounting','Intégration SoftAppli']]),['circuits','Circuits de visa','Circuits et règles'],['trev','Types de révision','Circuits et règles'],['seuils','Seuils d’alerte et relances','Circuits et règles']]}
   ].filter(Boolean);
   return G.map((g,i)=>({...g, id:'g'+(i+1), n:i+1}));
 }
@@ -29367,12 +29367,12 @@ function paSave(id){
 const TODAY_S = '21/12/2026';
 /* Onglets des écrans regroupés : go('ecran#onglet') ouvre directement l’onglet */
 const TABQ = {};
-const TABS = () => ({alertes:[['cons','Alertes de consommation'],['ecarts','Écarts commentés']], concordance:isPub()?[['pay','Paiements et mandats'],['plans','Plans et écritures']]:null, versions:isPub()?[['per','PTBA en vigueur et répartition'],['list','Versions'],['cmp','Comparer deux versions']]:[['list','Versions'],['cmp','Comparer deux versions']],
+const TABS = () => ({acces:[['users','Utilisateurs'],['sites','Sites'],['perm','Permissions']], alertes:[['cons','Alertes de consommation'],['ecarts','Écarts commentés']], concordance:isPub()?[['pay','Paiements et mandats'],['plans','Plans et écritures']]:null, versions:isPub()?[['per','PTBA en vigueur et répartition'],['list','Versions'],['cmp','Comparer deux versions']]:[['list','Versions'],['cmp','Comparer deux versions']],
   atterrissage:isPub()?null:[['att','Atterrissage 2026'],['roll','Prévisions glissantes 12 mois']], categories:[['cat','Par catégorie'],['fin','Par bailleur'],['ptba','PTBA 2027 et solde']], suivi:[['crit','Par critère et période'],['pluri',isPub()?'Depuis le démarrage':'Pluriannuelle']].concat(isPub()?[['fin','Par financement et catégorie']]:[])});
 const tabOf = sc => { const T=TABS()[sc]; return T ? (T.some(t=>t[0]===TABQ[sc])?TABQ[sc]:T[0][0]) : ''; };
 const tabsOf = sc => { const T=TABS()[sc]; if(!T) return ''; const c=tabOf(sc); return `<div class="seg" style="margin:0 0 14px">${T.map(t=>`<button class="${t[0]===c?'on':''}" data-a2="tabq" data-s="${sc}" data-t="${t[0]}">${t[1]}</button>`).join('')}</div>`; };
 const _go0 = go;
-go = function(id){ if(id==='propositions'){ if(!S.__keep) S.propCamp=null; S.__keep=false; } if(id==='arbitrage'){ if(!S.__keepA) S.arbCamp=null; S.__keepA=false; } if(id==='categories') id='suivi#fin'; else if(id==='pluri') id='suivi#pluri'; if(typeof id==='string'&&id.includes('#')){ const [a,t]=id.split('#'); TABQ[a]=t; id=a; } else if(typeof id==='string') delete TABQ[id]; S.hl=null; if(id!=='epl'&&id!=='epr') EPS.open=null; if(typeof UIX!=='undefined') Object.keys(UIX.tab).forEach(k=>{ if(k.startsWith('c|'+id+'|')) delete UIX.tab[k]; }); return _go0(id); };
+go = function(id){ if(id==='propositions'){ if(!S.__keep) S.propCamp=null; S.__keep=false; } if(id==='arbitrage'){ if(!S.__keepA) S.arbCamp=null; S.__keepA=false; } if(id==='categories') id='suivi#fin'; else if(id==='pluri') id='suivi#pluri'; else if(id==='utilisateurs') id='acces#users'; else if(id==='sites') id='acces#sites'; if(typeof id==='string'&&id.includes('#')){ const [a,t]=id.split('#'); TABQ[a]=t; id=a; } else if(typeof id==='string') delete TABQ[id]; S.hl=null; if(id!=='epl'&&id!=='epr') EPS.open=null; if(typeof UIX!=='undefined') Object.keys(UIX.tab).forEach(k=>{ if(k.startsWith('c|'+id+'|')) delete UIX.tab[k]; }); return _go0(id); };
 const nowHM = () => { const d=new Date(); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
 const opt2 = (arr,v) => arr.map(o=>Array.isArray(o)?`<option value="${o[0]}" ${String(o[0])===String(v)?'selected':''}>${o[1]}</option>`:`<option ${o===v?'selected':''}>${o}</option>`).join('');
 const pctS = (a,b) => b ? (Math.round(a/b*1000)/10).toLocaleString('fr-FR')+' %' : '—';
@@ -29404,6 +29404,21 @@ const AUDIT = {pub:[
 const _toast0 = toast;
 toast = function(m){ try{ if(DB&&DB.profil&&!/^(Fichier Excel téléchargé|Aucun tableau)/.test(m)){ const it=menu().flatMap(g=>g.items).find(i=>i[0]===S.screen); AUDIT[DB.profil].unshift([TODAY_S.replace('21/','20/')+' '+nowHM(), DB.me||'Hery R.', it?it[1]:S.screen, m]); } }catch(e){} _toast0(m); };
 const AUD = {u:'', s:'', q:''};
+/* Gestion des accès (repris de SoftAccounting) : utilisateurs, sites, permissions par profil */
+const PERM_COLS = [['v','Visible'],['r','Voir'],['c','Créer'],['m','Modifier'],['d','Supprimer'],['val','Valider'],['imp','Imprimer'],['exp','Export']];
+const permDef = (gid,grp,id) => { const isP=grp==='Paramètres', isA=grp==='Accueil', isPrep=/^Préparer/.test(grp), cons=gid==='cons', adm=gid==='admin';
+  if(adm) return {v:1,r:1,c:1,m:1,d:1,val:1,imp:1,exp:1};
+  if(gid==='gest') return isP?{}:{v:1,r:1,c:1,m:1,d:0,val:0,imp:1,exp:1};
+  if(gid==='resp') return isP?{}:(isA||isPrep||/^Suivre/.test(grp))?{v:1,r:1,c:isPrep?1:0,m:isPrep?1:0,d:0,val:isPrep?1:0,imp:1,exp:1}:{};
+  return isP?{}:{v:1,r:1,imp:1,exp:1}; };
+const permGet = (gid,grp,id) => { DB.perm=DB.perm||{}; const g=DB.perm[gid]=DB.perm[gid]||{}; return g[id]||(g[id]=permDef(gid,grp,id)); };
+const permV = () => { const gid=S.permG||'admin', G=menu(), q=(S.permQ||'').toLowerCase(); S.permG=gid;
+  const rows=G.map(g=>{ const its=g.items.filter(i=>!q||(i[1]+g.label).toLowerCase().includes(q)); if(!its.length) return ''; return `<tr class="sub"><td colspan="${PERM_COLS.length+1}"><b>${g.label}</b></td></tr>`+its.map(i=>{ const p=permGet(gid,g.label,i[0]); return `<tr><td style="padding-left:22px">${i[1]}</td>${PERM_COLS.map(c=>`<td style="text-align:center"><input type="checkbox" data-a2="perm-t" data-k="${i[0]}|${c[0]}|${g.label}" ${p[c[0]]?'checked':''}></td>`).join('')}</tr>`; }).join(''); }).join('');
+  return `<div style="display:grid;grid-template-columns:260px 1fr;gap:14px;align-items:start"><div class="card" style="margin:0"><div style="font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px">Groupes</div>${UPROF.map(u=>`<button class="btn" style="display:block;width:100%;text-align:left;margin-bottom:6px;${u[0]===gid?'border-color:var(--primary);background:#EAEDF4':''}" data-a2="perm-g" data-g="${u[0]}"><b>${u[1]}</b><div class="muted" style="font-size:11.5px;white-space:normal">${u[2]}</div></button>`).join('')}</div>
+  <div class="card" style="margin:0"><div style="font-size:15px;font-weight:600;margin-bottom:10px">Droits — ${(UPROF.find(u=>u[0]===gid)||[])[1]}</div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 10px"><input class="f" data-a2c="perm-q" placeholder="Rechercher un menu…" value="${S.permQ||''}" style="min-width:220px"><button class="btn sm" data-a2="perm-all" data-v="1">Accès tout</button><button class="btn sm" data-a2="perm-all" data-v="0">Aucun accès</button><span style="margin-left:auto;display:flex;gap:8px"><button class="btn sm" data-a2="perm-reset">Réinitialiser</button><button class="btn sm pri" data-a2="perm-save">Enregistrer</button></span></div>
+  <div class="tw"><table><thead><tr><th>Menus</th>${PERM_COLS.map(c=>`<th style="text-align:center">${c[1]}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div></div></div>`; };
+V.acces = () => { const t=tabOf('acces'); if(t==='perm') return page('acces','','')+tabsOf('acces')+permV(); let h=t==='sites'?V.sites():t==='perm'?page('acces','','Droits de chaque groupe sur les menus de SoftBudget : visibilité, consultation, création, modification, suppression, validation, impression et export.')+permV():V.utilisateurs();
+  h=h.replace(/<h1>[^<]*<\/h1>/,'<h1>Gestion des accès</h1>'); const i=h.search(/<div class="(card|callout|grid)/); const bar=tabsOf('acces'); return i<0?h+bar:h.slice(0,i)+bar+h.slice(i); };
 V.audit = () => {
   const L=AUDIT[DB.profil], users=[...new Set(L.map(x=>x[1]))], scr=[...new Set(L.map(x=>x[2]))];
   const R=L.filter(x=>(!AUD.u||x[1]===AUD.u)&&(!AUD.s||x[2]===AUD.s)&&(!AUD.q||(x[3]+x[2]+x[1]).toLowerCase().includes(AUD.q.toLowerCase())));
@@ -29727,6 +29742,11 @@ document.addEventListener('click', e=>{
     case 'svq': SV.m1=+el.dataset.a; SV.m2=+el.dataset.b; render(); break;
     case 'navsub': S.subOpen=S.subOpen||{}; S.subOpen[el.dataset.p]=el.dataset.o!=='1'; renderNav(); break;
     case 'dr-pdf': { const c=S.drCur; if(c){ uxPrint(c.title,{cols:c.cols,num:c.cols.map(k=>k[1]==='n'),raw:c.rows.map(r=>r.map((v,i)=>c.cols[i][1]==='n'?mga(+v||0):v)).concat([c.cols.map((k,i)=>i===0?'Total':k[1]==='n'?mga(c.tot[i]):'')])}); toast('« '+c.title+' » prêt : choisissez « Enregistrer au format PDF ».'); } break; }
+    case 'perm-g': S.permG=el.dataset.g; render(); break;
+    case 'perm-t': { const k=el.dataset.k.split('|'), p=permGet(S.permG||'admin',k[2],k[0]); p[k[1]]=el.checked?1:0; if(k[1]==='v'&&!p.v){ PERM_COLS.forEach(c=>p[c[0]]=0); } else if(k[1]!=='v'&&p[k[1]]) p.v=1; render(); break; }
+    case 'perm-all': { const gid=S.permG||'admin', v=+el.dataset.v; menu().forEach(g=>g.items.forEach(i=>{ const p=permGet(gid,g.label,i[0]); PERM_COLS.forEach(c=>p[c[0]]=v); })); render(); break; }
+    case 'perm-reset': { if(DB.perm) delete DB.perm[S.permG||'admin']; render(); toast('Droits réinitialisés.'); break; }
+    case 'perm-save': toast('Droits enregistrés.'); break;
     case 'tabq': TABQ[el.dataset.s]=el.dataset.t; render(); break;
     case 'notif-send': { const n=(typeof myVals==='function'?myVals().length:0)+ptAll().filter(x=>x.st==='Brouillon').length+ecartRows().filter(r=>r.hors&&!ECR.com[siteKey(r.l.code)]).length; NOTIF.sent=TODAY_S+' '+nowHM(); toast(`${n} relance(s) envoyée(s) par e-mail et notification SoftAppli.`); render(); break; }
     case 'vc-note': vcNote(); break;
@@ -29748,7 +29768,7 @@ document.addEventListener('click', e=>{
 });
 document.addEventListener('change', e=>{
   const el=e.target; const k=el.dataset&&el.dataset.a2c; if(!k) return; const v=el.value, num=+String(v).replace(/[\s\u202f\u00a0]/g,'').replace(',','.')||0;
-  if(k==='aud-u'){ AUD.u=v; render(); } else if(k==='aud-s'){ AUD.s=v; render(); } else if(k==='aud-q'){ AUD.q=v; render(); }
+  if(k==='aud-u'){ AUD.u=v; render(); } else if(k==='aud-s'){ AUD.s=v; render(); } else if(k==='aud-q'){ AUD.q=v; render(); } else if(k==='perm-q'){ S.permQ=v; render(); }
   else if(k.startsWith('notif-')){ NOTIF.r[k.slice(6)]=el.checked; render(); }
   else if(k==='vc-a'){ VC.a=v; render(); } else if(k==='vc-b'){ VC.b=v; render(); }
   else if(k==='trev-appr'){ TREV[DB.profil][+el.dataset.i].appr=v; toast('Approbation du type de révision mise à jour.'); }
