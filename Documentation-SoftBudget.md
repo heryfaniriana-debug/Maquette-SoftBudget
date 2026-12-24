@@ -691,3 +691,15 @@ Un point de la liste de contrôle encore « À traiter » (engagements non visé
 ### Paramètres : Pays
 
 À côté de « Devises et cours » (groupe Organisation), un écran **Pays** liste les pays (code ISO, indicatif, devise), permet d'en ajouter, de les activer ou désactiver et de les supprimer. Madagascar, pays de tenue, est verrouillé.
+
+### Versions du budget après une révision
+
+Chaque révision ou réaménagement approuvé fait passer le budget à la version suivante (V2.1, V2.2, V2.3…). La version en vigueur s'affiche en permanence en haut de l'écran (« Budget V2.2 », un clic ouvre l'historique) et sur l'écran Révision budgétaire. L'historique des versions (Budget approuvé) liste chaque version avec sa date, la révision d'origine, son statut et son montant total, et permet de comparer deux versions.
+
+### Exports multi-formats
+
+Les écrans qui présentent un tableau ont un bouton **Exporter** en haut à droite, avec quatre formats : Excel, CSV, Word et PDF (impression). L'export reprend le tableau principal de l'écran.
+
+### Paramètres : Numérotation automatique et Unités de mesure
+
+L'écran **Numérotation automatique** (groupe Organisation) définit, par type de document (engagement, liquidation, mandat, paiement, révision, DRF), le préfixe, la présence de l'année, le séparateur, le nombre de chiffres, le prochain numéro et la remise à zéro, avec un exemple en direct. C'est ce réglage qui s'applique quand on laisse vide le numéro d'une saisie manuelle ou d'un import. L'écran **Unités de mesure** gère la liste des unités proposées dans les lignes. Les renvois « Paramètres › … » des textes d'aide ont été alignés sur les noms réels des menus.
