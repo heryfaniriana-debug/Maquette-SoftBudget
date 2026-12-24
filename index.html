@@ -1986,6 +1986,7 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
     <div class="pcx-grid">
       <button type="button" class="pcx-card" onclick="pcOpenIndic()"><span class="pcx-ic"><svg viewBox="0 0 24 24"><path d="M3 20h18"/><path d="M6 16V9M11 16V5M16 16v-4M21 16V8"/></svg></span><strong>Indicateur</strong><span>Suivi des indicateurs et de l’avancement physique.</span><em class="pcx-chip">En attente de SoftMeal</em></button>
       <button type="button" class="pcx-card" onclick="pcOpenBudget()"><span class="pcx-ic"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><strong>Budget</strong><span>Collecte budgétaire dans SoftBudget : à faire, collecte budgétaire et mes envois.</span><em class="pcx-chip ok">SoftBudget</em></button>
+      <button type="button" class="pcx-card" onclick="pcOpenValid()"><span class="pcx-ic"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg></span><strong>Validation</strong><span>Espace du responsable budgétaire : valider ou retourner les propositions des partenaires techniques.</span><em class="pcx-chip ok">Responsable</em></button>
     </div>
   </main>
   <footer class="pc-foot">© 2026 Softwell Group — Partenaire technique</footer>
@@ -2006,6 +2007,7 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
       <button type="button" class="pc-tab on" data-pc="home" onclick="pcTab('home')">À faire <span class="n" id="pc-n-home">0</span></button>
       <button type="button" class="pc-tab" data-pc="bud" onclick="pcTab('bud')">Collecte budgétaire</button>
       <button type="button" class="pc-tab" data-pc="env" onclick="pcTab('env')">Mes envois</button>
+      <button type="button" class="pc-tab" data-pc="val" onclick="pcTab('val')">Validation <span class="n" id="pc-n-val">0</span></button>
     </div></nav>
   </header>
 
@@ -2070,6 +2072,14 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
       </div>
     </div>
 
+    <!-- Validation (responsable) -->
+    <div class="pc-pane" id="pc-val">
+      <h2 class="pc-h">Validation des propositions</h2>
+      <p class="pc-sub">Espace du responsable budgétaire : examinez les propositions des partenaires techniques sur les activités que vous suivez, puis validez-les ou retournez-les avec un commentaire. Une activité validée est reprise dans l’arbitrage.</p>
+      <div class="pc-card pcv-who"><label for="pcv-who">Vous agissez en tant que</label><select id="pcv-who" onchange="PC.val=this.value;pcRenderVal()"></select><span class="pcv-note">Simulation : dans l’application réelle, le responsable est identifié par sa connexion.</span></div>
+      <div id="pcv-list"></div>
+    </div>
+
     <!-- Mes envois -->
     <div class="pc-pane" id="pc-env">
       <h2 class="pc-h">Mes envois</h2>
@@ -2081,6 +2091,18 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
 </section>
 
 <style id="pic-theme">
+#softappli-portal .pcv-who{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 18px}
+#softappli-portal .pcv-who label{font-weight:600;color:var(--pt)}
+#softappli-portal .pcv-who select{min-width:300px;height:42px;border:1px solid #bcc4d8;border-radius:8px;padding:0 12px;font:inherit;background:#fff;color:var(--pt)}
+#softappli-portal .pcv-note{font-size:13px;color:var(--pd)}
+#softappli-portal .pcv-it{padding:18px}
+#softappli-portal .pcv-h{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:12px}
+#softappli-portal .pcv-h strong{display:block;font-size:17px;color:var(--pt)}#softappli-portal .pcv-h span{font-size:13.5px;color:var(--pd)}
+#softappli-portal .pcv-t{font-size:20px;color:var(--pt);white-space:nowrap}
+#softappli-portal .pcv-f{margin-top:14px}
+#softappli-portal .pcv-f textarea{width:100%;min-height:70px;border:1px solid #bcc4d8;border-radius:8px;padding:10px 12px;font:inherit;resize:vertical;box-sizing:border-box}
+#softappli-portal .pcv-b{display:flex;justify-content:flex-end;gap:10px;margin-top:10px}
+#softappli-portal .pcv-s{font-size:17px;margin:20px 0 10px;color:var(--pt)}
 /* ===== Charte PIC : connexion, portail de services, espaces, portail de collecte ===== */
 #softappli-portal{--pn:#18214f;--pb:#1b2a6b;--pj:#f0cf4a;--pf:#f5f7fb;--pt:#111a44;--pd:#5d6685;--pr:#dfe4ef}
 /* --- Connexion --- */
@@ -26828,11 +26850,31 @@ function pcLogout(){ PC.actor='owner'; document.getElementById('screen-portail-c
 function pcTab(t){
   PC.tab=t;
   document.querySelectorAll('#pc-tabs .pc-tab').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-pc')===t); });
-  ['home','bud','avt','env'].forEach(function(k){ document.getElementById('pc-'+k).classList.toggle('on',k===t); });
+  ['home','bud','avt','env','val'].forEach(function(k){ document.getElementById('pc-'+k).classList.toggle('on',k===t); });
   if(t==='bud' && !PC.cur){ pcBudBack(); }
   window.scrollTo(0,0);
 }
-function pcRenderAll(){ pcRenderHome(); pcRenderPerims(); pcRenderAvt(); pcRenderEnv(); if(PC.cur) pcRenderSaisie(); }
+function pcApi(){ try{ var w=document.getElementById('ep2-frame').contentWindow; return w&&w.respApi?w.respApi:null; }catch(e){ return null; } }
+function pcRenderVal(){
+  var A=pcApi(), sel=document.getElementById('pcv-who'), box=document.getElementById('pcv-list'), nEl=document.getElementById('pc-n-val');
+  if(!A){ box.innerHTML='<div class="pc-card"><div class="pc-empty">Les données de validation ne sont pas encore chargées.</div></div>'; return; }
+  var people=A.people();
+  if(!PC.val||people.indexOf(PC.val)<0){ PC.val=people.filter(function(p){ return A.count(p)>0; })[0]||people[0]; }
+  sel.innerHTML=people.map(function(p){ var n=A.count(p); return '<option value="'+pcEsc(p)+'"'+(p===PC.val?' selected':'')+'>'+pcEsc(p)+(n?' ('+n+' à valider)':'')+'</option>'; }).join('');
+  var items=A.items(PC.val), todo=items.filter(function(i){ return i.st==='Soumis'; }), done=items.filter(function(i){ return i.st!=='Soumis'; });
+  nEl.textContent=todo.length; nEl.classList.toggle('z',!todo.length);
+  var h='<div class="pc-kpis"><div class="pc-kpi"><b>'+todo.length+'</b><span>Propositions à valider</span></div><div class="pc-kpi"><b>'+done.filter(function(i){return i.st==='Validé';}).length+'</b><span>Validées</span></div><div class="pc-kpi"><b>'+done.filter(function(i){return i.st==='Retourné';}).length+'</b><span>Retournées</span></div></div>';
+  h+=todo.length?todo.map(function(i){ var k=pcEsc(i.id+'|'+i.ac), id=pcEsc(i.id), ac=pcEsc(i.ac);
+    return '<div class="pc-card pcv-it"><div class="pcv-h"><div><strong>'+pcEsc(i.lib)+'</strong><span>Proposé par '+pcEsc(i.org)+' ('+pcEsc(i.contact)+') · '+pcEsc(i.camp)+'</span></div><b class="pcv-t">'+pcFmt(i.tot)+' MGA</b></div>'+
+    '<div class="pc-scroll"><table class="pc-tbl pc-tbl-ro"><thead><tr><th>Libellé</th><th>Qté</th><th>Coût unitaire</th><th>Total (MGA)</th><th>Sites</th><th>Justification</th></tr></thead><tbody>'+i.lines.map(function(l){ return '<tr><td><b>'+pcEsc(l.lib)+'</b></td><td>'+pcFmt(l.q)+'</td><td>'+pcFmt(l.pu)+'</td><td>'+pcFmt(l.q*l.pu)+'</td><td>'+pcEsc(l.sites)+'</td><td>'+(l.just?pcEsc(l.just):'<span class="pc-chip warn">Non justifié</span>')+'</td></tr>'; }).join('')+'</tbody></table></div>'+
+    '<div class="pcv-f"><textarea id="pcv-c-'+k+'" placeholder="Commentaire pour le partenaire (obligatoire en cas de retour)"></textarea><div class="pcv-b"><button type="button" class="pc-btn" onclick="pcValAct(\''+id+'\',\''+ac+'\',\'ret\')">Retourner pour modification</button><button type="button" class="pc-btn primary" onclick="pcValAct(\''+id+'\',\''+ac+'\',\'val\')">Valider la proposition</button></div></div></div>'; }).join('')
+   :'<div class="pc-card"><div class="pc-empty">Aucune proposition en attente de validation pour '+pcEsc(PC.val)+'.</div></div>';
+  if(done.length) h+='<h3 class="pcv-s">Déjà traitées</h3><div class="pc-card pc-scroll"><table class="pc-tbl pc-tbl-ro"><thead><tr><th>Activité</th><th>Partenaire</th><th>Montant (MGA)</th><th>Décision</th><th>Commentaire</th></tr></thead><tbody>'+done.map(function(i){ return '<tr><td>'+pcEsc(i.lib)+'</td><td>'+pcEsc(i.org)+'</td><td>'+pcFmt(i.tot)+'</td><td><span class="pc-chip '+(i.st==='Validé'?'ok':'ko')+'">'+(i.st==='Validé'?'Validée':'Retournée')+'</span></td><td>'+pcEsc(i.com)+'</td></tr>'; }).join('')+'</tbody></table></div>';
+  box.innerHTML=h;
+}
+function pcValAct(id,ac,kind){ var A=pcApi(); if(!A) return; var c=document.getElementById('pcv-c-'+id+'|'+ac), msg=A.act(id,ac,kind,c?c.value:''); if(msg){ sbPortalNotice(msg); return; } pcRenderVal(); sbPortalNotice(kind==='val'?'Proposition validée : elle est reprise dans l’arbitrage et le partenaire en est informé.':'Proposition retournée : le partenaire peut la corriger dans son portail.'); }
+function pcOpenValid(){ pcRenderAll(); pcTab('val'); switchScreen('screen-pc-choix','screen-portail-collecte'); }
+function pcRenderAll(){ pcRenderVal(); pcRenderHome(); pcRenderPerims(); pcRenderAvt(); pcRenderEnv(); if(PC.cur) pcRenderSaisie(); }
 
 // ---------- À faire ----------
 var PC_IC = {
@@ -29063,6 +29105,12 @@ const PS = {v:'home', tab:'todo'};
 const ptCamp = () => DB.camps.find(c=>c.ex===2027&&c.st!=='Abandonnée') || DB.camps[0];
 const ptPhase = c => c.st==='Collecte ouverte'?'open':c.st==='Planifiée'?'planned':c.st==='En attente d’ANO'?'ano':c.st==='Approuvée'?'approved':'closed';
 const me = () => DB.partners.find(p=>p.id==='PT1');
+window.respApi = {
+  people: () => valList(),
+  items: who => { const o=[]; ptAll().forEach(x=>x.acts.forEach(a=>{ const s=x.ast[a]||'Brouillon'; if(!actTot(x,a)) return; if(who&&valOf(x,a)!==who) return; if(['Soumis','Validé','Retourné'].includes(s)) o.push({id:x.id,org:x.org,contact:x.contact,ac:a,lib:actLbl(a),st:s,tot:actTot(x,a),com:x.acom[a]||'',camp:ptCamp().lib,lines:x.lines.filter(l=>l.act===a).map(l=>({lib:l.lib,cat:l.cat,q:l.q,pu:l.pu,sites:l.sites.join(', '),just:l.just||''}))}); })); return o; },
+  count: who => window.respApi.items(who).filter(i=>i.st==='Soumis').length,
+  act: (id,ac,kind,com) => { const x=ptInit(DB.partners.find(p=>p.id===id)); if(kind==='ret'&&!String(com||'').trim()) return 'Indiquez un commentaire pour le partenaire avant de retourner cette activité.'; markDone(x.id,ac); x.ast[ac]=kind==='val'?'Validé':'Retourné'; x.acom[ac]=kind==='ret'?com:''; x.hist.push({d:'20/12/2026',obj:kind==='val'?`Activité ${ac} validée — intégrée à l’arbitrage`:`Activité ${ac} retournée : ${com}`,st:x.ast[ac]}); ptSync(x); renderNav(); render(); return ''; }
+};
 function respBody(){
   const ps=ptAll(), L=[], D=[]; ps.forEach(x=>x.acts.forEach(a=>{ const s=x.ast[a]||'Brouillon'; if(!actTot(x,a)) return; if(s==='Soumis') L.push([x,a]); else if(s==='Validé'||s==='Retourné') D.push([x,a]); }));
   const card=([x,a])=>`<div class="card"><div style="display:flex;gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:240px"><h2 style="margin:0">${actLbl(a)}</h2><div class="muted" style="font-size:12.5px;margin-top:3px">Proposé par <b>${x.org}</b> · validateur <b>${valOf(x,a)}</b></div></div><div style="font-size:18px;font-weight:700">${mga(actTot(x,a))} MGA</div></div>

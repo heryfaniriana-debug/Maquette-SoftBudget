@@ -653,3 +653,7 @@ La connexion, le portail de services, les espaces (fournisseurs, soumissionnaire
 
 - **Propositions** : plus d'onglets de filtre ; l'écran liste toutes les activités avec leurs contributeurs (direction ou partenaire). Le sélecteur de campagne ne propose que les campagnes en collecte (planifiées ou ouvertes) ; une campagne clôturée en disparaît.
 - **Arbitrage et ANO du bailleur** : le sélecteur ne propose que les campagnes à arbitrer ; la colonne « Direction » et le lien « Gérer les taux » sont retirés. Le bouton **Valider l'ANO** approuve le PTBA, passe la campagne à « Approuvée », crée la version V1 de l'exercice dans **Budget approuvé** et y renvoie l'utilisateur. La campagne quitte alors l'arbitrage.
+
+### Onglet « Validation » du portail pour les responsables
+
+Le portail de collecte comporte un onglet **Validation** (avec compteur) et une carte « Validation » au choix de l'espace. Le responsable budgétaire y voit les propositions soumises par les partenaires techniques sur les activités qu'il suit : lignes détaillées, montant, justification. Il saisit un commentaire (obligatoire pour retourner), puis **valide** (l'activité est reprise dans l'arbitrage) ou **retourne pour modification** (le partenaire corrige dans son portail). Les décisions déjà prises sont listées dessous. Dans la maquette, le sélecteur « Vous agissez en tant que » simule l'identification du responsable.
