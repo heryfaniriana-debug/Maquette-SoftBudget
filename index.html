@@ -28067,6 +28067,23 @@ body{background:#F5F7F9}
 .ph .acts .btn .ico,.ph .acts .btn svg,.ph .acts .ent-b svg{width:16px;height:16px;margin-right:6px}
 .ph .acts select,.ph .acts input{background:#fff;color:#353944}
 .card{border-radius:16px;border-color:#E9EBF0;box-shadow:0 1px 2px rgba(11,19,50,.05)}
+.acc-tabs{display:flex;gap:6px;border-bottom:1px solid #E9EBF0;margin:0 0 14px;background:#fff;border-radius:12px 12px 0 0;padding:0 12px}
+.acc-tabs button{display:inline-flex;align-items:center;gap:8px;background:none;border:0;border-bottom:2px solid transparent;padding:14px 16px;font:500 14px 'Inter',sans-serif;color:#5B606D;cursor:pointer;margin-bottom:-1px}
+.acc-tabs button.on{color:#2E427B;border-bottom-color:#2E427B;font-weight:600}.acc-tabs svg{width:16px;height:16px}
+.acc-bar{display:flex;gap:10px;align-items:center;margin:0 0 12px}
+.acc-card{background:#fff;border:1px solid #E9EBF0;border-radius:16px;padding:16px 20px}
+.acc-h h2{margin:0;font:600 22px 'Outfit','Inter',sans-serif;color:#0B1332}.acc-body{display:grid;grid-template-columns:270px 1fr;gap:18px;margin-top:14px}
+.acc-gt{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5B606D;margin:6px 0 10px}
+.acc-g{display:block;width:100%;text-align:left;border:0;border-left:3px solid transparent;background:none;padding:10px 12px;border-radius:8px;cursor:pointer;margin-bottom:4px}
+.acc-g.on{background:#E3EBFE;border-left-color:#2E427B}.acc-g .gn{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:14px}.acc-g .gc{font-size:11px;font-weight:600;border:1px solid #CAD9FB;border-radius:6px;padding:2px 8px;background:#fff;color:#2E427B}.acc-g .gd{display:block;font-size:12.5px;margin-top:2px}
+.acc-rights h3{margin:0;font:600 17px 'Outfit','Inter',sans-serif;color:#0B1332}
+.perm-t th{font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}.perm-t .rd{margin-left:12px;font-size:13px;text-transform:none;letter-spacing:0;font-weight:500;color:#353944}
+.perm-t tr.pg-h td{background:#F5F7F9}
+.perm-t th,.perm-t td{padding:8px 3px!important}.perm-t th{font-size:10px!important;letter-spacing:0!important}.acc-body{grid-template-columns:220px minmax(0,1fr);gap:14px}.perm-t th:first-child{min-width:200px!important}.perm-t .rd{margin:0 0 0 14px}.acc-rights .rd{margin-left:14px;font-size:13.5px;font-weight:500}
+.tg{appearance:none;-webkit-appearance:none;width:42px;height:24px;border-radius:12px;background:#CBD2E0;position:relative;cursor:pointer;transition:.15s;vertical-align:middle;border:0}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.15s}.tg:checked{background:#2E427B}.tg:checked::after{left:21px}
+.acc-pg{display:flex;gap:8px;align-items:center;margin-top:12px}
+
 
 .sa-card{background:#fff;border:1px solid #D6D9E0;border-radius:16px;padding:0 18px 18px;margin:14px 0}
 .sa-tabs{display:flex;gap:6px;border-bottom:1px solid #E9EBF0;margin:0 0 16px}
@@ -29434,20 +29451,28 @@ const _toast0 = toast;
 toast = function(m){ try{ if(DB&&DB.profil&&!/^(Fichier Excel téléchargé|Aucun tableau)/.test(m)){ const it=menu().flatMap(g=>g.items).find(i=>i[0]===S.screen); AUDIT[DB.profil].unshift([TODAY_S.replace('21/','20/')+' '+nowHM(), DB.me||'Hery R.', it?it[1]:S.screen, m]); } }catch(e){} _toast0(m); };
 const AUD = {u:'', s:'', q:''};
 /* Gestion des accès (repris de SoftAccounting) : utilisateurs, sites, permissions par profil */
-const PERM_COLS = [['v','Visible'],['r','Voir'],['c','Créer'],['m','Modifier'],['d','Supprimer'],['val','Valider'],['imp','Imprimer'],['exp','Export']];
-const permDef = (gid,grp,id) => { const isP=grp==='Paramètres', isA=grp==='Accueil', isPrep=/^Préparer/.test(grp), cons=gid==='cons', adm=gid==='admin';
-  if(adm) return {v:1,r:1,c:1,m:1,d:1,val:1,imp:1,exp:1};
-  if(gid==='gest') return isP?{}:{v:1,r:1,c:1,m:1,d:0,val:0,imp:1,exp:1};
-  if(gid==='resp') return isP?{}:(isA||isPrep||/^Suivre/.test(grp))?{v:1,r:1,c:isPrep?1:0,m:isPrep?1:0,d:0,val:isPrep?1:0,imp:1,exp:1}:{};
-  return isP?{}:{v:1,r:1,imp:1,exp:1}; };
+const PERM_COLS = [['v','Visible'],['r','Voir'],['c','Créer'],['m','Modifier'],['d','Supprimer'],['val','Valider'],['ann','Annuler'],['imp','Imprimer'],['imt','Import'],['xls','Export XLS'],['pdf','Export PDF']];
+const PROF_CODE = {admin:'ADMIN',gest:'GESTION',resp:'RESP',cons:'CONSULT'};
+const permDef = (gid,grp,id) => { const isP=grp==='Paramètres', isA=grp==='Accueil', isPrep=/^Préparer/.test(grp), full=a=>({v:1,r:1,c:a,m:a,d:a,val:a,ann:a,imp:1,imt:a,xls:1,pdf:1});
+  if(gid==='admin') return full(1);
+  if(gid==='gest') return isP?{}:Object.assign(full(1),{d:0,val:0});
+  if(gid==='resp') return isP?{}:(isA||isPrep||/^Suivre/.test(grp))?Object.assign(full(isPrep?1:0),{d:0}):{};
+  return isP?{}:{v:1,r:1,imp:1,xls:1,pdf:1}; };
 const permGet = (gid,grp,id) => { DB.perm=DB.perm||{}; const g=DB.perm[gid]=DB.perm[gid]||{}; return g[id]||(g[id]=permDef(gid,grp,id)); };
-const permV = () => { const gid=S.permG||'admin', G=menu(), q=(S.permQ||'').toLowerCase(); S.permG=gid;
-  const rows=G.map(g=>{ const its=g.items.filter(i=>!q||(i[1]+g.label).toLowerCase().includes(q)); if(!its.length) return ''; return `<tr class="sub"><td colspan="${PERM_COLS.length+1}"><b>${g.label}</b></td></tr>`+its.map(i=>{ const p=permGet(gid,g.label,i[0]); return `<tr><td style="padding-left:22px">${i[1]}</td>${PERM_COLS.map(c=>`<td style="text-align:center"><input type="checkbox" data-a2="perm-t" data-k="${i[0]}|${c[0]}|${g.label}" ${p[c[0]]?'checked':''}></td>`).join('')}</tr>`; }).join(''); }).join('');
-  return `<div style="display:grid;grid-template-columns:260px 1fr;gap:14px;align-items:start"><div class="card" style="margin:0"><div style="font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px">Groupes</div>${UPROF.map(u=>`<button class="btn" style="display:block;width:100%;text-align:left;margin-bottom:6px;${u[0]===gid?'border-color:var(--primary);background:#EAEDF4':''}" data-a2="perm-g" data-g="${u[0]}"><b>${u[1]}</b><div class="muted" style="font-size:11.5px;white-space:normal">${u[2]}</div></button>`).join('')}</div>
-  <div class="card" style="margin:0"><div style="font-size:15px;font-weight:600;margin-bottom:10px">Droits — ${(UPROF.find(u=>u[0]===gid)||[])[1]}</div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 10px"><input class="f" data-a2c="perm-q" placeholder="Rechercher un menu…" value="${S.permQ||''}" style="min-width:220px"><button class="btn sm" data-a2="perm-all" data-v="1">Accès tout</button><button class="btn sm" data-a2="perm-all" data-v="0">Aucun accès</button><span style="margin-left:auto;display:flex;gap:8px"><button class="btn sm" data-a2="perm-reset">Réinitialiser</button><button class="btn sm pri" data-a2="perm-save">Enregistrer</button></span></div>
-  <div class="tw"><table><thead><tr><th>Menus</th>${PERM_COLS.map(c=>`<th style="text-align:center">${c[1]}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div></div></div>`; };
-V.acces = () => { const t=tabOf('acces'); if(t==='perm') return page('acces','','')+tabsOf('acces')+permV(); let h=t==='sites'?V.sites():t==='perm'?page('acces','','Droits de chaque groupe sur les menus de SoftBudget : visibilité, consultation, création, modification, suppression, validation, impression et export.')+permV():V.utilisateurs();
-  h=h.replace(/<h1>[^<]*<\/h1>/,'<h1>Gestion des accès</h1>'); const i=h.search(/<div class="(card|callout|grid)/); const bar=tabsOf('acces'); return i<0?h+bar:h.slice(0,i)+bar+h.slice(i); };
+const permV = () => { const gid=S.permG||'admin', q=(S.permQ||'').toLowerCase(), sz=S.permSz||10; S.permG=gid; S.permOpen=S.permOpen||{};
+  const G=menu().map(g=>({g,its:g.items.filter(i=>!q||(i[1]+g.label).toLowerCase().includes(q))})).filter(x=>x.its.length), pages=Math.max(1,Math.ceil(G.length/sz)), pg=Math.min(S.permPg||0,pages-1), cur=G.slice(pg*sz,pg*sz+sz);
+  const nu=(USERS[DB.profil]||[]).filter(u=>uProfOf(u)===gid).length, tg=(on,attrs)=>`<input type="checkbox" class="tg" ${on?'checked':''} ${attrs}>`;
+  const rows=cur.map(({g,its})=>{ const op=S.permOpen[g.label]!==false, allV=its.every(i=>permGet(gid,g.label,i[0]).v);
+    return `<tr class="pg-h"><td><span data-a2="perm-open" data-g="${g.label}" style="cursor:pointer;display:inline-flex;align-items:center;gap:10px"><span style="display:inline-block;transform:rotate(${op?0:-90}deg)">${ico('chev')}</span><b>${g.label}</b> <span class="muted" style="font-size:12.5px">${its.length} sous-menu${its.length>1?'s':''}</span></span></td><td style="text-align:center">${tg(allV,`data-a2="perm-gv" data-g="${g.label}"`)}</td>${PERM_COLS.slice(1).map(()=>`<td style="text-align:center"><input type="checkbox" disabled></td>`).join('')}</tr>`
+    +(op?its.map(i=>{ const p=permGet(gid,g.label,i[0]); return `<tr><td style="padding-left:34px"><span class="muted">↳</span> ${i[1]}</td><td style="text-align:center">${tg(p.v,`data-a2="perm-t" data-k="${i[0]}|v|${g.label}"`)}</td>${PERM_COLS.slice(1).map(c=>p.v?`<td style="text-align:center"><input type="checkbox" data-a2="perm-t" data-k="${i[0]}|${c[0]}|${g.label}" ${p[c[0]]?'checked':''}></td>`:'<td style="text-align:center" class="muted">—</td>').join('')}</tr>`; }).join(''):''); }).join('');
+  return `<div class="acc-bar"><input class="f" data-a2c="perm-q" placeholder="Rechercher un menu…" value="${S.permQ||''}" style="min-width:300px"><span style="margin-left:auto;display:flex;gap:8px"><button class="btn" data-toast="Export des permissions">${ico('dl')}Exporter</button><button class="btn" data-a2="perm-reset">${ico('sync')}Réinitialiser</button><button class="btn pri" data-a2="perm-save">${ico('save')}Enregistrer</button></span></div>
+  <div class="acc-card"><div class="acc-h"><h2>Permissions</h2><div class="muted">Droits des groupes sur les menus SoftBudget.</div></div><div class="acc-body"><div class="acc-groups"><div class="acc-gt">Groupes</div>${UPROF.map(u=>`<button class="acc-g ${u[0]===gid?'on':''}" data-a2="perm-g" data-g="${u[0]}"><span class="gn"><b>${u[1]}</b><span class="gc">${PROF_CODE[u[0]]}</span></span><span class="muted gd">${u[2]}</span></button>`).join('')}</div>
+  <div class="acc-rights"><h3>Droits — ${(UPROF.find(u=>u[0]===gid)||[])[1]}</h3><div style="display:flex;gap:10px;align-items:center;margin:8px 0 12px"><b>Menu</b><select class="f" disabled><option>Menu standard (par défaut)</option></select><span class="muted">${nu} utilisateur(s) rattaché(s) à ce menu</span><span style="margin-left:auto"> <label class="rd"><input type="radio" name="pa" data-a2="perm-all" data-v="1">Accès tout</label> <label class="rd"><input type="radio" name="pa" data-a2="perm-all" data-v="0">Aucun accès</label></span></div>
+  <div class="tw"><table class="perm-t"><thead><tr><th>MENUS</th>${PERM_COLS.map(c=>`<th style="text-align:center">${c[1]}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
+  <div class="acc-pg"><span>Lignes par page</span><select class="f" data-a2c="perm-sz">${[5,10,20].map(n=>`<option ${n===sz?'selected':''}>${n}</option>`).join('')}</select><span style="flex:1"></span><button class="btn sm" ${pg?'':'disabled'} data-a2="perm-pg" data-p="${pg-1}">Précédent</button>${Array.from({length:pages},(_,i)=>`<button class="btn sm ${i===pg?'pri':''}" data-a2="perm-pg" data-p="${i}">${i+1}</button>`).join('')}<button class="btn sm" ${pg<pages-1?'':'disabled'} data-a2="perm-pg" data-p="${pg+1}">Suivant</button></div></div></div></div>`; };
+const accTabs = () => { const c=tabOf('acces'); return `<div class="acc-tabs">${[['users','Utilisateurs','ul'],['sites','Sites','pin'],['perm','Permissions','lock']].map(t=>`<button class="${t[0]===c?'on':''}" data-a2="tabq" data-s="acces" data-t="${t[0]}">${ico(t[2])}${t[1]}</button>`).join('')}</div>`; };
+V.acces = () => { const t=tabOf('acces'); if(t==='perm') return page('acces','','')+accTabs()+permV(); let h=t==='sites'?V.sites():t==='perm'?page('acces','','Droits de chaque groupe sur les menus de SoftBudget : visibilité, consultation, création, modification, suppression, validation, impression et export.')+permV():V.utilisateurs();
+  h=h.replace(/<h1>[^<]*<\/h1>/,'<h1>Gestion des accès</h1>'); const i=h.search(/<div class="(card|callout|grid)/); const bar=accTabs(); return i<0?h+bar:h.slice(0,i)+bar+h.slice(i); };
 V.audit = () => {
   const L=AUDIT[DB.profil], users=[...new Set(L.map(x=>x[1]))], scr=[...new Set(L.map(x=>x[2]))];
   const R=L.filter(x=>(!AUD.u||x[1]===AUD.u)&&(!AUD.s||x[2]===AUD.s)&&(!AUD.q||(x[3]+x[2]+x[1]).toLowerCase().includes(AUD.q.toLowerCase())));
@@ -29772,6 +29797,9 @@ document.addEventListener('click', e=>{
     case 'navsub': S.subOpen=S.subOpen||{}; S.subOpen[el.dataset.p]=el.dataset.o!=='1'; renderNav(); break;
     case 'dr-pdf': { const c=S.drCur; if(c){ uxPrint(c.title,{cols:c.cols,num:c.cols.map(k=>k[1]==='n'),raw:c.rows.map(r=>r.map((v,i)=>c.cols[i][1]==='n'?mga(+v||0):v)).concat([c.cols.map((k,i)=>i===0?'Total':k[1]==='n'?mga(c.tot[i]):'')])}); toast('« '+c.title+' » prêt : choisissez « Enregistrer au format PDF ».'); } break; }
     case 'perm-g': S.permG=el.dataset.g; render(); break;
+    case 'perm-open': S.permOpen=S.permOpen||{}; S.permOpen[el.dataset.g]=S.permOpen[el.dataset.g]===false; render(); break;
+    case 'perm-gv': { const gid=S.permG||'admin', g=menu().find(x=>x.label===el.dataset.g); g.items.forEach(i=>{ const p=permGet(gid,g.label,i[0]); if(el.checked) p.v=1; else PERM_COLS.forEach(c=>p[c[0]]=0); }); render(); break; }
+    case 'perm-pg': S.permPg=+el.dataset.p; render(); break;
     case 'perm-t': { const k=el.dataset.k.split('|'), p=permGet(S.permG||'admin',k[2],k[0]); p[k[1]]=el.checked?1:0; if(k[1]==='v'&&!p.v){ PERM_COLS.forEach(c=>p[c[0]]=0); } else if(k[1]!=='v'&&p[k[1]]) p.v=1; render(); break; }
     case 'perm-all': { const gid=S.permG||'admin', v=+el.dataset.v; menu().forEach(g=>g.items.forEach(i=>{ const p=permGet(gid,g.label,i[0]); PERM_COLS.forEach(c=>p[c[0]]=v); })); render(); break; }
     case 'perm-reset': { if(DB.perm) delete DB.perm[S.permG||'admin']; render(); toast('Droits réinitialisés.'); break; }
@@ -29797,7 +29825,7 @@ document.addEventListener('click', e=>{
 });
 document.addEventListener('change', e=>{
   const el=e.target; const k=el.dataset&&el.dataset.a2c; if(!k) return; const v=el.value, num=+String(v).replace(/[\s\u202f\u00a0]/g,'').replace(',','.')||0;
-  if(k==='aud-u'){ AUD.u=v; render(); } else if(k==='aud-s'){ AUD.s=v; render(); } else if(k==='aud-q'){ AUD.q=v; render(); } else if(k==='perm-q'){ S.permQ=v; render(); }
+  if(k==='aud-u'){ AUD.u=v; render(); } else if(k==='aud-s'){ AUD.s=v; render(); } else if(k==='aud-q'){ AUD.q=v; render(); } else if(k==='perm-q'){ S.permQ=v; S.permPg=0; render(); } else if(k==='perm-sz'){ S.permSz=+v; S.permPg=0; render(); }
   else if(k.startsWith('notif-')){ NOTIF.r[k.slice(6)]=el.checked; render(); }
   else if(k==='vc-a'){ VC.a=v; render(); } else if(k==='vc-b'){ VC.b=v; render(); }
   else if(k==='trev-appr'){ TREV[DB.profil][+el.dataset.i].appr=v; toast('Approbation du type de révision mise à jour.'); }
