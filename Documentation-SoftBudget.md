@@ -669,3 +669,5 @@ Propositions s'ouvre sur une **carte de campagne** (libellé, code, statut, date
 ### Arbitrage : montant retenu modifiable au clic
 
 Dans Arbitrage et ANO du bailleur, le montant retenu s'affiche comme une valeur : on clique dessus (icône crayon) pour la modifier, Entrée valide, Échap annule. Une ligne dont le montant diffère de la proposition retenue par défaut est surlignée en jaune avec la mention « Modifié ». Alimenter de Propositions ne propose plus la synchronisation avec le portail, qui est automatique. Les petits boutons Excel et PDF en pied de tableau sont supprimés.
+
+Dans Propositions et Arbitrage, la campagne en cours est présentée dans un **bloc distinct** (libellé, code, statut, dates, avancement, montant) avec, à droite, le bouton **Changer de campagne**.
