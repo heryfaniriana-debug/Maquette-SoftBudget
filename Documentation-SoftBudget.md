@@ -638,3 +638,13 @@ La fenêtre **Filtrer** de ces écrans propose aussi la **Structure budgétaire*
 **En-têtes de page, menu Simple et Gestion des accès (EP V2).** Comme dans SoftAccounting, le bandeau marine n'est affiché que sur le tableau de bord ; les autres écrans ont un titre simple, avec les boutons d'action à droite. En mode Simple, « Exécuter la dépense » ne contient que « Exécution du PPM » et « Ordonnancement et paiements » (deux onglets : Ordonnancement, Paiements). La Gestion des accès ne traite que des accès : la colonne et le bouton « Circuits de visa » ont été retirés de la liste des utilisateurs (les circuits restent dans Paramètres, Circuits et règles).
 
 **Circuits de visa, délégations et types de révision (EP V2).** Les circuits de visa s'ouvrent sur la liste des éléments soumis à validation (engagement, liquidation, ordonnancement, réaménagement, proposition budgétaire), avec leur condition, leurs étapes, le nombre d'opérations en cours et un interrupteur Actif. Un circuit doit d'abord être activé ; son bouton « Configurer » ouvre alors un écran de détail distinct où l'on définit, étape par étape, l'intitulé, le valideur, le suppléant et le délai. Un circuit inactif n'impose plus de visa. Les délégations ont leur propre menu (Circuits et règles › Délégations). Les types de révision ne désignent plus de valideur : cela se gère uniquement dans les circuits (seuls restent l'ANO du bailleur et l'activation). Les Seuils d'alerte sont présentés sur deux colonnes pleine largeur. Règle des boutons : l'action principale d'un écran est bleue, les autres sont blanches ; un bouton seul dans l'en-tête est donc toujours bleu.
+
+### Contribution retournée ou modifiée, fenêtre de sélection, dates exactes
+
+- Dans le détail d'une contribution, le pied de fenêtre propose **Modifier** (ajuster les montants) et **Retourner pour correction** (motif obligatoire, le contributeur est notifié et la contribution passe au statut « Retourné »).
+- La fenêtre « Choisir les données à afficher » est regroupée en blocs avec icônes, sur fond flouté.
+- La période du suivi accepte une **date exacte** de début et de fin (en plus des raccourcis T1 à T4 et Année).
+
+### Connexion et portail de services (charte PIC)
+
+La connexion, le portail de services, les espaces (fournisseurs, soumissionnaires, candidats, partenaires techniques, salariés) et le portail de collecte partagent la même charte : en-tête blanc avec logo et nom de l'organisation, bandeau bleu nuit avec titre, cartes à bordure colorée, boutons bleu nuit, pied « Propulsé par SoftAppli | Une solution Softwell ». La connexion présente le formulaire à gauche et le message de bienvenue sur panneau bleu nuit à droite.
