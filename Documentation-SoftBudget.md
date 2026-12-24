@@ -682,7 +682,7 @@ Chaque compte du portail a un **rôle** : **Contributeur** (il saisit ses propos
 
 ### Propositions : bloc campagne repliable, saisie par ligne complète
 
-Le bloc de la campagne en cours est réduit à l'essentiel (libellé, statut, contributions soumises) ; une flèche affiche les dates, l'avancement et le montant demandé. La colonne **Marché** est un interrupteur Oui/Non. La ligne de saisie vide en tête du tableau ne comporte plus de justification : on choisit l'activité, puis on renseigne le montant, la catégorie, le plan comptable, le financement et la zone (listes déroulantes préremplies d'après l'activité), la **répartition** en pourcentage et l'interrupteur Marché. Le petit compteur rouge du menu latéral est recentré verticalement.
+Le bloc de la campagne en cours est réduit à l'essentiel (libellé, statut, contributions soumises) ; une flèche affiche les dates, l'avancement et le montant demandé. La colonne **Marché** est un interrupteur Oui/Non. La ligne de saisie vide en tête du tableau ne comporte plus de justification : on choisit l'activité, puis on renseigne le montant, la catégorie, le plan comptable, le financement et la zone (listes déroulantes préremplies d'après l'activité), la **répartition** (clé de répartition dans le temps : linéaire, trimestrielle, semestrielle, saisonnière, plan de passation…) et l'interrupteur Marché. Le petit compteur rouge du menu latéral est recentré verticalement.
 
 ### Clôture des dépenses : report d'un point sur l'exercice suivant
 
