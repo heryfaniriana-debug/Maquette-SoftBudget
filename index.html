@@ -1101,7 +1101,7 @@ body.sb-auth{ height:auto; min-height:100%; background:#F5F7F9; }
 #softappli-portal .pc-h{ font:600 22px/1.25 var(--font-heading) !important; margin:0; }
 #softappli-portal .pc-sub{ color:var(--n-600); font-size:14px; margin:4px 0 18px; }
 #softappli-portal .pc-card{ background:#fff; border:1px solid var(--n-200); border-radius:12px; margin-bottom:14px; overflow:hidden; }
-#softappli-portal .pc-kpis{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-bottom:16px; }
+#softappli-portal .pc-kpis{ display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; margin-bottom:16px; }
 #softappli-portal .pc-kpi{ background:#fff; border:1px solid var(--n-200); border-radius:12px; padding:16px 18px; }
 #softappli-portal .pc-kpi b{ display:block; font:600 28px/1.2 var(--font-heading); color:var(--navy-950); }
 #softappli-portal .pc-kpi span{ font-size:13px; color:var(--n-600); }
@@ -28531,7 +28531,7 @@ function build(profil){
   lines.forEach(l=>{ phm[l.code] = defKey(l); phase[l.code]=PROFILES[phm[l.code]].slice(); phm27[l.code]=defKey(l); phase27[l.code]=PROFILES[phm27[l.code]].slice(); });
   const L = (act,cat,lib,u,q,pu,rep,sites,pj,just) => ({act,cat,lib,u,q,pu,rep,sites,pj,just});
   const partners = pub ? [
-    {id:'PT1',org:'ONG Rano Soa',contact:'RAKOTO Hanta',acts:['C1-1.1.1','C2-2.1.2'],sites:['02','03'],env:450e6,st:'Brouillon',date:'',comment:'',
+    {id:'PT1',org:'ONG Rano Soa',contact:'RAKOTO Hanta',respAs:'Tiana ANDRIANINA',acts:['C1-1.1.1','C2-2.1.2'],sites:['02','03'],env:450e6,st:'Brouillon',date:'',comment:'',
      hist:[{d:'05/12/2026',obj:'Proposition budgétaire 2027 — brouillon enregistré',st:'Brouillon'}],
      lines:[L('C1-1.1.1','Investissement','Bornes-fontaines — fokontany de Toamasina','unité',12,18e6,'Trimestriel',['02'],1,'Extension du réseau à 3 fokontany'),
             L('C1-1.1.1','Investissement','Réhabilitation du réservoir de Mahajanga','forfait',1,95e6,'Selon le plan de passation',['03'],2,'Réservoir fissuré — PV de visite joint'),
@@ -29128,7 +29128,7 @@ const me = () => DB.partners.find(p=>p.id==='PT1');
 window.respApi = {
   role: () => (me().acc==='Actif' && me().respAs) || '',
   people: () => valList(),
-  items: who => { const o=[]; ptAll().forEach(x=>x.acts.forEach(a=>{ const s=x.ast[a]||'Brouillon'; if(!actTot(x,a)) return; if(who&&valOf(x,a)!==who) return; if(['Soumis','Validé','Retourné'].includes(s)) o.push({id:x.id,org:x.org,contact:x.contact,ac:a,lib:actLbl(a),st:s,tot:actTot(x,a),com:x.acom[a]||'',camp:ptCamp().lib,lines:x.lines.filter(l=>l.act===a).map(l=>({lib:l.lib,cat:l.cat,q:l.q,pu:l.pu,sites:l.sites.join(', '),just:l.just||''}))}); })); return o; },
+  items: who => { const o=[]; ptAll().forEach(x=>x.acts.forEach(a=>{ const s=x.ast[a]||'Brouillon'; if(!actTot(x,a)) return; if(who&&valOf(x,a)!==who) return; if(who&&x.id===me().id) return; if(['Soumis','Validé','Retourné'].includes(s)) o.push({id:x.id,org:x.org,contact:x.contact,ac:a,lib:actLbl(a),st:s,tot:actTot(x,a),com:x.acom[a]||'',camp:ptCamp().lib,lines:x.lines.filter(l=>l.act===a).map(l=>({lib:l.lib,cat:l.cat,q:l.q,pu:l.pu,sites:l.sites.join(', '),just:l.just||''}))}); })); return o; },
   count: who => window.respApi.items(who).filter(i=>i.st==='Soumis').length,
   act: (id,ac,kind,com) => { const x=ptInit(DB.partners.find(p=>p.id===id)); if(kind==='ret'&&!String(com||'').trim()) return 'Indiquez un commentaire pour le partenaire avant de retourner cette activité.'; markDone(x.id,ac); x.ast[ac]=kind==='val'?'Validé':'Retourné'; x.acom[ac]=kind==='ret'?com:''; x.hist.push({d:'20/12/2026',obj:kind==='val'?`Activité ${ac} validée — intégrée à l’arbitrage`:`Activité ${ac} retournée : ${com}`,st:x.ast[ac]}); ptSync(x); renderNav(); render(); return ''; }
 };
