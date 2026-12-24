@@ -32365,7 +32365,7 @@ function simplePrune(root){ if(!root) return; const ids=new Set(menu().flatMap(g
     else { if(!GATE_SCR.test(id)){ G.ok=true; document.body.dataset.gate=''; } _go(id); if(want){ TABQ.concordance=want; render(); } }
   };
   var _ca = closeAll;
-  closeAll = function(){ _ca(); if(G.pending){ G.pending=false; if(!G.ok){ var p=G.prev; G.ok=true; document.body.dataset.gate=''; _go(p||'accueil'); } } };
+  closeAll = function(){ _ca(); if(G.pending){ G.pending=false; if(!G.ok){ G.ok=true; document.body.dataset.gate=''; render(); } } };
   function gateControls(){
     var c=document.getElementById('content'), out=[];
     c.querySelectorAll('[data-enh]').forEach(function(b){

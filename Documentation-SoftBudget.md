@@ -707,3 +707,5 @@ L'écran **Numérotation automatique** (groupe Organisation) définit, par type 
 Le repère « Budget V2.x » est un simple indicateur (non cliquable) qui n'apparaît que dans le menu Budget approuvé. Le **tableau de bord** propose, en plus de l'exercice, un choix de **structure budgétaire** (Entité publique) : chaque structure ayant son propre budget, les indicateurs, alertes et lignes les plus consommées sont ceux de la structure choisie.
 
 Dans la maquette, le compte du portail connecté (RAKOTO Hanta, ONG Rano Soa) est réglé comme **responsable** de Tiana ANDRIANINA : l'onglet Validation s'affiche donc dans le portail. Un responsable ne valide jamais ses propres propositions. Les cartes de chiffres des onglets du portail occupent toute la largeur du bloc, quel que soit leur nombre.
+
+Annuler (ou fermer par la croix) la fenêtre « Choisir les données à afficher » ne change pas d'écran : on reste sur l'écran où l'on se trouve, qui s'affiche avec les choix en cours. Le bouton « Filtrer » permet de rouvrir la fenêtre.
