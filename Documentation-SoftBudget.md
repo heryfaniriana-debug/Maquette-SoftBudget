@@ -754,6 +754,18 @@ Les cartes sont des **filtres sur une même liste**, qui suivent la vie d'un cr�
 Cycle d'un dossier : crédit réservé (mise en concurrence) → contrat signé « à intégrer » (dans À traiter) → *Intégrer* crée l'engagement « En attente d'approbation » (dans À traiter et Engagés) → *Approuver* le rend « Engagé » et le sort de À traiter → s'il échoue ou est annulé, il est **libéré**. Exemple : 4 à traiter, 8 réservés et 31 engagés donnent 41 dossiers au total (8 + 2 à intégrer + 31), car les engagements en attente comptent à la fois dans À traiter et Engagés.
 Profil Entreprise : mêmes cartes avec les libellés « Demandes d'achat en cours », « Bons de commande à intégrer », « Bons de commande validés » et « Demandes annulées ».
 
+#### De l'engagement au paiement : comment on passe d'une étape à l'autre
+Chaque étape ne travaille que sur ce que l'étape précédente a validé.
+
+| Passage | Condition | Action | Contrôle |
+|---|---|---|---|
+| **Engagement → Liquidation** | L'engagement est **approuvé** (ceux « En attente d'approbation » sont exclus). | Écran Liquidations › **Alimenter** (saisie manuelle ou import Excel). La liquidation constate le **service fait** ; la facture et le procès-verbal de réception sont lus dans SoftDocs. | Montant ≤ **reste à liquider** de l'engagement (engagé moins liquidations déjà faites), sinon « Le montant dépasse le reste à traiter de ENG-… ». Plusieurs liquidations partielles sont possibles. |
+| **Liquidation → Mandat** | La liquidation existe et n'est pas déjà mandatée. | Écran Liquidations › **Mandater** : crée un mandat « Prêt à transmettre » (ligne, tiers et montant repris). Une liquidation mandatée affiche « Mandaté ». | — |
+| **Mandat → Soft Accounting** | Le mandat est « Prêt à transmettre ». | Écran Ordonnancement (Mandats) › **Transmettre**, ou **Transmettre les mandats prêts** pour tous. Le mandat passe à « Pris en charge ». | — |
+| **Mandat → Paiement** | Le mandat est pris en charge. | Le paiement est fait par l'agent comptable dans **Soft Accounting** et remonte mandat par mandat (le mandat passe de « Reste à payer » à « Payé »). Sans Soft Accounting : saisie manuelle ou import Excel dans l'écran Paiements. | Montant ≤ reste à payer du mandat. |
+
+**Effet sur les chiffres** : le crédit est consommé dès l'**engagement**. Les étapes suivantes ne modifient pas le disponible ; elles alimentent le **réalisé ordonnancé**, le **payé** et les **mandats en attente de prise en charge** de la Situation budgétaire, qui s'additionnent selon les options choisies. Les engagements non liquidés au 31 décembre apparaissent dans la **Clôture des dépenses**, où ils peuvent être reportés sur l'exercice suivant.
+
 ### Exécution du PPM et synchronisation avec les autres applications
 - **Synchroniser** (menu déroulant) propose Soft e-procurement (PPM approuvé et révisions) et Soft Accounting (marchés et contrats signés). L'application ouvre la liste des changements (nouveau, modifié, retiré/annulé) avec le détail avant/après ; **Appliquer N changement(s)** les intègre.
 - La synchronisation **contrôle le crédit** : une réservation qui dépasse le disponible est refusée et signalée dans le message de fin.
