@@ -5,6 +5,8 @@
 > Les données de la maquette sont **simulées** et perdues au rechargement de la page. Le profil **Entreprise** n'est pas décrit ici.
 > Description du **mode Avancé** ; les différences avec le mode **Simple** sont au chapitre 12.
 
+> **Version retenue** : la maquette de référence est le SoftBudget de la Suite SoftAppli. Les évolutions (engagements en liste unique avec circuit d'approbation, PPM synchronisé, ajout de ligne, comptes du portail, profils de droits, purge du journal…) sont décrites dans la section « Version retenue » avant le chapitre 15 et priment sur les chapitres plus anciens.
+
 **Schéma général des flux d'information** (pour comprendre d'où vient chaque donnée) :
 
 ```
@@ -247,6 +249,8 @@ Principe : une **campagne** invite des contributeurs à saisir leurs besoins ; o
 Cette partie est le **circuit de la dépense**. Elle alimente l'Exécution, les Analyses et le Tableau de bord. Pas de fenêtre de filtre à l'entrée. Chaîne : **Engagement → (visa) → Liquidation → Ordonnancement (mandat) → Paiement** ; chaque étape ne travaille que sur les éléments validés à l'étape précédente. Les rôles (visa, ordonnateur, comptable…) viennent de *Paramètres › Groupes de rôles*.
 
 ### 6.1 Engagements
+> *Version retenue : écran remplacé par une liste unique avec circuit d'approbation, voir la section « Version retenue ».*
+
 - **Sert à** : réserver du crédit sur une ligne du PTBA validé, enregistrer l'engagement juridique et obtenir le visa du Contrôle financier.
 - **D'où viennent les infos** : lignes et crédits du PTBA, marchés du PPM.
 - **Onglets** : *En attente de visa* · *Suivi des engagements* · *Avances sur mission*.
@@ -719,7 +723,52 @@ Annuler (ou fermer par la croix) la fenêtre « Choisir les données à afficher
 - **Exécution** : un engagement supérieur au crédit disponible est refusé (« Crédit insuffisant » : faire d'abord un réaménagement) ; une liquidation ou un paiement supérieur au reste à traiter est refusé.
 - **Situation budgétaire** : le budget affiché suit l'exercice choisi (2026 = budget en vigueur ; 2027 = budget approuvé par l'ANO, sans exécution ; 2025 = exercice clôturé) et les types de dépense (ordonnancé, payé, mandats non engagés, marchés en cours) s'additionnent correctement.
 - **Financement** : le tableau des catégories des accords de financement (montant alloué, décaissé antérieur, décaissé de l'exercice, solde, taux) suit les paiements.
-- **États** : « Générer » (Rapports) et « Aperçu » (Édition et transmission) produisent de vrais fichiers/aperçus à partir des tableaux ; « Signer et transmettre » reste bloqué tant qu'un mandat n'est pas transmis, qu'un engagement n'est pas visé ou qu'un écart de concordance subsiste.
+- **États** : « Générer » (Rapports) et « Aperçu » (Édition et transmission) produisent de vrais fichiers/aperçus à partir des tableaux ; « Signer et transmettre » reste bloqué tant qu'un mandat n'est pas transmis ou qu'un engagement n'est pas approuvé (dans la version retenue, un écart de concordance ne bloque plus).
+
+## Version retenue : SoftBudget issu de la Suite SoftAppli
+
+La version de référence de la maquette est désormais le **SoftBudget de la Suite SoftAppli** (fichier `index.html`). Elle reprend tout ce qui précède dans ce guide et y ajoute ou modifie ce qui suit. En cas de contradiction avec un chapitre plus haut, **cette section fait foi**. Les données restent simulées. L'ancienne version est conservée dans `Sauvegardes/SoftBudget_derniere_version_avant_Suite.html` (et dans git, étiquette `sauvegarde-avant-suite`).
+
+### Menu de gauche (profil Entité publique)
+Accueil (Tableau de bord, Mes validations) · Financement (Conventions, Ressources reçues) · Préparer le PTBA (Campagnes PTBA, Propositions, Arbitrage et ANO du bailleur) · Budget approuvé (PTBA approuvé et versions, Révision budgétaire) · Exécuter la dépense (Engagements, Liquidations, Ordonnancement, Paiements) · Compte administratif (Tableau de restitution, Édition et transmission) · Suivre et analyser (Exécution et analyse, États personnalisés) · Clôturer l'exercice (Clôture des dépenses, Clôture du budget) · Budget AI (Assistance budgétaire, financière, fonctionnelle) · Paramètres (Administration, Organisation, Gestion des plans, Intégration SoftAppli, Circuits et règles).
+Changements de libellé : « Saisie du PTBA » et « Saisie du budget » ne portent plus l'année ; le **PPM** quitte « Exécuter la dépense » pour **Exécution et analyse** (écran « Exécution du PPM »).
+
+### Engagements : liste unique avec stades et circuit d'approbation
+- L'écran n'a plus d'onglets « En attente de visa / Suivi ». C'est **une liste unique** avec des cartes de filtre : **À traiter** · **Crédits réservés** · **Engagés** · **Tous les dossiers** · **Libérés**, chacune avec son nombre et son montant. Colonnes : N° (origine et suivi) · Date · Ligne budgétaire · Tiers et objet · Stade · Montant.
+- **Deux origines** : les contrats signés proposés par Soft e-procurement (bouton **Intégrer**, avec l'indication « disponible après » qui devient rouge si le crédit manque) et la saisie dans SoftBudget. Un dossier en consultation apparaît comme **crédit réservé**.
+- Le **visa du Contrôle financier** devient une **approbation par le circuit « Engagement »** : l'engagement créé est « En attente d'approbation », il apparaît dans *Mes validations* de chaque valideur, et passe à « Engagement approuvé » à la dernière étape. Un **rejet** supprime l'engagement et **libère le crédit**.
+- Un engagement ou une intégration qui dépasse le disponible est refusé : « Crédit insuffisant sur <ligne> … dépasse le disponible de <montant> MGA ».
+- La liquidation ne porte que sur les engagements approuvés ; une liquidation au-delà du reste à traiter de l'engagement est refusée.
+
+### Exécution du PPM et synchronisation avec les autres applications
+- **Synchroniser** (menu déroulant) propose Soft e-procurement (PPM approuvé et révisions) et Soft Accounting (marchés et contrats signés). L'application ouvre la liste des changements (nouveau, modifié, retiré/annulé) avec le détail avant/après ; **Appliquer N changement(s)** les intègre.
+- La synchronisation **contrôle le crédit** : une réservation qui dépasse le disponible est refusée et signalée dans le message de fin.
+- Chaque synchronisation est tracée dans un **journal** (date, application, opération, résultat). Si une application est « Injoignable », le bouton l'indique, aucune donnée n'est modifiée, et la **saisie manuelle** (« Saisir un marché ») reste possible ; elle est rapprochée à la prochaine synchronisation. Autres incidents simulés : authentification refusée, délai dépassé, versions incompatibles, synchronisation partielle (données rejetées).
+- Boutons de l'écran : Filtrer · Plus d'actions · Synchroniser · Saisir un marché · Vérifier la cohérence (nombre d'anomalies) · Exporter.
+
+### Préparation du budget
+- **Saisie du PTBA** : bouton **Ajouter une ligne** (site, programme, sous-programme, code proposé automatiquement, libellé, montant, nature, catégorie, compte, financeur) ; la ligne est ajoutée au budget en préparation, entre dans le total et devient disponible en révision. Autres boutons : Alimenter · Devise et taux · Outils de saisie · Valider le budget · Par site / Consolidé.
+- **Portail de services** : le partenaire peut **importer ses lignes depuis un fichier Excel** (contrôle des lignes, rejets listés) avant d'enregistrer et de soumettre.
+- **Comptes du portail** : statuts **À valider · Actif · Inactif · Suspendu · Rejeté**. Une inscription faite depuis le portail arrive « À valider » ; le back-office la valide ou la rejette (le portail passe à « Validé » / « Rejeté »), et peut ensuite suspendre (motif obligatoire), désactiver ou modifier. Le statut est le même côté portail et côté back-office.
+
+### Tableaux : confort de lecture
+- Tous les grands tableaux ont : **ligne de filtres par colonne**, **pagination** (20, 50, 100 lignes ou toutes), bouton **Colonnes** (masquer ou afficher), séparateur de milliers dans les montants.
+- **Tout montant d'un tableau est cliquable** : une fenêtre liste les données qui le composent (nature, numéro, date, ligne, tiers, objet, origine, site, financeur, devise, montant), avec **Exporter vers Excel** et **PDF**.
+- Exports : Excel, CSV, Word, PDF sur les écrans de liste.
+- Affichage adapté à la tablette et au téléphone.
+
+### Situation, atterrissage et clôture
+- **Situation budgétaire** : suit l'exercice choisi (2026 en vigueur, 2027 approuvé sans exécution, 2025 clôturé) et les options de consommé (mandats en attente de prise en charge, marchés et engagements en cours, déduction des parts déjà comptées). Le libellé « Mandats en attente de prise en charge » remplace « Mandats non engagés ».
+- **Atterrissage budgétaire** (mode expert) : recalcul automatique, versions enregistrées (la dernière devient la référence de comparaison), analyse par financier, composante, catégorie ou zone, réallocations proposées, création des révisions sélectionnées, soumission.
+- **Clôture des dépenses** : une liste de points de contrôle (engagements non approuvés, propositions e-procurement non traitées, mandats non transmis, virements en attente…). Chaque point s'ouvre pour montrer les éléments concernés et propose **Reporter sur l'exercice suivant**. **Clôture du budget** : génère les restes vers l'exercice suivant (version « Restes ») après la clôture des dépenses.
+- **Édition et transmission** : le contrôle de concordance est affiché mais **ne bloque plus** la signature ; l'écran liste les « mandats en attente de prise en charge ».
+
+### Gestion des accès et traçabilité
+- **Permissions** : en plus des groupes préparamétrés (Administrateur, Gestionnaire budgétaire, Responsable, Consultation), on peut **créer un profil de droits** (libellé, code, description, profil de départ à copier), le **dupliquer** ou le **supprimer**. Un profil créé est proposé comme valideur dans les circuits. Boutons : Exporter · Réinitialiser · Enregistrer.
+- **Journal de traces** : **Purger le journal** en trois temps : choix de la date limite (nombre d'actions concernées), **export Excel obligatoire** des actions à purger, puis **code reçu par e-mail** (3 essais). Une trace de la purge est conservée.
+
+### Parcours de bout en bout : points de contrôle propres à cette version
+Mêmes contrôles que dans « Parcours de bout en bout » ci-dessus, avec en plus : intégration d'un contrat → engagement « En attente d'approbation » → approbation par le circuit (ou rejet qui libère le crédit) ; synchronisation du PPM avec refus des réservations sans crédit ; création d'un compte du portail puis validation puis suspension ; création d'un profil de droits ; purge sécurisée du journal. Résultat du contrôle fonctionnel : aucune erreur de script, 20 écrans du menu renseignés, 26 exports produits.
 
 ## 15. Base de données (à l'attention du développeur)
 
