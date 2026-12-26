@@ -740,6 +740,20 @@ Changements de libellé : « Saisie du PTBA » et « Saisie du budget » ne port
 - Un engagement ou une intégration qui dépasse le disponible est refusé : « Crédit insuffisant sur <ligne> … dépasse le disponible de <montant> MGA ».
 - La liquidation ne porte que sur les engagements approuvés ; une liquidation au-delà du reste à traiter de l'engagement est refusée.
 
+#### Les cinq cartes de l'écran Engagements
+Les cartes sont des **filtres sur une même liste**, qui suivent la vie d'un crédit, de la réservation à l'engagement. Elles se chevauchent : un engagement en attente d'approbation compte à la fois dans « À traiter » et dans « Engagés ».
+
+| Carte | Contenu | Effet sur le crédit de la ligne |
+|---|---|---|
+| **À traiter** | Ce qui attend une action : contrats signés à **intégrer** (bouton *Intégrer*) et engagements **en attente d'approbation** (bouton *Approuver*). | Rien n'est consommé tant qu'on n'a pas agi. |
+| **Crédits réservés** | Dossiers de passation en cours dans Soft e-procurement (consultation lancée, marché pas encore attribué). | Crédit **mis de côté**, sans être un engagement. |
+| **Engagés** | Engagements en attente d'approbation et engagements approuvés. | Crédit **consommé**. |
+| **Tous les dossiers** | Somme des réservés, à intégrer et engagés ; les libérés n'y figurent pas. | Total des crédits mobilisés. |
+| **Libérés** | Dossiers infructueux ou annulés. | Crédit réservé **rendu** à la ligne. |
+
+Cycle d'un dossier : crédit réservé (mise en concurrence) → contrat signé « à intégrer » (dans À traiter) → *Intégrer* crée l'engagement « En attente d'approbation » (dans À traiter et Engagés) → *Approuver* le rend « Engagé » et le sort de À traiter → s'il échoue ou est annulé, il est **libéré**. Exemple : 4 à traiter, 8 réservés et 31 engagés donnent 41 dossiers au total (8 + 2 à intégrer + 31), car les engagements en attente comptent à la fois dans À traiter et Engagés.
+Profil Entreprise : mêmes cartes avec les libellés « Demandes d'achat en cours », « Bons de commande à intégrer », « Bons de commande validés » et « Demandes annulées ».
+
 ### Exécution du PPM et synchronisation avec les autres applications
 - **Synchroniser** (menu déroulant) propose Soft e-procurement (PPM approuvé et révisions) et Soft Accounting (marchés et contrats signés). L'application ouvre la liste des changements (nouveau, modifié, retiré/annulé) avec le détail avant/après ; **Appliquer N changement(s)** les intègre.
 - La synchronisation **contrôle le crédit** : une réservation qui dépasse le disponible est refusée et signalée dans le message de fin.
